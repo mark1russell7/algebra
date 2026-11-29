@@ -364,7 +364,7 @@ importers:
         version: link:../bigfloat
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.0(zod@4.6.7)
+        version: 0.39.1(zod@4.6.7)
       '@mark1russell7/interval':
         specifier: workspace:*
         version: link:../interval
@@ -530,7 +530,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.0(zod@4.6.7)
+        version: 0.39.1(zod@4.6.7)
       '@mark1russell7/expression':
         specifier: workspace:*
         version: link:../expression
@@ -604,7 +604,7 @@ importers:
     dependencies:
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.0(zod@4.6.7)
+        version: 0.39.1(zod@4.6.7)
       '@mark1russell7/expression':
         specifier: workspace:*
         version: link:../expression
@@ -745,7 +745,7 @@ importers:
         version: link:../evaluator-select
       '@mark1russell7/coeval':
         specifier: ^0.39.0
-        version: 0.39.0(zod@4.6.7)
+        version: 0.39.1(zod@4.6.7)
       '@mark1russell7/expression':
         specifier: workspace:*
         version: link:../expression
@@ -1048,8 +1048,8 @@ packages:
     resolution: {integrity: sha512-gUZF7TJ4cQRvh4V3jQNSIzRNzMpGcI8u9MdfGbrR7rE7pkiOB+xbM45b3EWwK0YXu2FQpDEHUx/JjIQIMDOIXg==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/coeval@0.39.0':
-    resolution: {integrity: sha512-j0YGPwFz70xde5+ZPv+cbrYIvwNlBw3H2YxoGggYGR+cl1ky089klQGTuzgx71iNBb3B5Nuhth5C/q3et7Dldw==}
+  '@mark1russell7/coeval@0.39.1':
+    resolution: {integrity: sha512-ms3qQWvm4IBVBym/UebVNCJ5nYMBKdyEVX/zsXBCSh3uko1ivVDiglvtJGkdofyTG9tNKAN+0m5M7Fi/6C4pZg==}
 
   '@mark1russell7/collections@0.12.0':
     resolution: {integrity: sha512-+NjFVF3LvChG2H1n24B+onQbVoETJGmQKrsvkuCGIo7vOgC5vR+8ysS4mQU8AeI/gHyWt1SZueg3o+ftdB0R2w==}
@@ -2404,7 +2404,7 @@ snapshots:
 
   '@mark1russell7/code-shape@0.0.2': {}
 
-  '@mark1russell7/coeval@0.39.0(zod@4.6.7)':
+  '@mark1russell7/coeval@0.39.1(zod@4.6.7)':
     dependencies:
       '@mark1russell7/collections': 0.12.0(zod@4.6.7)
       '@mark1russell7/rigor-generators': 0.2.9
