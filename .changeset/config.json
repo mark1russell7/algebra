@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.1.1/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": [
+    "@algebra/bigfloat",
+    "@algebra/bigfloat-bench",
+    "@algebra/evaluator-bench",
+    "@algebra/evaluator-select",
+    "@algebra/expression-bench",
+    "@algebra/expression-corpus",
+    "@algebra/polynomial",
+    "@algebra/polynomial-bench",
+    "@algebra/predicates-bench",
+    "@algebra/rational-bench",
+    "@algebra/site",
+    "@mark1russell7/expression",
+    "@mark1russell7/predicate-census",
+    "@mark1russell7/structures"
+  ]
+}
