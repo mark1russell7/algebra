@@ -1,0 +1,5 @@
+---
+"@mark1russell7/linear": patch
+---
+
+The option `warm` of `solveLexicographic` keeps one tableau for all stages. A later stage starts from the optimal basis of the stage before it, and it has no phase 1. Each stage gives the count of its pivots in the field `pivots`. The default stays the cold solve.

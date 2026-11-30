@@ -61,6 +61,14 @@ A Farkas ray proves that no point is feasible: for each `x >= 0` that meets the 
 
 Only the first stage can be infeasible, because each later stage keeps the optimal point of the stage before it. A later stage can be unbounded after optimal stages, because its objective is new.
 
+Each stage gives `pivots`, the count of its simplex pivots. The option `{ warm: true }` keeps one tableau for all stages:
+
+- The first stage is the cold two-phase simplex.
+- After an optimal stage, each column with a reduced cost that is not 0 gets a ban. A banned column stays at 0, so each later point keeps the optimum.
+- A later stage starts from the last basis. It adds no row and has no phase 1, so it uses fewer pivots.
+
+The warm solve gives the same statuses and values as the cold solve. Each stage result passes `checkCertificate` with its recorded program. If the last objective has a tie, the point `x` can be a different optimal point. The default stays the cold solve, so the point of a tie does not change.
+
 ## Integer programs
 
 An `IntegerProgram` is a linear program with a list `integer` of variable indices. Each of these variables takes integer values only. The other variables stay continuous.
