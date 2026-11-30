@@ -14,6 +14,7 @@ type ConstraintInput: build/index.d.ts#ConstraintInput
 type IntegerOptions: build/index.d.ts#IntegerOptions
 type IntegerProgram: build/index.d.ts#IntegerProgram
 type IntegerProgramResult: build/index.d.ts#IntegerProgramResult
+type LexicographicOptions: build/index.d.ts#LexicographicOptions
 type LexicographicResult: build/index.d.ts#LexicographicResult
 type LexicographicStage: build/index.d.ts#LexicographicStage
 type LinearProgram: build/index.d.ts#LinearProgram
@@ -114,6 +115,11 @@ type IntegerProgramResult = {
   readonly tree: readonly BranchNode[];
 };
 
+### build/index.d.ts#LexicographicOptions
+interface LexicographicOptions {
+  readonly warm?: boolean | undefined;
+}
+
 ### build/index.d.ts#LexicographicResult
 type LexicographicResult = {
   readonly status: "optimal";
@@ -129,6 +135,7 @@ type LexicographicResult = {
 interface LexicographicStage {
   readonly program: LinearProgram;
   readonly result: LinearProgramResult;
+  readonly pivots?: number | undefined;
 }
 
 ### build/index.d.ts#LinearProgram
@@ -237,7 +244,7 @@ export declare function solve(a: Matrix, b: Vector, columns?: number): SolveResu
 export declare function solveIntegerProgram(program: IntegerProgram, options?: IntegerOptions): IntegerProgramResult;
 
 ### build/index.d.ts#solveLexicographic
-export declare function solveLexicographic(constraints: readonly Constraint[], objectives: readonly Objective[]): LexicographicResult;
+export declare function solveLexicographic(constraints: readonly Constraint[], objectives: readonly Objective[], options?: LexicographicOptions): LexicographicResult;
 
 ### build/index.d.ts#solveLinearProgram
 export declare function solveLinearProgram(program: LinearProgram): LinearProgramResult;

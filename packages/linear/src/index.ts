@@ -14,7 +14,7 @@ export type {
 } from "./program.ts";
 export { linearProgram } from "./program.ts";
 export { solveLinearProgram } from "./simplex.ts";
-export type { LexicographicResult, LexicographicStage, Objective } from "./lexicographic.ts";
+export type { LexicographicOptions, LexicographicResult, LexicographicStage, Objective } from "./lexicographic.ts";
 export { solveLexicographic } from "./lexicographic.ts";
 export type { CertificateCheck } from "./certificate.ts";
 export { checkCertificate } from "./certificate.ts";
