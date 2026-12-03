@@ -18,6 +18,11 @@ on:
 permissions:
   contents: read
 
+# One run for each stored ledger at a time. A second start with the same inputs waits for the first.
+concurrency:
+  group: unit-fractions-certificate-${{ inputs.run }}-${{ inputs.name }}
+  cancel-in-progress: false
+
 defaults:
   run:
     shell: bash
@@ -32,6 +37,7 @@ jobs:
       actions: read
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         repeat: [1, 2, 3]
     env:
