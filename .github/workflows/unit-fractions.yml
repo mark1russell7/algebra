@@ -88,6 +88,11 @@ jobs:
             fs.writeFileSync("out/ledger-input.json", JSON.stringify({ ...problem, open: cover.open, last: process.env.LAST }));
           '
           env -i TZ=UTC LC_ALL=C "$NODE" packages/integer/scripts/unit-fractions.ts ledger < out/ledger-input.json > out/ledger.txt
+      # The check is a step of its own, so the log gives the time of the search and the time of the check apart: a check
+      # that reads only the ledger costs this step, and a check that runs the search again costs the two.
+      - name: The check of the ledger
+        run: |
+          NODE="$(command -v node)"
           env -i TZ=UTC LC_ALL=C "$NODE" packages/integer/scripts/unit-fractions.ts check-ledger "$(cat out/ledger-input.json)" < out/ledger.txt
       - name: The summary
         run: |
