@@ -1,0 +1,112 @@
+# The cover and the ledger of K/n = 1/x + 1/y + 1/z (roadmap item A33). The job starts
+# packages/integer/scripts/unit-fractions.ts with no install and with no PATH and no HOME, as the verify gate of canon
+# does. Then the check commands examine each output again. The summary has the sha256 and the bytes of each output,
+# for a result record. Each output is an artifact.
+# Start it with: gh workflow run unit-fractions.yml -R mark1russell7/algebra -f numerator=4 -f least=3 -f distinct=true -f last=1000000
+name: Unit fractions
+
+on:
+  workflow_dispatch:
+    inputs:
+      numerator:
+        description: The numerator K
+        default: "4"
+      least:
+        description: The least n of the problem
+        default: "3"
+      distinct:
+        description: true for x < y < z, false for positive values
+        type: choice
+        options: ["true", "false"]
+        default: "true"
+      modulus:
+        description: The modulus M of the classes
+        default: "840"
+      limit:
+        description: The largest parameter a, b or c of the families
+        default: "60"
+      last:
+        description: The last n of the ledger
+        default: "1000000"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unit-fractions-${{ inputs.numerator }}-${{ inputs.modulus }}-${{ inputs.last }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      NUMERATOR: ${{ inputs.numerator }}
+      LEAST: ${{ inputs.least }}
+      DISTINCT: ${{ inputs.distinct }}
+      MODULUS: ${{ inputs.modulus }}
+      LIMIT: ${{ inputs.limit }}
+      LAST: ${{ inputs.last }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - name: The inputs
+        run: |
+          mkdir -p out
+          node -e '
+            const e = process.env;
+            for (const name of ["NUMERATOR", "LEAST", "MODULUS", "LIMIT", "LAST"]) {
+              if (!/^[0-9]+$/.test(e[name] ?? "")) throw new Error(`The input ${name} is not an integer.`);
+            }
+            const problem = { numerator: e.NUMERATOR, least: e.LEAST, distinct: e.DISTINCT === "true", modulus: e.MODULUS };
+            require("node:fs").writeFileSync("out/cover-input.json", JSON.stringify({ ...problem, limit: Number(e.LIMIT) }));
+            require("node:fs").writeFileSync("out/problem.json", JSON.stringify(problem));
+          '
+      # The same environment as the verify gate of canon: the absolute path of node, and no PATH and no HOME.
+      - name: The cover
+        run: |
+          NODE="$(command -v node)"
+          env -i TZ=UTC LC_ALL=C "$NODE" packages/integer/scripts/unit-fractions.ts cover < out/cover-input.json > out/cover.json
+          env -i TZ=UTC LC_ALL=C "$NODE" packages/integer/scripts/unit-fractions.ts check-cover "$(cat out/problem.json)" < out/cover.json
+      - name: The ledger
+        run: |
+          NODE="$(command -v node)"
+          node -e '
+            const fs = require("node:fs");
+            const cover = JSON.parse(fs.readFileSync("out/cover.json", "utf8"));
+            const problem = JSON.parse(fs.readFileSync("out/problem.json", "utf8"));
+            fs.writeFileSync("out/ledger-input.json", JSON.stringify({ ...problem, open: cover.open, last: process.env.LAST }));
+          '
+          env -i TZ=UTC LC_ALL=C "$NODE" packages/integer/scripts/unit-fractions.ts ledger < out/ledger-input.json > out/ledger.txt
+          env -i TZ=UTC LC_ALL=C "$NODE" packages/integer/scripts/unit-fractions.ts check-ledger "$(cat out/ledger-input.json)" < out/ledger.txt
+      - name: The summary
+        run: |
+          {
+            echo "## Unit fractions: $NUMERATOR/n, modulo $MODULUS, up to $LAST"
+            echo
+            echo "Commit: \`$GITHUB_SHA\`. Node: \`$(node --version)\`."
+            echo
+            echo "| Output | sha256 | Bytes |"
+            echo "| --- | --- | --- |"
+            for file in cover.json ledger.txt; do
+              echo "| \`$file\` | \`$(sha256sum "out/$file" | cut -d" " -f1)\` | $(wc -c < "out/$file") |"
+            done
+            echo
+            echo "Open classes: \`$(node -p 'JSON.parse(require("node:fs").readFileSync("out/cover.json", "utf8")).open.join(", ")')\`."
+            echo "Ledger lines: $(($(wc -l < out/ledger.txt) - 1))."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-fractions-${{ inputs.numerator }}-${{ inputs.modulus }}-${{ inputs.last }}
+          path: out/
+          retention-days: 90

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json.schemastore.org/package",
+  "name": "@mark1russell7/integer",
+  "version": "0.1.0",
+  "description": "Exact integer arithmetic over bigint: gcd, modular powers and inverses, the Chinese remainder theorem, convolution, and checked families of unit fractions.",
+  "keywords": [
+    "integer",
+    "bigint",
+    "modular-arithmetic",
+    "chinese-remainder-theorem",
+    "gcd",
+    "convolution",
+    "egyptian-fractions",
+    "number-theory",
+    "math"
+  ],
+  "homepage": "https://github.com/mark1russell7/algebra/tree/main/packages/integer#readme",
+  "bugs": {
+    "url": "https://github.com/mark1russell7/algebra/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mark1russell7/algebra.git",
+    "directory": "packages/integer"
+  },
+  "license": "MIT",
+  "author": "Mark Russell (https://github.com/mark1russell7)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./unit-fractions": "./src/unit-fractions/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "build",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test-helper.ts"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./build/index.js",
+    "types": "./build/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./build/index.d.ts",
+        "default": "./build/index.js"
+      },
+      "./unit-fractions": {
+        "types": "./build/unit-fractions.d.ts",
+        "default": "./build/unit-fractions.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "devDependencies": {
+    "@algebra/polynomial": "workspace:*",
+    "@mark1russell7/cue": "^2.1.1",
+    "@mark1russell7/rational": "workspace:*",
+    "@mark1russell7/rigor-generators": "^0.2.0",
+    "@types/node": "^26.6.5",
+    "@vitest/coverage-v8": "^5.0.3",
+    "tsdown": "^0.23.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  }
+}

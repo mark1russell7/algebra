@@ -1,0 +1,60 @@
+# @mark1russell7/integer
+
+This package holds the exact integer arithmetic of algebra (roadmap item A33). Each function works on `bigint`. The core entry imports no package. The entry `/unit-fractions` is an add-on.
+
+## The core
+
+| Function | Result |
+| --- | --- |
+| `gcd(a, b)`, `lcm(a, b)` | The greatest common divisor and the least common multiple. They are not negative |
+| `extendedGcd(a, b)` | The divisor `gcd` and two coefficients `x` and `y` with `a·x + b·y = gcd` |
+| `mod(a, m)` | The least residue of `a` modulo `m`, from 0 to `m − 1` |
+| `modPow(base, exponent, m)` | The power modulo `m`, by squares. A negative exponent uses the inverse |
+| `modInverse(a, m)` | The inverse of `a` modulo `m`, or `undefined` when `a` and `m` have a common divisor |
+| `crt(congruences)` | One congruence that is the solution of the list, or `undefined` when two congruences do not agree |
+| `convolve(a, b)` | The convolution of two lists: the coefficients of the product of two polynomials |
+
+A modulus less than 1 gives a `RangeError`. The moduli of `crt` can have common divisors.
+
+```ts
+import { crt, modInverse, modPow } from "@mark1russell7/integer";
+
+modPow(3n, 200n, 1000n); // 1n
+modInverse(4n, 6n); // undefined, because gcd(4, 6) is 2
+crt([{ residue: 2n, modulus: 3n }, { residue: 3n, modulus: 5n }]); // { residue: 8n, modulus: 15n }
+```
+
+## The add-on `/unit-fractions`
+
+The add-on examines the equation K/n = 1/x + 1/y + 1/z in positive integers. A problem is `{ numerator, least, distinct }`. `ERDOS_STRAUS` is 4/n with `x < y < z` for each `n ≥ 3`. `SIERPINSKI` is 5/n with positive integers for each `n ≥ 2`.
+
+- `checkTriple(problem, n, triple)` examines one solution exactly.
+- `findTriple(problem, n)` finds the solution with the least `x` by an exhaustive search, or gives `undefined`.
+- `classCover(problem, M)` finds a family for each class of n modulo M that it covers. A family is three polynomials in k with integer coefficients, for `n = M·k + r`. The classes with no family stay open.
+- `checkCover(cover)` does not trust the search. It examines the identity `K·x·y·z = n·(x·y + y·z + z·x)` in Z[k] exactly. Each polynomial p of the family must also have each coefficient of `p(k + k0)` 0 or more, and a positive constant term. Each k below the shift k0 has a small triple.
+- `ledger(scope)` gives a triple for each n up to a last value in the open classes. `checkLedger(scope, text)` examines each line again.
+
+These are known results, checked again by machine. They are not new mathematics. Mordell found the families of the types I and II of 4/n. For M = 840, the open classes of 4/n are 1, 121, 169, 289, 361 and 529, the classes of Mordell. For 5/n, these families leave 9 open classes modulo 840. This is a computed fact of the families, not a known bound.
+
+## The command line
+
+You can start the script `scripts/unit-fractions.ts` with `node` and no install. It reads JSON on the standard input and writes the result on the standard output.
+
+| Command | Input | Output |
+| --- | --- | --- |
+| `cover` | `{ numerator, least, distinct, modulus, limit }` | One line of JSON: the families and the open classes |
+| `check-cover <expected>` | The output of `cover` | Exit code 0 when the check passes |
+| `ledger` | `{ numerator, least, distinct, modulus, open, last }` | One header line of JSON, then one line `n x y z` for each n |
+| `check-ledger <expected>` | The output of `ledger` | Exit code 0 when the check passes |
+
+The argument `<expected>` is JSON. A check also compares the problem of the input with it. A failed check writes each failure on the standard error and gives the exit code 1. A bad input gives the exit code 2.
+
+```sh
+echo '{"numerator":4,"least":3,"distinct":true,"modulus":840,"limit":60}' \
+  | node scripts/unit-fractions.ts cover \
+  | node scripts/unit-fractions.ts check-cover '{"numerator":4,"least":3,"distinct":true,"modulus":840}'
+```
+
+## The tests
+
+The tests draw their inputs from a seed with `@mark1russell7/rigor-generators`. A second check examines each identity of a cover with the polynomials of `@algebra/polynomial` over exact rationals. Changed families, triples and lines must fail the checks, so each check is not empty.
