@@ -9,7 +9,7 @@ const LAST = 100_000n;
 const scopes: LedgerScope[] = [ERDOS_STRAUS, SIERPINSKI].map((problem) => ({ problem, modulus: M, open: classCover(problem, M).open, last: LAST }));
 
 /** This function gives the text of the ledger of a scope. */
-const textOf = (scope: LedgerScope): string => `${[ledgerHeader(scope), ...[...ledger(scope)].map(ledgerLine)].join("\n")}\n`;
+const ledgerText = (scope: LedgerScope): string => `${[ledgerHeader(scope), ...[...ledger(scope)].map(ledgerLine)].join("\n")}\n`;
 
 describe("ledger", () => {
   it("gives a triple for each n up to 100,000 of the open classes, and the check accepts each line", () => {
@@ -19,7 +19,7 @@ describe("ledger", () => {
       const entries = [...ledger(scope)];
       expect(entries.map((e) => e.n)).toEqual(expected);
       expect(entries.filter((e) => e.triple === undefined)).toEqual([]);
-      expect(checkLedger(scope, textOf(scope))).toEqual({ ok: true, failures: [] });
+      expect(checkLedger(scope, ledgerText(scope))).toEqual({ ok: true, failures: [] });
     }
     expect(scopes.map((s) => [...ledgerValues(s)].length)).toEqual([714, 1071]);
   });
@@ -27,7 +27,7 @@ describe("ledger", () => {
   it("fails for each changed, missing, moved or extra line", () => {
     const rnd = random(401);
     for (const scope of scopes) {
-      const lines = textOf(scope).trimEnd().split("\n");
+      const lines = ledgerText(scope).trimEnd().split("\n");
       const check = (changed: readonly string[]): boolean => checkLedger(scope, `${changed.join("\n")}\n`).ok;
       for (let i = 0; i < 50; i += 1) {
         const at = 1 + rnd.below(lines.length - 1);

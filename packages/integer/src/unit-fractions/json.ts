@@ -1,9 +1,9 @@
 // The JSON form of a cover, a problem and a ledger scope. JSON has no bigint, so each integer is a decimal text. The
 // writer gives a fixed order of keys, so the same cover gives the same bytes at each run.
 //
-// A shortcut, with its reason and its end: the typed reads of unknown values have a home, the entry /read of
-// @mark1russell7/optional. The command line of this entry must run with no install, because the verify gate of canon
-// gives no PATH to the setup of a result. When the canon item C39 ships, these reads move to that home.
+// Each reader gets a field with `?.` and checks the type of that field. So a value that is not an object fails at its
+// first field, and the reader needs no check of the object. The command line of this entry runs with no install, so
+// this entry imports no package.
 import type { ClassCover, ClassFamily } from "./cover.ts";
 import type { LedgerScope } from "./ledger.ts";
 import type { IntegerPolynomial } from "./polynomial.ts";
@@ -21,14 +21,8 @@ export function readInteger(value: unknown, name: string): bigint {
   throw new TypeError(`The field ${name} is not an integer.`);
 }
 
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function readRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-  if (!isRecord(value)) throw new TypeError(`The field ${name} is not an object.`);
-  return value;
-}
+/** The fields of a JSON value that can be an object. A field of another value is `undefined`, or fails its check. */
+type Fields = Readonly<Partial<Record<string, unknown>>> | null | undefined;
 
 function readList(value: unknown, name: string): readonly unknown[] {
   if (!Array.isArray(value)) throw new TypeError(`The field ${name} is not a list.`);
@@ -37,11 +31,11 @@ function readList(value: unknown, name: string): readonly unknown[] {
 
 /** This function reads a problem from the fields `numerator`, `least` and `distinct` of a JSON object. */
 export function readProblem(value: unknown): UnitFractionProblem {
-  const record = readRecord(value, "problem");
-  if (typeof record["distinct"] !== "boolean") throw new TypeError("The field distinct is not true or false.");
-  const numerator = readInteger(record["numerator"], "numerator");
+  const record = value as Fields;
+  if (typeof record?.["distinct"] !== "boolean") throw new TypeError("The field distinct is not true or false.");
+  const numerator = readInteger(record?.["numerator"], "numerator");
   if (numerator < 1n) throw new TypeError("The field numerator is not a positive integer.");
-  return { numerator, least: readInteger(record["least"], "least"), distinct: record["distinct"] };
+  return { numerator, least: readInteger(record?.["least"], "least"), distinct: record["distinct"] };
 }
 
 /** This function reads a modulus. It throws a `TypeError` when the modulus is not a positive integer. */
@@ -53,9 +47,9 @@ export function readModulus(value: unknown): bigint {
 
 /** This function reads a ledger scope from the fields of a problem, `modulus`, `open` and `last`. */
 export function readScope(value: unknown): LedgerScope {
-  const record = readRecord(value, "scope");
-  const open = readList(record["open"], "open").map((r, i) => readInteger(r, `open[${String(i)}]`));
-  return { problem: readProblem(record), modulus: readModulus(record["modulus"]), open, last: readInteger(record["last"], "last") };
+  const record = value as Fields;
+  const open = readList(record?.["open"], "open").map((r, i) => readInteger(r, `open[${String(i)}]`));
+  return { problem: readProblem(record), modulus: readModulus(record?.["modulus"]), open, last: readInteger(record?.["last"], "last") };
 }
 
 const texts = (p: IntegerPolynomial): string[] => p.map(String);
@@ -93,30 +87,30 @@ function readTriple(value: unknown, name: string): Triple {
 }
 
 function readFamily(value: unknown, name: string): ClassFamily {
-  const record = readRecord(value, name);
-  if (typeof record["rule"] !== "string") throw new TypeError(`The field ${name}.rule is not a text.`);
+  const record = value as Fields;
+  if (typeof record?.["rule"] !== "string") throw new TypeError(`The field ${name}.rule is not a text.`);
   return {
-    residue: readInteger(record["residue"], `${name}.residue`),
+    residue: readInteger(record?.["residue"], `${name}.residue`),
     rule: record["rule"],
-    x: readPolynomial(record["x"], `${name}.x`),
-    y: readPolynomial(record["y"], `${name}.y`),
-    z: readPolynomial(record["z"], `${name}.z`),
-    shift: readInteger(record["shift"], `${name}.shift`),
-    small: readList(record["small"], `${name}.small`).map((t, i) => readTriple(t, `${name}.small[${String(i)}]`)),
+    x: readPolynomial(record?.["x"], `${name}.x`),
+    y: readPolynomial(record?.["y"], `${name}.y`),
+    z: readPolynomial(record?.["z"], `${name}.z`),
+    shift: readInteger(record?.["shift"], `${name}.shift`),
+    small: readList(record?.["small"], `${name}.small`).map((t, i) => readTriple(t, `${name}.small[${String(i)}]`)),
   };
 }
 
 /** This function reads the JSON text of a cover. It throws a `TypeError` when the text is not a cover. */
 export function coverFromJson(text: string): ClassCover {
-  const record = readRecord(JSON.parse(text), "cover");
-  if (record["format"] !== COVER_FORMAT) throw new TypeError(`The field format is not ${COVER_FORMAT}.`);
+  const record = JSON.parse(text) as Fields;
+  if (record?.["format"] !== COVER_FORMAT) throw new TypeError(`The field format is not ${COVER_FORMAT}.`);
   const limit = record["limit"];
   if (typeof limit !== "number" || !Number.isSafeInteger(limit)) throw new TypeError("The field limit is not an integer.");
   return {
     problem: readProblem(record),
-    modulus: readModulus(record["modulus"]),
+    modulus: readModulus(record?.["modulus"]),
     limit,
-    families: readList(record["families"], "families").map((f, i) => readFamily(f, `families[${String(i)}]`)),
-    open: readList(record["open"], "open").map((r, i) => readInteger(r, `open[${String(i)}]`)),
+    families: readList(record?.["families"], "families").map((f, i) => readFamily(f, `families[${String(i)}]`)),
+    open: readList(record?.["open"], "open").map((r, i) => readInteger(r, `open[${String(i)}]`)),
   };
 }
