@@ -481,6 +481,36 @@ importers:
         specifier: ^5.0.3
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/integer:
+    devDependencies:
+      '@algebra/polynomial':
+        specifier: workspace:*
+        version: link:../polynomial
+      '@mark1russell7/cue':
+        specifier: ^2.1.1
+        version: 2.1.5
+      '@mark1russell7/rational':
+        specifier: workspace:*
+        version: link:../rational
+      '@mark1russell7/rigor-generators':
+        specifier: ^0.2.0
+        version: 0.2.10
+      '@types/node':
+        specifier: ^26.6.5
+        version: 26.6.11
+      '@vitest/coverage-v8':
+        specifier: ^5.0.3
+        version: 5.1.2(vitest@5.1.2)
+      tsdown:
+        specifier: ^0.23.4
+        version: 0.23.7(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.0.3
+        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/interval:
     devDependencies:
       '@mark1russell7/cue':
@@ -1175,10 +1205,6 @@ packages:
 
   '@mark1russell7/rigor-generators@0.2.10':
     resolution: {integrity: sha512-/exYn3Jxc2+8QyE9e6/ZC4NJt29gnFI/dgg8hrPQ32eleHoye4eDsWNIWEYXPCUisyZC08jhG8uT/s0QMbNrJQ==}
-    engines: {node: '>=22'}
-
-  '@mark1russell7/rigor-generators@0.2.9':
-    resolution: {integrity: sha512-ssTLlGcAJ8Se13LEmj6YkkuKLtjZMtYEbZi/l/E4Y4z9pknGBepQOJzwKO3YNfPVRRwkUEvi0ECYDr7HoqsH1g==}
     engines: {node: '>=22'}
 
   '@mark1russell7/rigor-statistics@0.2.42':
@@ -2542,11 +2568,9 @@ snapshots:
 
   '@mark1russell7/rigor-generators@0.2.10': {}
 
-  '@mark1russell7/rigor-generators@0.2.9': {}
-
   '@mark1russell7/rigor-statistics@0.2.42':
     dependencies:
-      '@mark1russell7/rigor-generators': 0.2.9
+      '@mark1russell7/rigor-generators': 0.2.10
 
   '@mark1russell7/site-pages@0.8.14':
     dependencies:

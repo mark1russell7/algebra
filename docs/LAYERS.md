@@ -20,7 +20,7 @@ The lowest layer is first.
 
 | Layer | Contents | Packages on 2026-11-09 | Packages from 2026-11-21 | Later items |
 | --- | --- | --- | --- | --- |
-| 1 numbers | Exact numbers and bounded numbers: rationals, floats with a selected precision, amounts with units. | `@mark1russell7/rational`, `@algebra/bigfloat`, `@mark1russell7/interval` (A21) | `@mark1russell7/quantity`, from systems | none |
+| 1 numbers | Exact numbers and bounded numbers: integers with modular arithmetic, rationals, floats with a selected precision, amounts with units. | `@mark1russell7/rational`, `@algebra/bigfloat`, `@mark1russell7/interval` (A21) | `@mark1russell7/quantity`, from systems | A33: `@mark1russell7/integer` |
 | 2 random | Seeded random numbers, seeds from names, draws and input families. | none | `@mark1russell7/rigor-generators`, from rigor | none |
 | 3 structures | Monoid, group, ring, field, order and lattice as data, with law tests. | `@algebra/structures` | `@mark1russell7/structures`, the home of the structures for each repository | A25: the core interfaces, in the entry `.` with no imports |
 | 4 probability | Distributions as structures, with law tests. | none | none | A23: distributions |
@@ -52,6 +52,7 @@ Each runtime import between the packages goes to the same layer or to a lower la
 | Package | Layer | Runtime imports in the repository |
 | --- | --- | --- |
 | `@mark1russell7/rational` | 1 | none |
+| `@mark1russell7/integer` | 1 | none |
 | `@algebra/bigfloat` | 1 | rational (1) |
 | `@mark1russell7/quantity` | 1 | rational (1) |
 | `@mark1russell7/interval` | 1 | none |
@@ -67,7 +68,7 @@ Each runtime import between the packages goes to the same layer or to a lower la
 | `@algebra/expression-corpus` | 8 | rational (1), rigor-generators (2), expression (6), predicates (7) |
 | The 6 bench packages and `@algebra/site` | 8 | packages of the layers 1 to 8 |
 
-Seven test imports go up. `@mark1russell7/rational` and `@algebra/bigfloat` use rigor-generators in their tests. `@mark1russell7/interval` uses rigor-generators and rigor-statistics in its tests. `@algebra/evaluator-select` uses the corpus and the predicates. `@algebra/polynomial` uses the corpus.
+Nine test imports go up. `@mark1russell7/rational` and `@algebra/bigfloat` use rigor-generators in their tests. `@mark1russell7/integer` uses rigor-generators, and the polynomials of `@algebra/polynomial` for the second check of its families. `@mark1russell7/interval` uses rigor-generators and rigor-statistics in its tests. `@algebra/evaluator-select` uses the corpus and the predicates. `@algebra/polynomial` uses the corpus.
 
 ## The moves of 2026-11-21
 

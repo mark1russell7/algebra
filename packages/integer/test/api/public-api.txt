@@ -1,0 +1,232 @@
+# The public API of @mark1russell7/integer
+#
+# The names of each entry of the exports field, and the declaration of each name, without comments
+# and private members. The command `api-report check` compares this file with the built .d.ts files.
+# To accept a change of the API, start the build, then `api-report update`, and review the diff.
+
+## . (build/index.d.ts): names
+
+type Bezout: build/index.d.ts#Bezout
+type Congruence: build/index.d.ts#Congruence
+convolve: build/index.d.ts#convolve
+crt: build/index.d.ts#crt
+extendedGcd: build/index.d.ts#extendedGcd
+gcd: build/index.d.ts#gcd
+lcm: build/index.d.ts#lcm
+mod: build/index.d.ts#mod
+modInverse: build/index.d.ts#modInverse
+modPow: build/index.d.ts#modPow
+
+## ./unit-fractions (build/unit-fractions.d.ts): names
+
+COVER_FORMAT: build/unit-fractions.d.ts#COVER_FORMAT
+type CheckResult: build/unit-fractions.d.ts#CheckResult
+type ClassCover: build/unit-fractions.d.ts#ClassCover
+type ClassFamily: build/unit-fractions.d.ts#ClassFamily
+type CoverOptions: build/unit-fractions.d.ts#CoverOptions
+DEFAULT_LIMIT: build/unit-fractions.d.ts#DEFAULT_LIMIT
+ERDOS_STRAUS: build/unit-fractions.d.ts#ERDOS_STRAUS
+type IntegerPolynomial: build/unit-fractions.d.ts#IntegerPolynomial
+LEDGER_FORMAT: build/unit-fractions.d.ts#LEDGER_FORMAT
+type LedgerEntry: build/unit-fractions.d.ts#LedgerEntry
+type LedgerScope: build/unit-fractions.d.ts#LedgerScope
+SIERPINSKI: build/unit-fractions.d.ts#SIERPINSKI
+type Triple: build/unit-fractions.d.ts#Triple
+type UnitFractionProblem: build/unit-fractions.d.ts#UnitFractionProblem
+checkCover: build/unit-fractions.d.ts#checkCover
+checkLedger: build/unit-fractions.d.ts#checkLedger
+checkTriple: build/unit-fractions.d.ts#checkTriple
+classCover: build/unit-fractions.d.ts#classCover
+compareEventually: build/unit-fractions.d.ts#compareEventually
+coverFromJson: build/unit-fractions.d.ts#coverFromJson
+coverToJson: build/unit-fractions.d.ts#coverToJson
+evaluate: build/unit-fractions.d.ts#evaluate
+findTriple: build/unit-fractions.d.ts#findTriple
+leastK: build/unit-fractions.d.ts#leastK
+ledger: build/unit-fractions.d.ts#ledger
+ledgerHeader: build/unit-fractions.d.ts#ledgerHeader
+ledgerLine: build/unit-fractions.d.ts#ledgerLine
+ledgerValues: build/unit-fractions.d.ts#ledgerValues
+openResidues: build/unit-fractions.d.ts#openResidues
+positiveFromZero: build/unit-fractions.d.ts#positiveFromZero
+readInteger: build/unit-fractions.d.ts#readInteger
+readModulus: build/unit-fractions.d.ts#readModulus
+readProblem: build/unit-fractions.d.ts#readProblem
+readScope: build/unit-fractions.d.ts#readScope
+shift: build/unit-fractions.d.ts#shift
+
+## Declarations
+
+### build/index.d.ts#Bezout
+interface Bezout {
+  readonly gcd: bigint;
+  readonly x: bigint;
+  readonly y: bigint;
+}
+
+### build/index.d.ts#Congruence
+interface Congruence {
+  readonly residue: bigint;
+  readonly modulus: bigint;
+}
+
+### build/index.d.ts#convolve
+export declare function convolve(a: readonly bigint[], b: readonly bigint[]): bigint[];
+
+### build/index.d.ts#crt
+export declare function crt(congruences: readonly Congruence[]): Congruence | undefined;
+
+### build/index.d.ts#extendedGcd
+export declare function extendedGcd(a: bigint, b: bigint): Bezout;
+
+### build/index.d.ts#gcd
+export declare function gcd(a: bigint, b: bigint): bigint;
+
+### build/index.d.ts#lcm
+export declare function lcm(a: bigint, b: bigint): bigint;
+
+### build/index.d.ts#mod
+export declare function mod(a: bigint, m: bigint): bigint;
+
+### build/index.d.ts#modInverse
+export declare function modInverse(a: bigint, m: bigint): bigint | undefined;
+
+### build/index.d.ts#modPow
+export declare function modPow(base: bigint, exponent: bigint, modulus: bigint): bigint;
+
+### build/unit-fractions.d.ts#COVER_FORMAT
+export declare const COVER_FORMAT = "unit-fractions-cover/1";
+
+### build/unit-fractions.d.ts#CheckResult
+interface CheckResult {
+  readonly ok: boolean;
+  readonly failures: readonly string[];
+}
+
+### build/unit-fractions.d.ts#ClassCover
+interface ClassCover {
+  readonly problem: UnitFractionProblem;
+  readonly modulus: bigint;
+  readonly limit: number;
+  readonly families: readonly ClassFamily[];
+  readonly open: readonly bigint[];
+}
+
+### build/unit-fractions.d.ts#ClassFamily
+interface ClassFamily {
+  readonly residue: bigint;
+  readonly rule: string;
+  readonly x: IntegerPolynomial;
+  readonly y: IntegerPolynomial;
+  readonly z: IntegerPolynomial;
+  readonly shift: bigint;
+  readonly small: readonly Triple[];
+}
+
+### build/unit-fractions.d.ts#CoverOptions
+interface CoverOptions {
+  readonly limit?: number | undefined;
+  readonly scaled?: boolean | undefined;
+}
+
+### build/unit-fractions.d.ts#DEFAULT_LIMIT
+export declare const DEFAULT_LIMIT: number;
+
+### build/unit-fractions.d.ts#ERDOS_STRAUS
+export declare const ERDOS_STRAUS: UnitFractionProblem;
+
+### build/unit-fractions.d.ts#IntegerPolynomial
+type IntegerPolynomial = readonly bigint[];
+
+### build/unit-fractions.d.ts#LEDGER_FORMAT
+export declare const LEDGER_FORMAT = "unit-fractions-ledger/1";
+
+### build/unit-fractions.d.ts#LedgerEntry
+interface LedgerEntry {
+  readonly n: bigint;
+  readonly triple: Triple | undefined;
+}
+
+### build/unit-fractions.d.ts#LedgerScope
+interface LedgerScope {
+  readonly problem: UnitFractionProblem;
+  readonly modulus: bigint;
+  readonly open: readonly bigint[];
+  readonly last: bigint;
+}
+
+### build/unit-fractions.d.ts#SIERPINSKI
+export declare const SIERPINSKI: UnitFractionProblem;
+
+### build/unit-fractions.d.ts#Triple
+type Triple = readonly [bigint, bigint, bigint];
+
+### build/unit-fractions.d.ts#UnitFractionProblem
+interface UnitFractionProblem {
+  readonly numerator: bigint;
+  readonly least: bigint;
+  readonly distinct: boolean;
+}
+
+### build/unit-fractions.d.ts#checkCover
+export declare function checkCover(cover: ClassCover): CheckResult;
+
+### build/unit-fractions.d.ts#checkLedger
+export declare function checkLedger(scope: LedgerScope, text: string): CheckResult;
+
+### build/unit-fractions.d.ts#checkTriple
+export declare function checkTriple(problem: UnitFractionProblem, n: bigint, triple: Triple): boolean;
+
+### build/unit-fractions.d.ts#classCover
+export declare function classCover(problem: UnitFractionProblem, modulus: bigint, options?: CoverOptions): ClassCover;
+
+### build/unit-fractions.d.ts#compareEventually
+export declare function compareEventually(p: IntegerPolynomial, q: IntegerPolynomial): -1 | 0 | 1;
+
+### build/unit-fractions.d.ts#coverFromJson
+export declare function coverFromJson(text: string): ClassCover;
+
+### build/unit-fractions.d.ts#coverToJson
+export declare function coverToJson(cover: ClassCover): string;
+
+### build/unit-fractions.d.ts#evaluate
+export declare function evaluate(p: IntegerPolynomial, k: bigint): bigint;
+
+### build/unit-fractions.d.ts#findTriple
+export declare function findTriple(problem: UnitFractionProblem, n: bigint): Triple | undefined;
+
+### build/unit-fractions.d.ts#leastK
+export declare function leastK(problem: UnitFractionProblem, modulus: bigint, residue: bigint): bigint;
+
+### build/unit-fractions.d.ts#ledger
+export declare function ledger(scope: LedgerScope): Generator<LedgerEntry>;
+
+### build/unit-fractions.d.ts#ledgerHeader
+export declare function ledgerHeader(scope: LedgerScope): string;
+
+### build/unit-fractions.d.ts#ledgerLine
+export declare function ledgerLine(entry: LedgerEntry): string;
+
+### build/unit-fractions.d.ts#ledgerValues
+export declare function ledgerValues(scope: LedgerScope): Generator<bigint>;
+
+### build/unit-fractions.d.ts#openResidues
+export declare function openResidues(scope: LedgerScope): bigint[];
+
+### build/unit-fractions.d.ts#positiveFromZero
+export declare function positiveFromZero(p: IntegerPolynomial): boolean;
+
+### build/unit-fractions.d.ts#readInteger
+export declare function readInteger(value: unknown, name: string): bigint;
+
+### build/unit-fractions.d.ts#readModulus
+export declare function readModulus(value: unknown): bigint;
+
+### build/unit-fractions.d.ts#readProblem
+export declare function readProblem(value: unknown): UnitFractionProblem;
+
+### build/unit-fractions.d.ts#readScope
+export declare function readScope(value: unknown): LedgerScope;
+
+### build/unit-fractions.d.ts#shift
+export declare function shift(p: IntegerPolynomial, s: bigint): IntegerPolynomial;
