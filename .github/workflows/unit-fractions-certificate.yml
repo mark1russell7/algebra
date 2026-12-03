@@ -1,0 +1,73 @@
+# The check of a stored ledger with no search. Each job downloads the outputs of an earlier run of unit-fractions.yml and
+# runs only check-ledger on them, in the environment of unit-fractions.yml. So the log gives the time of the transfer and
+# the time of the check apart from the search, and the job time is the cost of a check of the certificate. A check that
+# runs the search again costs a job of unit-fractions.yml. Each repeat is a job of its own, on a new runner.
+# Start it with: gh workflow run unit-fractions-certificate.yml -R mark1russell7/algebra -f run=<run id> -f name=unit-fractions-4-840-1000000000
+name: Unit fractions certificate
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The id of a run of unit-fractions.yml
+        required: true
+      name:
+        description: The name of its artifact, unit-fractions-<K>-<M>-<last>
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: The check of a stored ledger (${{ matrix.repeat }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        repeat: [1, 2, 3]
+    env:
+      RUN: ${{ inputs.run }}
+      NAME: ${{ inputs.name }}
+      REPEAT: ${{ matrix.repeat }}
+    steps:
+      - name: The inputs
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::The input run is not the id of a run."; exit 1; }
+          [[ "$NAME" =~ ^unit-fractions-[0-9]+-[0-9]+-[0-9]+$ ]] || { echo "::error::The input name is not the name of an artifact of unit-fractions.yml."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.name }}
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+          path: out
+      # The same environment as the verify gate of canon: the absolute path of node, and no PATH and no HOME.
+      - name: The check of the ledger
+        run: |
+          NODE="$(command -v node)"
+          env -i TZ=UTC LC_ALL=C "$NODE" packages/integer/scripts/unit-fractions.ts check-ledger "$(cat out/ledger-input.json)" < out/ledger.txt
+      - name: The summary
+        run: |
+          {
+            echo "## The check of a stored ledger: run $RUN, $NAME, repeat $REPEAT"
+            echo
+            echo "Commit: \`$GITHUB_SHA\`. Node: \`$(node --version)\`."
+            echo
+            echo "| Output | sha256 | Bytes |"
+            echo "| --- | --- | --- |"
+            echo "| \`ledger.txt\` | \`$(sha256sum out/ledger.txt | cut -d" " -f1)\` | $(wc -c < out/ledger.txt) |"
+          } >> "$GITHUB_STEP_SUMMARY"
