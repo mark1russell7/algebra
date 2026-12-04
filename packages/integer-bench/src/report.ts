@@ -3,6 +3,8 @@
  * method `schoolbook`": the limit 1 of `pooledLimitVerdict` of `@mark1russell7/rigor-bench`. The A/A noise of each case
  * comes from its own A/A rounds, and the noise cap stops a pass on a noisy run.
  *
+ * - The noise cap comes from the file `aa-limits.json`: `aaLimits` of `@mark1russell7/rigor-bench` over the A/A
+ *   rounds of 5 quiet jobs or more of earlier runs. With no file, or with other rounds than the file, the run has no read.
  * - The least length of a job is the least length from which each case of that length or longer is `within`.
  * - The slower length of a job is the largest length with a case `beyond`: there, `kronecker` takes more time.
  * - A job is `within` at or above its least length, and `beyond` at or below its slower length. Between them, a
@@ -15,9 +17,14 @@
  * @packageDocumentation
  */
 import {
+  type AaLimits,
+  aaLimitOf,
+  aaLimits,
+  aaStats,
   type CaseLimit,
   type CaseRead,
   isBlock,
+  type JobAaStats,
   type JobRecords,
   type LimitOutcome,
   pooledLimitVerdict,
@@ -30,12 +37,46 @@ export interface JobFile extends JobRecords {
   readonly env: BenchEnv;
 }
 
+/** The A/A limits of earlier runs: the file `aa-limits.json`. */
+export interface AaLimitsFile {
+  /** The count of rounds of each case in each job. A run with other rounds has no read. */
+  readonly rounds: number;
+  /** The ids of the runs that gave the jobs. */
+  readonly runs: readonly string[];
+  /** The A/A statistics of each job, with the label `<run>-<job>`. */
+  readonly jobs: readonly JobAaStats[];
+  readonly limits: AaLimits;
+}
+
+/** The records of the jobs of one earlier run. */
+export interface BenchRun {
+  readonly run: string;
+  readonly jobs: readonly JobRecords[];
+}
+
+/**
+ * This function gives the A/A limits of the jobs of earlier runs. The robust z of `aaLimits` drops a noisy job.
+ *
+ * @param runs - The records of each run.
+ * @param rounds - The count of rounds of each case.
+ * @returns The file `aa-limits.json`.
+ * @throws An error when a case has other rounds, or when fewer than 5 quiet jobs stay.
+ */
+export function aaLimitsFile(runs: readonly BenchRun[], rounds: number): AaLimitsFile {
+  const jobs = runs.flatMap((r) => r.jobs.map((j): JobAaStats => ({ job: `${r.run}-${j.job}`, cases: aaStats(j.aa) })));
+  for (const job of jobs) {
+    const other = job.cases.find((c) => c.rounds !== rounds);
+    if (other !== undefined) throw new Error(`The case ${JSON.stringify(other.case)} of the job ${job.job} has ${other.rounds} rounds, not ${rounds}.`);
+  }
+  return { rounds, runs: runs.map((r) => r.run), jobs, limits: aaLimits(jobs) };
+}
+
 /** The options of a report. */
 export interface ReportOptions {
   /** The value of `CONVOLVE_LIMIT` that the report examines. */
   readonly limit: number;
-  /** The noise cap on the A/A spread of each case, on a log scale. The default is 0.1. */
-  readonly noiseCap?: number;
+  /** The A/A limits of earlier runs. The noise cap on the A/A spread of each case comes from them. */
+  readonly aa: AaLimitsFile | undefined;
   /** The level of the interval of each case. The default is 0.95. */
   readonly level?: number;
   /** The least count of jobs. The default is 5: the limit comes from the worst of 5 runs or more. */
@@ -57,7 +98,10 @@ export interface JobLength {
 /** The report of a run of the bench. */
 export interface Report {
   readonly limit: number;
-  readonly noiseCap: number;
+  /** The noise cap from the A/A limits, or undefined when the report has no limits. */
+  readonly noiseCap: number | undefined;
+  /** The runs of the A/A limits, the count of their jobs and the jobs that `aaLimits` dropped. */
+  readonly aa: { readonly runs: readonly string[]; readonly jobs: number; readonly dropped: readonly string[] } | undefined;
   readonly level: number;
   readonly jobs: readonly JobLength[];
   /** The largest least length of the jobs, or undefined when a job has no least length. */
@@ -109,9 +153,12 @@ export function leastLength(cases: readonly CaseLimit[], limit: number): Omit<Jo
  * @returns The least length of each job, the worst length, the verdict of each case and the reads of the check line.
  */
 export function report(jobs: readonly JobRecords[], options: ReportOptions): Report {
-  const noiseCap = options.noiseCap ?? 0.1;
+  const noiseCap = options.aa === undefined ? undefined : aaLimitOf(options.aa.limits, undefined).noiseCap;
+  const rounds = options.aa?.rounds;
+  const sameRounds = rounds !== undefined && jobs.every((j) => aaStats(j.aa).every((c) => c.rounds === rounds));
   const level = options.level ?? 0.95;
-  const verdict = pooledLimitVerdict(jobs, { limit: 1, caseLevel: level, aaFrom: "rounds", noiseCap });
+  // With no limits, the cap 0 stops each pass, and the read of the limits gives no read.
+  const verdict = pooledLimitVerdict(jobs, { limit: 1, caseLevel: level, aaFrom: "rounds", noiseCap: noiseCap ?? 0 });
   const lengths = verdict.jobs.map((j): JobLength => ({ job: j.job, ...leastLength(j.verdict.cases, options.limit) }));
   const known = lengths.map((j) => j.least);
   const worst = known.length > 0 && known.every((l) => l !== undefined) ? Math.max(...(known as number[])) : undefined;
@@ -120,6 +167,8 @@ export function report(jobs: readonly JobRecords[], options: ReportOptions): Rep
   const enough = options.jobs ?? 5;
   const reads: CaseRead[] = [
     { case: `at least ${enough} jobs`, outcome: jobs.length >= enough ? "within" : "cannot decide" },
+    { case: "A/A limits of earlier quiet runs", outcome: noiseCap === undefined ? "cannot decide" : "within" },
+    { case: "the rounds of the A/A limits in each job", outcome: sameRounds ? "within" : "cannot decide" },
     ...lengths.map((j) => ({ case: `least length of job ${j.job}`, outcome: j.outcome })),
     { case: "CONVOLVE_LIMIT at least the worst length", outcome: worstRead(lengths) },
     { case: "CONVOLVE_LIMIT keeps the gain", outcome: ceiling === undefined ? "cannot decide" : options.limit <= ceiling ? "within" : "beyond" },
@@ -128,7 +177,8 @@ export function report(jobs: readonly JobRecords[], options: ReportOptions): Rep
   const outcome: LimitOutcome = reads.some((r) => isBlock(r.outcome)) ? "beyond" : reads.some((r) => r.outcome !== "within") ? "cannot decide" : "within";
   const value = worst === undefined ? "no worst length" : `the worst length ${worst} and the ceiling ${ceiling}`;
   const reason = `CONVOLVE_LIMIT is ${options.limit}, with ${value} over ${jobs.length} jobs. ${verdict.reason}`;
-  return { limit: options.limit, noiseCap, level, jobs: lengths, worst, ceiling, cases: verdict.pooled.cases, reads, outcome, reason };
+  const aa = options.aa === undefined ? undefined : { runs: options.aa.runs, jobs: options.aa.jobs.length, dropped: options.aa.limits.fallback.dropped.map((d) => d.job) };
+  return { limit: options.limit, noiseCap, aa, level, jobs: lengths, worst, ceiling, cases: verdict.pooled.cases, reads, outcome, reason };
 }
 
 /** This function gives the read of the worst length: `beyond` when a job is `beyond`, and `within` when each job is `within`. */
@@ -144,7 +194,11 @@ export function markdown(r: Report): string {
   const lines = [
     `The limit of convolve (A34) **${word}** (${r.outcome}). ${r.reason}`,
     "",
-    `The claim of each case is "kronecker / schoolbook is at most 1", at the level ${r.level} with the noise cap ${r.noiseCap}.`,
+    `The claim of each case is "kronecker / schoolbook is at most 1", at the level ${r.level} with the noise cap ${r.noiseCap ?? "none"}.`,
+    "",
+    r.aa === undefined
+      ? "The report has no A/A limits: commit `aa-limits.json` from 5 quiet jobs or more of earlier runs (`src/limits.ts`)."
+      : `The noise cap comes from ${r.aa.jobs} jobs of the runs ${r.aa.runs.join(", ")}. The robust z dropped ${r.aa.dropped.length === 0 ? "no job" : r.aa.dropped.join(", ")}.`,
     "",
     "| Job | Least length | Slower length | Outcome | Reason |",
     "| --- | --- | --- | --- | --- |",

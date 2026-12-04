@@ -9,6 +9,7 @@
   "scripts": {
     "bench": "node src/bench.ts",
     "verdict": "node src/verdict.ts",
+    "limits": "node src/limits.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
