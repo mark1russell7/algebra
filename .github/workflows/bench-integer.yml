@@ -55,7 +55,8 @@ jobs:
         job: [0, 1, 2, 3, 4]
     env:
       # The noise cap reads the 0.9 quantile of the A/A rounds of each case. From 11 rounds, that quantile drops
-      # the one worst round: with 7 rounds, one outlier round made a case noisy in run 47335877755.
+      # the one worst round: with 7 rounds, one outlier round made a case noisy in run 47335877755. The file
+      # aa-limits.json of the package holds limits from 11 rounds, and a run with other rounds has no read.
       ROUNDS: ${{ inputs.rounds || '11' }}
       JOB: ${{ matrix.job }}
     steps:

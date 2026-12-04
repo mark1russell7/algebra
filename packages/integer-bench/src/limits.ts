@@ -23,7 +23,7 @@ if (out === undefined || folders.length === 0 || !Number.isInteger(rounds) || ro
 }
 
 const runs = folders.map((folder): BenchRun => {
-  const names = fs.readdirSync(folder).filter((name) => /^records-d+.json$/.test(name)).sort();
+  const names = fs.readdirSync(folder).filter((name) => /^records-\d+\.json$/.test(name)).sort();
   const jobs = names.map((name) => JSON.parse(fs.readFileSync(path.join(folder, name), "utf8")) as JobFile);
   return { run: path.basename(path.resolve(folder)), jobs };
 });

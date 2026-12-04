@@ -1,8 +1,8 @@
 /**
  * The verdict of the bench of `convolve`: `node src/verdict.ts --out <folder> <folder of records>`. It reads each file
  * `records-<job>.json` of the folder, and gives the report of `report.ts` for the value of `CONVOLVE_LIMIT` of
- * `@mark1russell7/integer`, with the noise cap of the file `aa-limits.json` of the package. It writes `report.json` and `report.md`, and the check line of `gateLine`. A block or a
- * no-read gives the exit code 1.
+ * `@mark1russell7/integer`. The noise cap comes from the file `aa-limits.json` of the package. It writes `report.json`
+ * and `report.md`, and the check line of `gateLine`. A block or a no-read gives the exit code 1.
  *
  * @packageDocumentation
  */
