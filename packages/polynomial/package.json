@@ -23,6 +23,7 @@
   "dependencies": {
     "@mark1russell7/coeval": "^0.39.0",
     "@mark1russell7/expression": "workspace:*",
+    "@mark1russell7/integer": "workspace:*",
     "@mark1russell7/rational": "workspace:*"
   }
 }

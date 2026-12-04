@@ -59,4 +59,4 @@ echo '{"numerator":4,"least":3,"distinct":true,"modulus":840,"limit":60}' \
 
 ## The tests
 
-The tests draw their inputs from a seed with `@mark1russell7/rigor-generators`. A second check examines each identity of a cover with the polynomials of `@algebra/polynomial` over exact rationals. Changed families, triples and lines must fail the checks, so each check is not empty.
+The tests draw their inputs from a seed with `@mark1russell7/rigor-generators`. A second check examines each identity of a cover with the polynomials of `@algebra/polynomial` over exact rationals. That check is a test of `@algebra/polynomial`. Changed families, triples and lines must fail the checks, so each check is not empty.

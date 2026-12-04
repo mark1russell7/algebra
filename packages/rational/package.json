@@ -66,5 +66,8 @@
     "tsdown": "^0.23.4",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
+  },
+  "dependencies": {
+    "@mark1russell7/integer": "workspace:*"
   }
 }
