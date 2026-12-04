@@ -14,6 +14,7 @@
     "@algebra/evaluator-select",
     "@algebra/expression-bench",
     "@algebra/expression-corpus",
+    "@algebra/integer-bench",
     "@algebra/polynomial",
     "@algebra/polynomial-bench",
     "@algebra/predicates-bench",

@@ -12,7 +12,8 @@ This package holds the exact integer arithmetic of algebra (roadmap item A33). E
 | `modPow(base, exponent, m)` | The power modulo `m`, by squares. A negative exponent uses the inverse |
 | `modInverse(a, m)` | The inverse of `a` modulo `m`, or `undefined` when `a` and `m` have a common divisor |
 | `crt(congruences)` | One congruence that is the solution of the list, or `undefined` when two congruences do not agree |
-| `convolve(a, b)` | The convolution of two lists: the coefficients of the product of two polynomials |
+| `convolve(a, b, options)` | The convolution of two lists: the coefficients of the product of two polynomials. The option `method` is `schoolbook`, `kronecker` or `auto` |
+| `CONVOLVE_LIMIT` | The shortest length of the shorter list for which the method `auto` selects `kronecker`. A bench in CI sets it |
 
 A modulus less than 1 gives a `RangeError`. The moduli of `crt` can have common divisors.
 

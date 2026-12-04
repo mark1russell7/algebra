@@ -27,7 +27,7 @@ The lowest layer is first.
 | 5 statistics | Quantiles, means, tests, bootstrap intervals and calibration. | none | `@mark1russell7/rigor-statistics`, from rigor | A20: summaries as monoids. A22: results with error bounds. |
 | 6 expressions | Expression documents, the evaluators, the cost and error model, and exact linear algebra. | `@mark1russell7/expression`, `@algebra/polynomial`, `@algebra/evaluator-select` | `@mark1russell7/linear` (A30) | none |
 | 7 geometry checks | Exact geometric predicates and the census of their real inputs. | `@mark1russell7/predicates`, `@mark1russell7/predicate-census` | none | none |
-| 8 tools | The corpus, the benches and the site. These packages are private. | `@algebra/expression-corpus`, the 6 bench packages, `@algebra/site` | none | none |
+| 8 tools | The corpus, the benches and the site. These packages are private. | `@algebra/expression-corpus`, the 7 bench packages, `@algebra/site` | none | none |
 
 ## Why this order
 
@@ -66,7 +66,7 @@ Each runtime import between the packages goes to the same layer or to a lower la
 | `@mark1russell7/predicates` | 7 | none |
 | `@mark1russell7/predicate-census` | 7 | expression (6), predicates (7) |
 | `@algebra/expression-corpus` | 8 | rational (1), rigor-generators (2), expression (6), predicates (7) |
-| The 6 bench packages and `@algebra/site` | 8 | packages of the layers 1 to 8 |
+| The 7 bench packages and `@algebra/site` | 8 | packages of the layers 1 to 8 |
 
 Nine test imports go up. `@mark1russell7/rational` and `@algebra/bigfloat` use rigor-generators in their tests. `@mark1russell7/integer` uses rigor-generators, and the polynomials of `@algebra/polynomial` for the second check of its families. `@mark1russell7/interval` uses rigor-generators and rigor-statistics in its tests. `@algebra/evaluator-select` uses the corpus and the predicates. `@algebra/polynomial` uses the corpus.
 

@@ -1,0 +1,74 @@
+import { random } from "@mark1russell7/rigor-generators";
+import type { JobRecords, PairedTime } from "@mark1russell7/rigor-bench";
+import { describe, expect, it } from "vitest";
+import { report } from "./report.ts";
+
+/** The rounds of each synthetic job. */
+const ROUNDS = 9;
+
+/**
+ * This function gives the synthetic records of one job. Each case has its ratio kronecker / schoolbook of `ratios`. A
+ * seeded noise of at most `noise` on a log scale changes each time. The A/A pair has the ratio 1 with the same noise.
+ */
+function job(label: number, ratios: Record<string, number>, noise = 0.005): JobRecords {
+  const rnd = random(label + 1);
+  const jitter = (): number => Math.exp((rnd.below(2001) / 1000 - 1) * noise);
+  const records = (kind: "candidate" | "aa"): PairedTime[] =>
+    Object.entries(ratios).flatMap(([name, ratio]) =>
+      Array.from({ length: ROUNDS }, (_, i): PairedTime => {
+        const round = label * ROUNDS + i;
+        const a = 10 * jitter();
+        return { case: name, round, first: round % 2 === 0 ? "a" : "b", a, b: 10 * (kind === "aa" ? 1 : ratio) * jitter() };
+      }),
+    );
+  return { job: String(label), candidate: records("candidate"), aa: records("aa") };
+}
+
+/** Kronecker is slower at the length 8, the same at 16, and faster from the length 32. */
+const RATIOS = {
+  "n8-b16-square": 1.5,
+  "n8-b64-square": 1.4,
+  "n16-b16-square": 1,
+  "n16-b64-square": 0.6,
+  "n32-b16-square": 0.7,
+  "n32-b64-square": 0.5,
+  "n64-b16-square": 0.4,
+  "n64-b64-square": 0.3,
+};
+const FIVE = [0, 1, 2, 3, 4].map((label) => job(label, RATIOS));
+
+describe("the report of the bench", () => {
+  it("finds the least length of each job and passes a limit from the worst length to the next length", () => {
+    for (const limit of [32, 64]) {
+      const r = report(FIVE, { limit });
+      expect(r.jobs.map((j) => j.least)).toEqual([32, 32, 32, 32, 32]);
+      expect([r.worst, r.ceiling]).toEqual([32, 64]);
+      expect(r.outcome).toBe("within");
+    }
+  });
+
+  it("blocks a limit below the worst length, and a limit that loses the gain", () => {
+    for (const limit of [8, 16, 128]) expect(report(FIVE, { limit }).outcome).toBe("beyond");
+    const one = report(FIVE, { limit: 16 }).reads.find((r) => r.case === "CONVOLVE_LIMIT at least the worst length");
+    expect(one?.outcome).toBe("beyond");
+    const two = report(FIVE, { limit: 128 }).reads.find((r) => r.case === "CONVOLVE_LIMIT keeps the gain");
+    expect(two?.outcome).toBe("beyond");
+  });
+
+  it("takes the worst job: a job that finds kronecker faster only from 64 sets the worst length", () => {
+    const late = job(5, { ...RATIOS, "n32-b16-square": 1.2 });
+    const r = report([...FIVE, late], { limit: 32 });
+    expect(r.jobs.find((j) => j.job === "5")?.least).toBe(64);
+    expect(r.worst).toBe(64);
+    expect(report([...FIVE, late], { limit: 64 }).reads.find((x) => x.case === "least length of job 5")?.outcome).toBe("within");
+  });
+
+  it("has no read with fewer than 5 jobs or with a noisy job, and blocks when kronecker is slower at the longest length", () => {
+    expect(report(FIVE.slice(0, 4), { limit: 32 }).outcome).toBe("cannot decide");
+    const noisy = report([...FIVE.slice(0, 4), job(4, RATIOS, 0.5)], { limit: 32 });
+    expect(noisy.outcome).not.toBe("within");
+    const slower = report([...FIVE.slice(0, 4), job(4, { ...RATIOS, "n64-b64-square": 1.5 })], { limit: 32 });
+    expect(slower.jobs.find((j) => j.job === "4")).toMatchObject({ least: undefined, outcome: "beyond" });
+    expect(slower.outcome).not.toBe("within");
+  });
+});

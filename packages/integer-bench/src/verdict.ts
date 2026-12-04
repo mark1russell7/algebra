@@ -1,0 +1,33 @@
+/**
+ * The verdict of the bench of `convolve`: `node src/verdict.ts --out <folder> <folder of records>`. It reads each file
+ * `records-<job>.json` of the folder, and gives the report of `report.ts` for the value of `CONVOLVE_LIMIT` of
+ * `@mark1russell7/integer`. It writes `report.json` and `report.md`, and the check line of `gateLine`. A block or a
+ * no-read gives the exit code 1.
+ *
+ * @packageDocumentation
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { CONVOLVE_LIMIT } from "@mark1russell7/integer";
+import { gateLine, jobModels, writeGateLine } from "@mark1russell7/rigor-bench";
+import { type JobFile, markdown, report } from "./report.ts";
+
+const args = process.argv.slice(2);
+const i = args.indexOf("--out");
+const out = i === -1 ? undefined : args[i + 1];
+const folder = args.filter((_, j) => j !== i && j !== i + 1)[0];
+if (out === undefined || folder === undefined) {
+  console.error("Usage: node src/verdict.ts --out <folder> <folder of records>");
+  process.exit(2);
+}
+fs.mkdirSync(out, { recursive: true });
+
+const names = fs.readdirSync(folder).filter((name) => /^records-\d+\.json$/.test(name)).sort();
+const files = names.map((name) => JSON.parse(fs.readFileSync(path.join(folder, name), "utf8")) as JobFile);
+const result = report(files, { limit: CONVOLVE_LIMIT });
+fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(result, null, 2) + "\n");
+fs.writeFileSync(path.join(out, "report.md"), markdown(result));
+console.log(markdown(result));
+const line = gateLine(result.reads, { title: "bench (A34)", enforced: true, reason: result.reason, models: jobModels(files.map((f) => f.env)) });
+writeGateLine(line);
+if (line !== undefined) process.exitCode = 1;

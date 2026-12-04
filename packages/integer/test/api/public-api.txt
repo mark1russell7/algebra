@@ -7,7 +7,10 @@
 ## . (build/index.d.ts): names
 
 type Bezout: build/index.d.ts#Bezout
+CONVOLVE_LIMIT: build/index.d.ts#CONVOLVE_LIMIT
 type Congruence: build/index.d.ts#Congruence
+type ConvolveMethod: build/index.d.ts#ConvolveMethod
+type ConvolveOptions: build/index.d.ts#ConvolveOptions
 convolve: build/index.d.ts#convolve
 crt: build/index.d.ts#crt
 extendedGcd: build/index.d.ts#extendedGcd
@@ -69,14 +72,25 @@ interface Bezout {
   readonly y: bigint;
 }
 
+### build/index.d.ts#CONVOLVE_LIMIT
+export declare const CONVOLVE_LIMIT = 32;
+
 ### build/index.d.ts#Congruence
 interface Congruence {
   readonly residue: bigint;
   readonly modulus: bigint;
 }
 
+### build/index.d.ts#ConvolveMethod
+type ConvolveMethod = "auto" | "schoolbook" | "kronecker";
+
+### build/index.d.ts#ConvolveOptions
+interface ConvolveOptions {
+  readonly method?: ConvolveMethod;
+}
+
 ### build/index.d.ts#convolve
-export declare function convolve(a: readonly bigint[], b: readonly bigint[]): bigint[];
+export declare function convolve(a: readonly bigint[], b: readonly bigint[], options?: ConvolveOptions): bigint[];
 
 ### build/index.d.ts#crt
 export declare function crt(congruences: readonly Congruence[]): Congruence | undefined;

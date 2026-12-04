@@ -1,0 +1,98 @@
+# The bench of A34 (docs/ROADMAP.md): the method kronecker of convolve of @mark1russell7/integer against the method
+# schoolbook, in fresh processes of rigor-bench, with an A/A pair. Five jobs on five runners each time each case. The
+# verdict job reads the records of all jobs: it gives the least length from which kronecker is faster in each job, and
+# it examines CONVOLVE_LIMIT against the worst of the jobs. A pull request that changes convolve or the bench starts it.
+# Start it with: gh workflow run bench-integer.yml -R mark1russell7/algebra --ref main
+name: Bench integer
+
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: The rounds of each case and pair in each job
+        default: "7"
+  pull_request:
+    paths:
+      - packages/integer/src/convolve.ts
+      - packages/integer-bench/**
+      - .github/workflows/bench-integer.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [0, 1, 2, 3, 4]
+    env:
+      ROUNDS: ${{ inputs.rounds || '7' }}
+      JOB: ${{ matrix.job }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The machine
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          { lscpu; nproc; free -m; node --version; git rev-parse HEAD; } > "$RUNNER_TEMP/out/machine-$JOB.txt"
+          cat "$RUNNER_TEMP/out/machine-$JOB.txt"
+      - name: Bench
+        working-directory: packages/integer-bench
+        run: node src/bench.ts --out "$RUNNER_TEMP/out" --job "$JOB" --rounds "$ROUNDS"
+      # The raw records and the facts of the machine of each job, kept 90 days.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a34-bench-${{ matrix.job }}
+          path: ${{ runner.temp }}/out
+          retention-days: 90
+
+  verdict:
+    needs: bench
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: a34-bench-*
+          path: ${{ runner.temp }}/records
+          merge-multiple: true
+      - name: Verdict
+        working-directory: packages/integer-bench
+        run: node src/verdict.ts --out "$RUNNER_TEMP/report" "$RUNNER_TEMP/records"
+      - name: Summary
+        if: always()
+        run: cat "$RUNNER_TEMP/report/report.md" >> "$GITHUB_STEP_SUMMARY" || true
+      # The report of the verdict, kept 90 days.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: a34-report
+          path: ${{ runner.temp }}/report
+          retention-days: 90
