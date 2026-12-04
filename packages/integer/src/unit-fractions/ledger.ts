@@ -66,37 +66,108 @@ export function ledgerLine(entry: LedgerEntry): string {
 
 const INTEGER = /^(0|[1-9][0-9]*)$/;
 
+/** The default line limit of `ledgerCheck`: the most characters of one line (64 Ki). A ledger line is much shorter. */
+export const LEDGER_LINE_LIMIT = 65_536;
+
+/** The default failure limit of `ledgerCheck`: the most failures that the result keeps. */
+export const LEDGER_FAILURE_LIMIT = 100;
+
+/** The options of `ledgerCheck`. */
+export interface LedgerCheckOptions {
+  /** This value is the most characters of one line. A longer line fails, and the check stops. */
+  readonly lineLimit?: number | undefined;
+  /** This value is the most failures that the result keeps. The result counts the other failures. */
+  readonly failureLimit?: number | undefined;
+}
+
+/** A check of the text of a ledger, part by part. The parts can have any cut, also inside a line or a character. */
+export interface LedgerCheck {
+  /** This method examines the next part of the text. */
+  write(part: string): void;
+  /** This method ends the text and gives the result. */
+  end(): CheckResult;
+}
+
 /**
- * This function examines the text of a ledger against its scope. It does not trust the header or the search. It
- * passes when three conditions are true. The header is the header of the scope. The lines give each n of the scope
- * once, in order. `checkTriple` accepts the triple of each line.
+ * This function gives a check of the text of a ledger against its scope, part by part. The check holds only one
+ * line of the text. So the size of a ledger has no limit of memory or of the length of a string.
+ *
+ * The check does not trust the header or the search. It passes when three conditions are true. The header is the
+ * header of the scope. The lines give each n of the scope once, in order. `checkTriple` accepts the triple of each line.
  */
-export function checkLedger(scope: LedgerScope, text: string): CheckResult {
-  const failures: string[] = [];
-  const lines = text.split("\n");
-  if (lines[lines.length - 1] === "") lines.pop();
-  if (lines[0] !== ledgerHeader(scope)) failures.push("The header line is not the header of the scope.");
+export function ledgerCheck(scope: LedgerScope, options: LedgerCheckOptions = {}): LedgerCheck {
+  const lineLimit = options.lineLimit ?? LEDGER_LINE_LIMIT;
+  const failureLimit = options.failureLimit ?? LEDGER_FAILURE_LIMIT;
+  const header = ledgerHeader(scope);
   const values = ledgerValues(scope);
-  for (const [i, line] of lines.slice(1).entries()) {
+  const failures: string[] = [];
+  let count = 0;
+  let lineNumber = 0;
+  let stopped = false;
+  let rest = "";
+  const fail = (failure: string): void => {
+    count += 1;
+    if (failures.length < failureLimit) failures.push(failure);
+  };
+  const line = (text: string): void => {
+    lineNumber += 1;
+    if (lineNumber === 1) {
+      if (text !== header) fail("The header line is not the header of the scope.");
+      return;
+    }
     const expected = values.next();
-    const parts = line.split(" ");
+    const parts = text.split(" ");
     if (parts.length === 2 && parts[1] === "none") {
-      failures.push(`The line ${String(i + 2)} has no triple for n = ${String(parts[0])}.`);
-      if (expected.done === true || String(expected.value) !== parts[0]) break;
-      continue;
+      fail(`The line ${String(lineNumber)} has no triple for n = ${String(parts[0])}.`);
+      if (expected.done === true || String(expected.value) !== parts[0]) stopped = true;
+      return;
     }
     if (parts.length !== 4 || !parts.every((part) => INTEGER.test(part))) {
-      failures.push(`The line ${String(i + 2)} is not four integers: ${line.slice(0, 80)}`);
-      continue;
+      fail(`The line ${String(lineNumber)} is not four integers: ${text.slice(0, 80)}`);
+      return;
     }
     const [n, x, y, z] = parts.map(BigInt) as [bigint, bigint, bigint, bigint];
     if (expected.done === true || expected.value !== n) {
-      failures.push(`The line ${String(i + 2)} has n = ${String(n)}, not ${expected.done === true ? "the end" : String(expected.value)}.`);
-      break;
+      fail(`The line ${String(lineNumber)} has n = ${String(n)}, not ${expected.done === true ? "the end" : String(expected.value)}.`);
+      stopped = true;
+      return;
     }
-    if (!checkTriple(scope.problem, n, [x, y, z])) failures.push(`The triple of n = ${String(n)} is not a solution.`);
-  }
-  const rest = values.next();
-  if (rest.done !== true && failures.length === 0) failures.push(`The ledger stops before n = ${String(rest.value)}.`);
-  return { ok: failures.length === 0, failures };
+    if (!checkTriple(scope.problem, n, [x, y, z])) fail(`The triple of n = ${String(n)} is not a solution.`);
+  };
+  return {
+    write(part) {
+      let start = 0;
+      for (let at = part.indexOf("\n"); at !== -1 && !stopped; at = part.indexOf("\n", start)) {
+        line(rest + part.slice(start, at));
+        rest = "";
+        start = at + 1;
+      }
+      if (stopped) return;
+      rest += part.slice(start);
+      if (rest.length > lineLimit) {
+        fail(`The line ${String(lineNumber + 1)} has more than ${String(lineLimit)} characters.`);
+        stopped = true;
+        rest = "";
+      }
+    },
+    end() {
+      if (!stopped && rest !== "") line(rest);
+      rest = "";
+      if (lineNumber === 0) fail("The header line is not the header of the scope.");
+      const next = values.next();
+      if (next.done !== true && count === 0) fail(`The ledger stops before n = ${String(next.value)}.`);
+      if (count > failures.length) failures.push(`The check found ${String(count - failures.length)} more failures.`);
+      return { ok: count === 0, failures };
+    },
+  };
+}
+
+/**
+ * This function examines the text of a ledger against its scope, with `ledgerCheck` and no limits. For a large ledger,
+ * give the parts of its text to `ledgerCheck`.
+ */
+export function checkLedger(scope: LedgerScope, text: string): CheckResult {
+  const check = ledgerCheck(scope, { lineLimit: Infinity, failureLimit: Infinity });
+  check.write(text);
+  return check.end();
 }

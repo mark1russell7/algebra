@@ -28,6 +28,16 @@ describe("the command line", () => {
     expect(run(["check-ledger", JSON.stringify(SCOPE)], text.out.replace(/\n121 /, "\n122 ")).code).toBe(1);
   });
 
+  it("checks a ledger larger than its heap, because it reads the ledger part by part", () => {
+    // The probe of the class: a check that reads its input as one string fails at its heap, or at the longest string of
+    // V8. Here the heap is 24 MiB, and the ledger has 64 MiB. The ledger is wrong at its line 2, so the check is short.
+    const header = run(["ledger"], JSON.stringify(SCOPE)).out.split("\n")[0] ?? "";
+    const tail = Buffer.alloc(1024 * 1024, "7 8 9 10\n");
+    const input = Buffer.concat([Buffer.from(`${header}\n4 1 2 3\n`), ...Array.from({ length: 64 }, () => tail)]);
+    const result = spawnSync(process.execPath, ["--max-old-space-size=24", SCRIPT, "check-ledger", JSON.stringify(SCOPE)], { input, encoding: "utf8", env: {} });
+    expect([result.status, result.stderr]).toEqual([1, "The line 2 has n = 4, not 121.\n"]);
+  }, 30_000);
+
   it("gives the exit code 2 for a bad input", () => {
     expect(run(["cover"], "not json").code).toBe(2);
     expect(run(["unknown", "{}"], "").code).toBe(2);

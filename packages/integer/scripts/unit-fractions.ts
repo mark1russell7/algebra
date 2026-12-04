@@ -1,7 +1,7 @@
 /**
  * The command line of the entry /unit-fractions: `node scripts/unit-fractions.ts <command> [<expected>]`. It reads JSON
- * or a ledger on the standard input and writes the result on the standard output. It imports only `node:` modules and
- * the source of this package, so it runs with no install.
+ * or a ledger on the standard input and writes the result on the standard output. It reads a ledger part by part, so a
+ * ledger has no size limit. It imports only `node:` modules and the source of this package, so it runs with no install.
  *
  * - `cover`: the input `{ numerator, least, distinct, modulus, limit }` gives one line of JSON with the families.
  * - `check-cover <expected>`: the input is the output of `cover`. The argument has the fields of the problem, the
@@ -13,14 +13,14 @@
  *
  * @packageDocumentation
  */
-import { readFileSync } from "node:fs";
+import { text } from "node:stream/consumers";
 import {
   checkCover,
-  checkLedger,
   classCover,
   coverFromJson,
   coverToJson,
   ledger,
+  ledgerCheck,
   ledgerHeader,
   ledgerLine,
   readInteger,
@@ -57,15 +57,14 @@ function sameList(a: readonly bigint[], b: readonly bigint[]): boolean {
 
 async function main(args: readonly string[]): Promise<number> {
   const [command, expectedText, ...rest] = args;
-  const input = readFileSync(0, "utf8");
   if (command === "cover" && expectedText === undefined) {
-    const record = parseJson(input, "input") as Record<string, unknown>;
+    const record = parseJson(await text(process.stdin), "input") as Record<string, unknown>;
     const limit = record["limit"] === undefined ? undefined : Number(readInteger(record["limit"], "limit"));
     await write(`${coverToJson(classCover(readProblem(record), readModulus(record["modulus"]), { limit }))}\n`);
     return 0;
   }
   if (command === "ledger" && expectedText === undefined) {
-    const scope = readScope(parseJson(input, "input"));
+    const scope = readScope(parseJson(await text(process.stdin), "input"));
     let lines = [ledgerHeader(scope)];
     for (const entry of ledger(scope)) {
       lines.push(ledgerLine(entry));
@@ -82,7 +81,7 @@ async function main(args: readonly string[]): Promise<number> {
   if (command === "check-cover") {
     let cover;
     try {
-      cover = coverFromJson(input);
+      cover = coverFromJson(await text(process.stdin));
     } catch (error) {
       return fail([`The input is not a cover: ${error instanceof Error ? error.message : String(error)}`]);
     }
@@ -99,7 +98,11 @@ async function main(args: readonly string[]): Promise<number> {
     return failures.length === 0 ? 0 : fail(failures);
   }
   if (command === "check-ledger") {
-    const result = checkLedger(readScope(expected), input);
+    // The check gets the ledger part by part, so a ledger larger than the longest string of V8 passes the check.
+    const check = ledgerCheck(readScope(expected));
+    process.stdin.setEncoding("utf8");
+    for await (const part of process.stdin) check.write(part as string);
+    const result = check.end();
     return result.ok ? 0 : fail(result.failures);
   }
   throw new Error(USAGE);
