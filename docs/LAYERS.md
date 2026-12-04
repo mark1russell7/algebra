@@ -51,7 +51,7 @@ Each runtime import between the packages goes to the same layer or to a lower la
 
 | Package | Layer | Runtime imports in the repository |
 | --- | --- | --- |
-| `@mark1russell7/rational` | 1 | none |
+| `@mark1russell7/rational` | 1 | integer (1) |
 | `@mark1russell7/integer` | 1 | none |
 | `@algebra/bigfloat` | 1 | rational (1) |
 | `@mark1russell7/quantity` | 1 | rational (1) |
@@ -60,7 +60,7 @@ Each runtime import between the packages goes to the same layer or to a lower la
 | `@mark1russell7/structures` | 3 | the core: none. `./laws`: rigor-generators (2). `./catalog`: rational (1), rigor-generators (2) |
 | `@mark1russell7/rigor-statistics` | 5 | rigor-generators (2) |
 | `@mark1russell7/expression` | 6 | rational (1), bigfloat (1), interval (1), rigor-generators (2), structures (3) |
-| `@algebra/polynomial` | 6 | rational (1), expression (6) |
+| `@algebra/polynomial` | 6 | integer (1), rational (1), expression (6) |
 | `@algebra/evaluator-select` | 6 | rational (1), bigfloat (1), expression (6) |
 | `@mark1russell7/linear` | 6 | rational (1) |
 | `@mark1russell7/predicates` | 7 | none |
@@ -68,7 +68,7 @@ Each runtime import between the packages goes to the same layer or to a lower la
 | `@algebra/expression-corpus` | 8 | rational (1), rigor-generators (2), expression (6), predicates (7) |
 | The 6 bench packages and `@algebra/site` | 8 | packages of the layers 1 to 8 |
 
-Nine test imports go up. `@mark1russell7/rational` and `@algebra/bigfloat` use rigor-generators in their tests. `@mark1russell7/integer` uses rigor-generators, and the polynomials of `@algebra/polynomial` for the second check of its families. `@mark1russell7/interval` uses rigor-generators and rigor-statistics in its tests. `@algebra/evaluator-select` uses the corpus and the predicates. `@algebra/polynomial` uses the corpus.
+Eight test imports go up. `@mark1russell7/rational` and `@algebra/bigfloat` use rigor-generators in their tests. `@mark1russell7/integer` uses rigor-generators. The second check of its families is a test of `@algebra/polynomial`, because rational imports integer at run time. `@mark1russell7/interval` uses rigor-generators and rigor-statistics in its tests. `@algebra/evaluator-select` uses the corpus and the predicates. `@algebra/polynomial` uses the corpus.
 
 ## The moves of 2026-11-21
 

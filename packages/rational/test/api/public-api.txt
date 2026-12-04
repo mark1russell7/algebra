@@ -21,7 +21,7 @@ floor: build/index.d.ts#floor
 fromDecimal: build/index.d.ts#fromDecimal
 fromFloat: build/index.d.ts#fromFloat
 fromNumber: build/index.d.ts#fromNumber
-gcd: build/index.d.ts#gcd
+gcd: @mark1russell7/integer#gcd (external)
 integerRoot: build/index.d.ts#integerRoot
 inverse: build/index.d.ts#inverse
 isInteger: build/index.d.ts#isInteger
@@ -91,9 +91,6 @@ export declare const fromFloat: (value: number) => Rational;
 
 ### build/index.d.ts#fromNumber
 export declare const fromNumber: (value: number) => Rational;
-
-### build/index.d.ts#gcd
-export declare const gcd: (a: bigint, b: bigint) => bigint;
 
 ### build/index.d.ts#integerRoot
 export declare const integerRoot: (n: bigint, k: number) => bigint;

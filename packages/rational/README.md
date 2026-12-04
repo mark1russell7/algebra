@@ -21,7 +21,7 @@ This package holds the exact rationals of algebra (roadmap item A2). A rational 
 | `compare`, `cmp`, `equals`, `sign`, `isInteger` | The order and the tests | Exact |
 | `RATIONAL_RING` | The record `{ zero, one, add, sub, mul, compare }` for a generic calculation over a ring | Exact |
 | `floor`, `ceil` | The nearest integer below or above | Exact |
-| `gcd(a, b)` | The greatest common divisor of two integers. It is not negative | Exact |
+| `gcd(a, b)` | The greatest common divisor of two integers. It is not negative. It is the `gcd` of `@mark1russell7/integer` | Exact |
 | `toString(a)` | The text `"n/d"`, or `"n"` for an integer | Exact |
 | `toNumber(a)` | The nearest double, with ties to even | Half a unit in the last place |
 

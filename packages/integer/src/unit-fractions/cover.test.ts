@@ -1,5 +1,3 @@
-import * as A8 from "@algebra/polynomial";
-import { rational } from "@mark1russell7/rational";
 import { random } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { checkCover } from "./check.ts";
@@ -12,24 +10,6 @@ const MORDELL = [1n, 121n, 169n, 289n, 361n, 529n];
 const FIVE = [1n, 121n, 181n, 211n, 331n, 361n, 421n, 571n, 601n];
 const four = classCover(ERDOS_STRAUS, M);
 const five = classCover(SIERPINSKI, M);
-
-/** This function gives the product of two polynomials of A8. A product within the limits is never `no claim`. */
-function times(a: A8.Polynomial, b: A8.Polynomial): A8.Polynomial {
-  const product = A8.multiply(a, b, A8.LIMITS);
-  if (typeof product === "string") throw new Error("The product is past the limits of A8.");
-  return product;
-}
-
-/** This function gives a polynomial of A8 in the variable k from integer coefficients, the lowest degree first. */
-const inK = (coefficients: readonly bigint[]): A8.Polynomial => A8.fromCoefficients(coefficients.map((c) => A8.constant(rational(c))), "k");
-
-/** This function examines the identity of a family again, with the general polynomials of A8 over exact rationals. */
-function identityInA8(cover: ClassCover, family: ClassFamily): boolean {
-  const [x, y, z, n] = [inK(family.x), inK(family.y), inK(family.z), inK([family.residue, cover.modulus])];
-  const left = A8.scale(times(times(x, y), z), rational(cover.problem.numerator));
-  const right = times(n, A8.sum([times(x, y), times(y, z), times(z, x)]));
-  return A8.subtract(left, right).terms.length === 0;
-}
 
 /** This function gives a copy of a cover with one family changed. */
 function withFamily(cover: ClassCover, index: number, change: (family: ClassFamily) => ClassFamily): ClassCover {
@@ -60,12 +40,6 @@ describe("classCover", () => {
     const text = coverToJson(four);
     expect(coverToJson(classCover(ERDOS_STRAUS, M))).toBe(text);
     expect(coverFromJson(text)).toEqual(four);
-  });
-});
-
-describe("the second check", () => {
-  it("finds each identity exact with the polynomials of A8", () => {
-    for (const cover of [four, five]) for (const family of cover.families) expect(identityInA8(cover, family), family.rule).toBe(true);
   });
 });
 

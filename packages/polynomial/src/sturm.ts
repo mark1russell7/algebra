@@ -7,9 +7,10 @@
  *
  * @packageDocumentation
  */
+import { gcd as integerGcd } from "@mark1russell7/integer";
 import * as Q from "@mark1russell7/rational";
 import type { Rational } from "@mark1russell7/rational";
-import { integerGcd, STEP_BITS, stop } from "./gcd.ts";
+import { STEP_BITS, stop } from "./gcd.ts";
 import { coefficientsIn, constantOf } from "./polynomial.ts";
 import type { Limits, Polynomial } from "./polynomial.ts";
 
