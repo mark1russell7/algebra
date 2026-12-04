@@ -1,5 +1,11 @@
 # @mark1russell7/integer
 
+## 0.1.2
+
+### Patch Changes
+
+- c431581: `convolve` has the option `method`: `schoolbook`, `kronecker` or `auto`, the default. The method `kronecker` packs each list into one bigint and multiplies the two bigints. The method `auto` selects `kronecker` when the shorter list has `CONVOLVE_LIMIT` items or more. The new exports are `CONVOLVE_LIMIT`, `ConvolveMethod` and `ConvolveOptions`. The results do not change.
+
 ## 0.1.1
 
 ### Patch Changes

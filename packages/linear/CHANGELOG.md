@@ -1,5 +1,11 @@
 # @mark1russell7/linear
 
+## 0.1.5
+
+### Patch Changes
+
+- @mark1russell7/rational@0.1.5
+
 ## 0.1.4
 
 ### Patch Changes
