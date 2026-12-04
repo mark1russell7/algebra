@@ -4,6 +4,9 @@
  * comes from its own A/A rounds, and the noise cap stops a pass on a noisy run.
  *
  * - The least length of a job is the least length from which each case of that length or longer is `within`.
+ * - The slower length of a job is the largest length with a case `beyond`: there, `kronecker` takes more time.
+ * - A job is `within` at or above its least length, and `beyond` at or below its slower length. Between them, a
+ *   case cannot decide, and the job has no read. Thus a noisy case gives no read, not a block.
  * - The worst length is the largest least length of the jobs.
  * - `CONVOLVE_LIMIT` is at least the worst length. Thus the method `auto` selects `kronecker` only where each job finds it faster.
  * - `CONVOLVE_LIMIT` is at most the next length of the grid after the worst length. Thus `auto` keeps the gain of `kronecker`.
@@ -39,11 +42,14 @@ export interface ReportOptions {
   readonly jobs?: number;
 }
 
-/** The least length of one job. */
+/** The least length and the slower length of one job, and the read of the limit in that job. */
 export interface JobLength {
   readonly job: string;
   /** The least length, or undefined when a case of the longest length is not `within`. */
   readonly least: number | undefined;
+  /** The largest length with a case `beyond`, or undefined when no case is `beyond`. */
+  readonly slower: number | undefined;
+  /** The read of `CONVOLVE_LIMIT` in this job. */
   readonly outcome: LimitOutcome;
   readonly reason: string;
 }
@@ -70,23 +76,29 @@ export interface Report {
 const lengthOf = (c: { readonly case: string }): number => parseCase(c.case).length;
 
 /**
- * This function gives the least length of a list of case verdicts. From that length up, each case is `within`.
+ * This function gives the least length and the slower length of a list of case verdicts, and the read of a limit.
  *
  * @param cases - The verdict of each case.
- * @returns The least length, or undefined with the outcome of the longest length and its reason.
+ * @param limit - The value of `CONVOLVE_LIMIT`.
+ * @returns The least length, the slower length, the read of the limit and its reason.
  */
-export function leastLength(cases: readonly CaseLimit[]): Omit<JobLength, "job"> {
+export function leastLength(cases: readonly CaseLimit[], limit: number): Omit<JobLength, "job"> {
   const lengths = [...new Set(cases.map(lengthOf))].sort((x, y) => y - x);
   let least: number | undefined;
+  let stop: CaseLimit | undefined;
   for (const length of lengths) {
-    if (!cases.filter((c) => lengthOf(c) === length).every((c) => c.outcome === "within")) break;
+    stop = cases.find((c) => lengthOf(c) === length && c.outcome !== "within");
+    if (stop !== undefined) break;
     least = length;
   }
-  if (least !== undefined) return { least, outcome: "within", reason: `From the length ${least}, kronecker takes at most the time of schoolbook.` };
-  if (lengths.length === 0) return { least, outcome: "cannot decide", reason: "The job has no case." };
-  const longest = cases.filter((c) => lengthOf(c) === lengths[0]);
-  if (longest.some((c) => c.outcome === "beyond")) return { least, outcome: "beyond", reason: `At the length ${lengths[0]}, kronecker takes more time.` };
-  return { least, outcome: "cannot decide", reason: `At the length ${lengths[0]}, a case cannot decide.` };
+  const slow = cases.filter((c) => c.outcome === "beyond").map(lengthOf);
+  const slower = slow.length === 0 ? undefined : Math.max(...slow);
+  const facts = { least, slower };
+  if (lengths.length === 0) return { ...facts, outcome: "cannot decide", reason: "The job has no case." };
+  if (least !== undefined && limit >= least) return { ...facts, outcome: "within", reason: `From the length ${least}, kronecker takes at most the time of schoolbook.` };
+  if (slower !== undefined && limit <= slower) return { ...facts, outcome: "beyond", reason: `At the length ${slower}, kronecker takes more time. The limit is ${limit}.` };
+  const first = stop === undefined ? "" : ` The first is ${JSON.stringify(stop.case)}.`;
+  return { ...facts, outcome: "cannot decide", reason: `A case of a length of ${limit} or more cannot decide, and no case of these lengths is beyond.${first}` };
 }
 
 /**
@@ -100,7 +112,7 @@ export function report(jobs: readonly JobRecords[], options: ReportOptions): Rep
   const noiseCap = options.noiseCap ?? 0.1;
   const level = options.level ?? 0.95;
   const verdict = pooledLimitVerdict(jobs, { limit: 1, caseLevel: level, aaFrom: "rounds", noiseCap });
-  const lengths = verdict.jobs.map((j): JobLength => ({ job: j.job, ...leastLength(j.verdict.cases) }));
+  const lengths = verdict.jobs.map((j): JobLength => ({ job: j.job, ...leastLength(j.verdict.cases, options.limit) }));
   const known = lengths.map((j) => j.least);
   const worst = known.length > 0 && known.every((l) => l !== undefined) ? Math.max(...(known as number[])) : undefined;
   const grid = [...new Set(verdict.pooled.cases.map(lengthOf))].sort((x, y) => x - y);
@@ -109,7 +121,7 @@ export function report(jobs: readonly JobRecords[], options: ReportOptions): Rep
   const reads: CaseRead[] = [
     { case: `at least ${enough} jobs`, outcome: jobs.length >= enough ? "within" : "cannot decide" },
     ...lengths.map((j) => ({ case: `least length of job ${j.job}`, outcome: j.outcome })),
-    { case: "CONVOLVE_LIMIT at least the worst length", outcome: worst === undefined ? "cannot decide" : options.limit >= worst ? "within" : "beyond" },
+    { case: "CONVOLVE_LIMIT at least the worst length", outcome: worstRead(lengths) },
     { case: "CONVOLVE_LIMIT keeps the gain", outcome: ceiling === undefined ? "cannot decide" : options.limit <= ceiling ? "within" : "beyond" },
     ...verdict.pooled.cases.filter((c) => lengthOf(c) >= options.limit).map((c) => ({ case: c.case, outcome: c.outcome })),
   ];
@@ -117,6 +129,12 @@ export function report(jobs: readonly JobRecords[], options: ReportOptions): Rep
   const value = worst === undefined ? "no worst length" : `the worst length ${worst} and the ceiling ${ceiling}`;
   const reason = `CONVOLVE_LIMIT is ${options.limit}, with ${value} over ${jobs.length} jobs. ${verdict.reason}`;
   return { limit: options.limit, noiseCap, level, jobs: lengths, worst, ceiling, cases: verdict.pooled.cases, reads, outcome, reason };
+}
+
+/** This function gives the read of the worst length: `beyond` when a job is `beyond`, and `within` when each job is `within`. */
+function worstRead(jobs: readonly JobLength[]): LimitOutcome {
+  if (jobs.some((j) => j.outcome === "beyond")) return "beyond";
+  return jobs.length > 0 && jobs.every((j) => j.outcome === "within") ? "within" : "cannot decide";
 }
 
 /** This function gives the report as Markdown, for the summary of a run. */
@@ -128,9 +146,9 @@ export function markdown(r: Report): string {
     "",
     `The claim of each case is "kronecker / schoolbook is at most 1", at the level ${r.level} with the noise cap ${r.noiseCap}.`,
     "",
-    "| Job | Least length | Outcome | Reason |",
-    "| --- | --- | --- | --- |",
-    ...r.jobs.map((j) => `| ${j.job} | ${j.least ?? "none"} | ${j.outcome} | ${j.reason} |`),
+    "| Job | Least length | Slower length | Outcome | Reason |",
+    "| --- | --- | --- | --- | --- |",
+    ...r.jobs.map((j) => `| ${j.job} | ${j.least ?? "none"} | ${j.slower ?? "none"} | ${j.outcome} | ${j.reason} |`),
     "",
     "| Case | kronecker / schoolbook | Interval | Bound | Outcome |",
     "| --- | --- | --- | --- | --- |",

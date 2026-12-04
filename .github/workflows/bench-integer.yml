@@ -11,7 +11,7 @@ on:
     inputs:
       rounds:
         description: The rounds of each case and pair in each job
-        default: "7"
+        default: "11"
   # Each pull request starts this workflow, so its summary check is always there. The job changes skips the
   # work when the pull request changes no file of the gate (CI.md of the template, "A gate with paths").
   pull_request:
@@ -54,7 +54,9 @@ jobs:
       matrix:
         job: [0, 1, 2, 3, 4]
     env:
-      ROUNDS: ${{ inputs.rounds || '7' }}
+      # The noise cap reads the 0.9 quantile of the A/A rounds of each case. From 11 rounds, that quantile drops
+      # the one worst round: with 7 rounds, one outlier round made a case noisy in run 47335877755.
+      ROUNDS: ${{ inputs.rounds || '11' }}
       JOB: ${{ matrix.job }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

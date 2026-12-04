@@ -47,10 +47,12 @@ describe("the report of the bench", () => {
     }
   });
 
-  it("blocks a limit below the worst length, and a limit that loses the gain", () => {
-    for (const limit of [8, 16, 128]) expect(report(FIVE, { limit }).outcome).toBe("beyond");
-    const one = report(FIVE, { limit: 16 }).reads.find((r) => r.case === "CONVOLVE_LIMIT at least the worst length");
+  it("blocks a limit at a length where kronecker is slower, and a limit that loses the gain", () => {
+    for (const limit of [8, 128]) expect(report(FIVE, { limit }).outcome).toBe("beyond");
+    const one = report(FIVE, { limit: 8 }).reads.find((r) => r.case === "CONVOLVE_LIMIT at least the worst length");
     expect(one?.outcome).toBe("beyond");
+    // At the length 16, kronecker takes the same time as schoolbook: the case cannot decide, and so does the limit 16.
+    expect(report(FIVE, { limit: 16 }).outcome).toBe("cannot decide");
     const two = report(FIVE, { limit: 128 }).reads.find((r) => r.case === "CONVOLVE_LIMIT keeps the gain");
     expect(two?.outcome).toBe("beyond");
   });
@@ -61,6 +63,17 @@ describe("the report of the bench", () => {
     expect(r.jobs.find((j) => j.job === "5")?.least).toBe(64);
     expect(r.worst).toBe(64);
     expect(report([...FIVE, late], { limit: 64 }).reads.find((x) => x.case === "least length of job 5")?.outcome).toBe("within");
+  });
+
+  it("gives no read, not a block, when a case above the crossover cannot decide", () => {
+    // In run 47335877755 one noisy A/A round at the length 128 set the least length 256, and the limit 64 was blocked.
+    const noisy = job(4, { ...RATIOS, "n32-b16-square": 0.995 });
+    const r = report([...FIVE.slice(0, 4), noisy], { limit: 32 });
+    expect(r.jobs.find((j) => j.job === "4")).toMatchObject({ least: 64, slower: 8, outcome: "cannot decide" });
+    expect(r.reads.find((x) => x.case === "CONVOLVE_LIMIT at least the worst length")?.outcome).toBe("cannot decide");
+    expect(r.outcome).toBe("cannot decide");
+    expect(report([...FIVE.slice(0, 4), noisy], { limit: 64 }).outcome).toBe("within");
+    expect(report([...FIVE.slice(0, 4), noisy], { limit: 8 }).jobs.find((j) => j.job === "4")?.outcome).toBe("beyond");
   });
 
   it("has no read with fewer than 5 jobs or with a noisy job, and blocks when kronecker is slower at the longest length", () => {
