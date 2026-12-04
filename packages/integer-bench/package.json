@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/package",
+  "name": "@algebra/integer-bench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The bench of the limit of convolve of @mark1russell7/integer (A34): the method kronecker against the method schoolbook, in fresh processes of rigor-bench.",
+  "main": "./src/index.ts",
+  "scripts": {
+    "bench": "node src/bench.ts",
+    "verdict": "node src/verdict.ts",
+    "limits": "node src/limits.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@mark1russell7/integer": "workspace:*",
+    "@mark1russell7/rigor-bench": "^0.3.1",
+    "@mark1russell7/rigor-generators": "^0.2.0"
+  },
+  "devDependencies": {
+    "@mark1russell7/cue": "^2.1.1",
+    "@types/node": "^26.6.5",
+    "@vitest/coverage-v8": "^5.0.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  }
+}

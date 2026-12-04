@@ -35,6 +35,7 @@ export const LAYERS: readonly Layer[] = [
       "@algebra/bigfloat-bench",
       "@algebra/evaluator-bench",
       "@algebra/expression-bench",
+      "@algebra/integer-bench",
       "@algebra/polynomial-bench",
       "@algebra/predicates-bench",
       "@algebra/rational-bench",

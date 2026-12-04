@@ -1,6 +1,6 @@
 import { random, type Random } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
-import { convolve, crt, extendedGcd, gcd, lcm, mod, modInverse, modPow } from "./index.ts";
+import { CONVOLVE_LIMIT, type ConvolveMethod, convolve, crt, extendedGcd, gcd, lcm, mod, modInverse, modPow } from "./index.ts";
 
 /** The count of seeded cases of each property. */
 const RUNS = 1000;
@@ -156,5 +156,52 @@ describe("convolve", () => {
       for (const t of [-3n, 0n, 1n, 2n, 1n << 70n]) expect(at(c, t)).toBe(at(a, t) * at(b, t));
     }
     expect(convolve([], [1n, 2n])).toEqual([]);
+  });
+
+  const METHODS: readonly ConvolveMethod[] = ["auto", "schoolbook", "kronecker"];
+  const at = (p: readonly bigint[], t: bigint): bigint => p.reduceRight((v, c) => v * t + c, 0n);
+  /** This function examines one pair of lists: each method gives the same list, and the list is the product. */
+  const expectProduct = (a: readonly bigint[], b: readonly bigint[]): void => {
+    const [first, ...others] = METHODS.map((method) => convolve(a, b, { method }));
+    for (const other of others) expect(other).toEqual(first);
+    expect(first?.length).toBe(a.length === 0 || b.length === 0 ? 0 : a.length + b.length - 1);
+    for (const t of [-3n, 0n, 1n, 2n, 1n << 70n]) expect(at(first ?? [], t)).toBe(at(a, t) * at(b, t));
+  };
+
+  it("gives the same list with each method, for short and long lists and each sign", () => {
+    const rnd = random(110);
+    for (let i = 0; i < 300; i += 1) {
+      const bits = rnd.pick([1, 8, 64, 300]);
+      const zeros = rnd.pick([0, 0.5, 0.95]);
+      const item = (): bigint => (rnd.chance(zeros) ? 0n : big(rnd, bits, rnd.chance(0.8)));
+      const a = Array.from({ length: rnd.int(1, 2 * CONVOLVE_LIMIT + 5) }, item);
+      const b = Array.from({ length: rnd.int(1, 2 * CONVOLVE_LIMIT + 5) }, item);
+      expectProduct(a, b);
+    }
+  });
+
+  it("gives the right list when each coefficient of the result is at its bound", () => {
+    for (const bits of [1, 3, 4, 5, 63, 64, 65, 200]) {
+      const top = (1n << BigInt(bits)) - 1n;
+      for (const n of [1, 2, 3, 15, 16, 17, CONVOLVE_LIMIT, 100]) {
+        const ones = new Array<bigint>(n).fill(top);
+        const signs = ones.map((v, i) => (i % 2 === 0 ? v : -v));
+        expectProduct(ones, ones);
+        expectProduct(ones, ones.map((v) => -v));
+        expectProduct(signs, signs);
+        expectProduct(signs, ones);
+        expectProduct([top], ones);
+        expectProduct([-top], signs);
+      }
+    }
+  });
+
+  it("gives zeros for a list of zeros, and refuses a method that is not known", () => {
+    expectProduct([0n, 0n, 0n], [1n, -2n]);
+    expectProduct(new Array<bigint>(50).fill(0n), new Array<bigint>(50).fill(7n));
+    expect(convolve([0n], [5n], { method: "kronecker" })).toEqual([0n]);
+    expect(convolve([], [], { method: "kronecker" })).toEqual([]);
+    expect(() => convolve([1n], [1n], { method: "fft" as ConvolveMethod })).toThrow(RangeError);
+    expect(() => convolve([], [], { method: "fft" as ConvolveMethod })).toThrow(RangeError);
   });
 });
