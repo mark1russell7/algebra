@@ -12,9 +12,9 @@ export interface ConvolveOptions {
 /**
  * This value is the shortest length of the shorter list for which the method `auto` selects `kronecker`. The bench of
  * the package `@algebra/integer-bench` sets it in CI: from this length up, `kronecker` takes less time at each
- * coefficient size of the bench.
+ * coefficient size of the bench. The worst length of the 5 jobs of the bench on 2026-12-04 is 64.
  */
-export const CONVOLVE_LIMIT = 32;
+export const CONVOLVE_LIMIT = 64;
 
 /**
  * This function gives the convolution of `a` and `b`: the item `i` of the result is the sum of `a[j]·b[i − j]`. When

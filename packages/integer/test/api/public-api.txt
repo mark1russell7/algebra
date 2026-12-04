@@ -73,7 +73,7 @@ interface Bezout {
 }
 
 ### build/index.d.ts#CONVOLVE_LIMIT
-export declare const CONVOLVE_LIMIT = 32;
+export declare const CONVOLVE_LIMIT = 64;
 
 ### build/index.d.ts#Congruence
 interface Congruence {

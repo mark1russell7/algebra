@@ -1,7 +1,8 @@
 # The bench of A34 (docs/ROADMAP.md): the method kronecker of convolve of @mark1russell7/integer against the method
 # schoolbook, in fresh processes of rigor-bench, with an A/A pair. Five jobs on five runners each time each case. The
 # verdict job reads the records of all jobs: it gives the least length from which kronecker is faster in each job, and
-# it examines CONVOLVE_LIMIT against the worst of the jobs. A pull request that changes convolve or the bench starts it.
+# it examines CONVOLVE_LIMIT against the worst of the jobs. The bench is a gate of each pull request that changes
+# convolve or the bench, and the summary check "Bench integer OK" holds the gain of kronecker.
 # Start it with: gh workflow run bench-integer.yml -R mark1russell7/algebra --ref main
 name: Bench integer
 
@@ -11,27 +12,45 @@ on:
       rounds:
         description: The rounds of each case and pair in each job
         default: "7"
+  # Each pull request starts this workflow, so its summary check is always there. The job changes skips the
+  # work when the pull request changes no file of the gate (CI.md of the template, "A gate with paths").
   pull_request:
-    paths:
-      - packages/integer/src/convolve.ts
-      - packages/integer-bench/**
-      - .github/workflows/bench-integer.yml
 
 permissions:
   contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      match: ${{ steps.changes.outputs.match }}
+    steps:
+      - id: changes
+        uses: mark1russell7/template/.github/actions/changes@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+        with:
+          paths: |
+            packages/integer/src/convolve.ts
+            packages/integer-bench/**
+            .github/workflows/bench-integer.yml
+
   bench:
+    needs: changes
+    if: needs.changes.outputs.match == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
       contents: read
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         job: [0, 1, 2, 3, 4]
     env:
@@ -63,7 +82,8 @@ jobs:
           retention-days: 90
 
   verdict:
-    needs: bench
+    needs: [changes, bench]
+    if: needs.changes.outputs.match == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -96,3 +116,15 @@ jobs:
           name: a34-report
           path: ${{ runner.temp }}/report
           retention-days: 90
+
+  bench-integer-ok:
+    name: Bench integer OK
+    if: ${{ !cancelled() }}
+    needs: [changes, bench, verdict]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+        with:
+          needs: ${{ toJSON(needs) }}
