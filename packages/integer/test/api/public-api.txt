@@ -27,7 +27,11 @@ type CoverOptions: build/unit-fractions.d.ts#CoverOptions
 DEFAULT_LIMIT: build/unit-fractions.d.ts#DEFAULT_LIMIT
 ERDOS_STRAUS: build/unit-fractions.d.ts#ERDOS_STRAUS
 type IntegerPolynomial: build/unit-fractions.d.ts#IntegerPolynomial
+LEDGER_FAILURE_LIMIT: build/unit-fractions.d.ts#LEDGER_FAILURE_LIMIT
 LEDGER_FORMAT: build/unit-fractions.d.ts#LEDGER_FORMAT
+LEDGER_LINE_LIMIT: build/unit-fractions.d.ts#LEDGER_LINE_LIMIT
+type LedgerCheck: build/unit-fractions.d.ts#LedgerCheck
+type LedgerCheckOptions: build/unit-fractions.d.ts#LedgerCheckOptions
 type LedgerEntry: build/unit-fractions.d.ts#LedgerEntry
 type LedgerScope: build/unit-fractions.d.ts#LedgerScope
 SIERPINSKI: build/unit-fractions.d.ts#SIERPINSKI
@@ -44,6 +48,7 @@ evaluate: build/unit-fractions.d.ts#evaluate
 findTriple: build/unit-fractions.d.ts#findTriple
 leastK: build/unit-fractions.d.ts#leastK
 ledger: build/unit-fractions.d.ts#ledger
+ledgerCheck: build/unit-fractions.d.ts#ledgerCheck
 ledgerHeader: build/unit-fractions.d.ts#ledgerHeader
 ledgerLine: build/unit-fractions.d.ts#ledgerLine
 ledgerValues: build/unit-fractions.d.ts#ledgerValues
@@ -138,8 +143,26 @@ export declare const ERDOS_STRAUS: UnitFractionProblem;
 ### build/unit-fractions.d.ts#IntegerPolynomial
 type IntegerPolynomial = readonly bigint[];
 
+### build/unit-fractions.d.ts#LEDGER_FAILURE_LIMIT
+export declare const LEDGER_FAILURE_LIMIT = 100;
+
 ### build/unit-fractions.d.ts#LEDGER_FORMAT
 export declare const LEDGER_FORMAT = "unit-fractions-ledger/1";
+
+### build/unit-fractions.d.ts#LEDGER_LINE_LIMIT
+export declare const LEDGER_LINE_LIMIT = 65536;
+
+### build/unit-fractions.d.ts#LedgerCheck
+interface LedgerCheck {
+  write(part: string): void;
+  end(): CheckResult;
+}
+
+### build/unit-fractions.d.ts#LedgerCheckOptions
+interface LedgerCheckOptions {
+  readonly lineLimit?: number | undefined;
+  readonly failureLimit?: number | undefined;
+}
 
 ### build/unit-fractions.d.ts#LedgerEntry
 interface LedgerEntry {
@@ -200,6 +223,9 @@ export declare function leastK(problem: UnitFractionProblem, modulus: bigint, re
 
 ### build/unit-fractions.d.ts#ledger
 export declare function ledger(scope: LedgerScope): Generator<LedgerEntry>;
+
+### build/unit-fractions.d.ts#ledgerCheck
+export declare function ledgerCheck(scope: LedgerScope, options?: LedgerCheckOptions): LedgerCheck;
 
 ### build/unit-fractions.d.ts#ledgerHeader
 export declare function ledgerHeader(scope: LedgerScope): string;

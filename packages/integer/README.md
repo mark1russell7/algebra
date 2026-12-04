@@ -33,6 +33,8 @@ The add-on examines the equation K/n = 1/x + 1/y + 1/z in positive integers. A p
 - `classCover(problem, M)` finds a family for each class of n modulo M that it covers. A family is three polynomials in k with integer coefficients, for `n = M·k + r`. The classes with no family stay open.
 - `checkCover(cover)` does not trust the search. It examines the identity `K·x·y·z = n·(x·y + y·z + z·x)` in Z[k] exactly. Each polynomial p of the family must also have each coefficient of `p(k + k0)` 0 or more, and a positive constant term. Each k below the shift k0 has a small triple.
 - `ledger(scope)` gives a triple for each n up to a last value in the open classes. `checkLedger(scope, text)` examines each line again.
+- `ledgerCheck(scope)` examines the text of a ledger part by part, with `write(part)` and `end()`. A part can stop inside a line. The check holds only one line, so a ledger has no size limit.
+- A line longer than `LEDGER_LINE_LIMIT` (65,536 characters) stops the check. The result keeps the first `LEDGER_FAILURE_LIMIT` (100) failures and counts the others. The options `lineLimit` and `failureLimit` change the two limits.
 
 These are known results, checked again by machine. They are not new mathematics. Mordell found the families of the types I and II of 4/n. For M = 840, the open classes of 4/n are 1, 121, 169, 289, 361 and 529, the classes of Mordell. For 5/n, these families leave 9 open classes modulo 840. This is a computed fact of the families, not a known bound.
 
@@ -45,9 +47,9 @@ You can start the script `scripts/unit-fractions.ts` with `node` and no install.
 | `cover` | `{ numerator, least, distinct, modulus, limit }` | One line of JSON: the families and the open classes |
 | `check-cover <expected>` | The output of `cover` | Exit code 0 when the check passes |
 | `ledger` | `{ numerator, least, distinct, modulus, open, last }` | One header line of JSON, then one line `n x y z` for each n |
-| `check-ledger <expected>` | The output of `ledger` | Exit code 0 when the check passes |
+| `check-ledger <expected>` | The output of `ledger`, of any size | Exit code 0 when the check passes |
 
-The argument `<expected>` is JSON. A check also compares the problem of the input with it. A failed check writes each failure on the standard error and gives the exit code 1. A bad input gives the exit code 2.
+`check-ledger` reads the ledger part by part. So a ledger larger than the memory or the longest string of V8 (536,870,888 characters) passes the check. The argument `<expected>` is JSON. A check also compares the problem of the input with it. A failed check writes each failure on the standard error and gives the exit code 1. A bad input gives the exit code 2.
 
 ```sh
 echo '{"numerator":4,"least":3,"distinct":true,"modulus":840,"limit":60}' \
