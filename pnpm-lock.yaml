@@ -483,15 +483,9 @@ importers:
 
   packages/integer:
     devDependencies:
-      '@algebra/polynomial':
-        specifier: workspace:*
-        version: link:../polynomial
       '@mark1russell7/cue':
         specifier: ^2.1.1
         version: 2.1.5
-      '@mark1russell7/rational':
-        specifier: workspace:*
-        version: link:../rational
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.10
@@ -605,6 +599,9 @@ importers:
       '@mark1russell7/expression':
         specifier: workspace:*
         version: link:../expression
+      '@mark1russell7/integer':
+        specifier: workspace:*
+        version: link:../integer
       '@mark1russell7/rational':
         specifier: workspace:*
         version: link:../rational
@@ -761,6 +758,10 @@ importers:
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/rational:
+    dependencies:
+      '@mark1russell7/integer':
+        specifier: workspace:*
+        version: link:../integer
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1

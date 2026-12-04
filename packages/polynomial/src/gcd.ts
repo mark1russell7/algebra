@@ -9,6 +9,7 @@
  * @packageDocumentation
  */
 import { NO_CLAIM } from "@mark1russell7/expression";
+import { gcd as integerGcd } from "@mark1russell7/integer";
 import * as Q from "@mark1russell7/rational";
 import { coefficientsIn, constantOf, degree, differentiate, fromCoefficients, LIMITS, multiply, ONE, scale, subtract, variablesOf, ZERO } from "./polynomial.ts";
 import type { Limited, Limits, Polynomial } from "./polynomial.ts";
@@ -59,17 +60,6 @@ function raised(p: Polynomial, exponent: number, work: Work): Polynomial {
   let out = ONE;
   for (let i = 0; i < exponent; i++) out = times(out, p, work);
   return out;
-}
-
-const magnitude = (value: bigint): bigint => (value < 0n ? -value : value);
-
-/**
- * This function gives the greatest common divisor of two integers. The rationals of `@mark1russell7/rational` are in
- * lowest terms, so `a / b` has the numerator `a / gcd(a, b)`.
- */
-export function integerGcd(a: bigint, b: bigint): bigint {
-  if (a === 0n || b === 0n) return magnitude(a + b);
-  return magnitude(a / Q.rational(a, b).n);
 }
 
 /**
