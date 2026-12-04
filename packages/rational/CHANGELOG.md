@@ -1,5 +1,12 @@
 # @mark1russell7/rational
 
+## 0.1.5
+
+### Patch Changes
+
+- Updated dependencies [c431581]
+  - @mark1russell7/integer@0.1.2
+
 ## 0.1.4
 
 ### Patch Changes
