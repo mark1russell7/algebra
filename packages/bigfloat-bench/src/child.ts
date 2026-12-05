@@ -12,6 +12,10 @@ import type { CorpusCase } from "@algebra/expression-corpus";
 import { nodeCount } from "@algebra/expression-corpus";
 import { type Arm, timeRounds } from "@mark1russell7/rigor-bench";
 import { type ArmName, pairOf } from "./arms.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const [name, pair, roundsText, offsetText, msText, limitText] = process.argv.slice(2);
 const rounds = Number(roundsText);
@@ -19,7 +23,7 @@ const offset = Number(offsetText);
 const targetMs = Number(msText);
 const limit = Number(limitText);
 if (name === undefined || pair === undefined || !(rounds > 0) || !Number.isSafeInteger(offset) || !(targetMs > 0) || !Number.isSafeInteger(limit)) {
-  console.error("Usage: node src/child.ts <case> <pair> <rounds> <offset> <ms> <limit>");
+  printer.error("Usage: node src/child.ts <case> <pair> <rounds> <offset> <ms> <limit>");
   process.exit(2);
 }
 
@@ -32,7 +36,7 @@ const a = await instance("a", arms.a);
 const b = await instance("b", arms.b);
 
 const result = timeRounds({ a, b }, { case: name, rounds, offset, targetMs });
-for (const record of result.records) console.log(JSON.stringify(record));
+for (const record of result.records) printer.line(JSON.stringify(record));
 const cpu = os.cpus()[0]?.model.trim() ?? "unknown";
 const facts = { case: name, pair, rounds, offset, count: result.count, targetMs, limit, nodes: nodeCount(c.document), points: c.points.length, cpu, node: process.version, sink: result.sink };
-console.log(JSON.stringify({ meta: facts }));
+printer.line(JSON.stringify({ meta: facts }));

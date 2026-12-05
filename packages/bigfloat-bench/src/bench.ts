@@ -21,6 +21,12 @@ import { benchEnv } from "@mark1russell7/rigor-bench/fresh";
 import { LIMIT, pairNames, PRECISIONS } from "./arms.ts";
 import { stageRecords } from "./errors.ts";
 import { checkReads, markdown, report } from "./report.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
+/** The progress lines go to stderr, so that stdout has only the result. */
+const note = createPrinter({ out: process.stderr });
 
 const USAGE = "Usage: node src/bench.ts --out <folder> [--rounds 31] [--ms 10] [--cases <name,name>] [--precisions <bits,bits>] [--limit 4096]";
 const args = process.argv.slice(2);
@@ -34,7 +40,7 @@ const ms = option("--ms", "10")!;
 const limit = Number(option("--limit", String(LIMIT)));
 const precisions = option("--precisions")?.split(",").map(Number) ?? PRECISIONS;
 if (out === undefined || !Number.isSafeInteger(limit) || precisions.some((p) => !Number.isSafeInteger(p) || p < 1)) {
-  console.error(USAGE);
+  printer.error(USAGE);
   process.exit(2);
 }
 fs.mkdirSync(out, { recursive: true });
@@ -46,7 +52,7 @@ const jsonl = (rows: readonly unknown[]): string => rows.map((row) => JSON.strin
 // The error records need no timing, so this process computes them before the timed processes.
 const errors = names.flatMap((name) => stageRecords(corpusCaseOf(name), limit));
 fs.writeFileSync(path.join(out, "errors.jsonl"), jsonl(errors));
-console.error(`errors: ${errors.length} records`);
+note.line(`errors: ${errors.length} records`);
 
 const child = path.join(path.dirname(fileURLToPath(import.meta.url)), "child.ts");
 const records: Record<string, PairedTime[]> = {};
@@ -75,10 +81,10 @@ for (const pair of pairs) {
       fs.appendFileSync(path.join(out, "meta" in value ? "meta.jsonl" : `records-${pair}.jsonl`), line + "\n");
     }
   }
-  console.error(`${pair}: done`);
+  note.line(`${pair}: done`);
   writeReport();
 }
 const final = report(records, metas, errors, limit);
-console.log(markdown(final));
+printer.line(markdown(final));
 // A no-read is not a pass: the check of the run shows each pair that cannot decide.
 writeGateLine(gateLine(checkReads(final), { title: "bench-bigfloat", models: jobModels([benchEnv()]) }));

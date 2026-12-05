@@ -279,6 +279,9 @@ importers:
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
         version: 0.2.42
+      '@mark1russell7/text':
+        specifier: ^0.0.33
+        version: 0.0.33
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
@@ -316,6 +319,9 @@ importers:
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
         version: 0.2.42
+      '@mark1russell7/text':
+        specifier: ^0.0.33
+        version: 0.0.33
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
@@ -430,6 +436,9 @@ importers:
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
         version: 0.2.42
+      '@mark1russell7/text':
+        specifier: ^0.0.33
+        version: 0.0.33
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
@@ -516,6 +525,9 @@ importers:
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.10
+      '@mark1russell7/text':
+        specifier: ^0.0.33
+        version: 0.0.33
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
@@ -651,6 +663,9 @@ importers:
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
         version: 0.2.42
+      '@mark1russell7/text':
+        specifier: ^0.0.33
+        version: 0.0.33
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
@@ -679,6 +694,9 @@ importers:
       '@mark1russell7/predicates':
         specifier: workspace:*
         version: link:../predicates
+      '@mark1russell7/text':
+        specifier: ^0.0.33
+        version: 0.0.33
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -737,6 +755,9 @@ importers:
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.1
         version: 0.3.30(esbuild@0.28.2)
+      '@mark1russell7/text':
+        specifier: ^0.0.33
+        version: 0.0.33
       robust-predicates:
         specifier: ^3.0.3
         version: 3.0.3
@@ -793,6 +814,9 @@ importers:
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.1
         version: 0.3.30(esbuild@0.28.2)
+      '@mark1russell7/text':
+        specifier: ^0.0.33
+        version: 0.0.33
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1

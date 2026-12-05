@@ -13,6 +13,10 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { refresh, writeFloatWrong } from "./study.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const root = resolve(fileURLToPath(new URL("../../../", import.meta.url)));
 const [command, ...rest] = process.argv.slice(2);
@@ -21,7 +25,7 @@ if (command === "float-wrong") {
   const [records, out] = rest;
   if (records === undefined || out === undefined) throw new Error("Usage: float-wrong <report.records.jsonl> <float-wrong.jsonl.gz>");
   const count = await writeFloatWrong(records, out);
-  console.log(`${count} float-wrong records in ${out}`);
+  printer.line(`${count} float-wrong records in ${out}`);
 } else if (command === "refresh") {
   const { values } = parseArgs({
     args: rest,
@@ -53,7 +57,7 @@ if (command === "float-wrong") {
     bench: join(artifacts, "a6-bench"),
     bigfloat: join(artifacts, "a7-bench"),
   });
-  console.log(JSON.stringify(kept, null, 2));
+  printer.json(kept);
 } else {
   throw new Error(`Unknown command ${String(command)}. The commands are float-wrong and refresh.`);
 }

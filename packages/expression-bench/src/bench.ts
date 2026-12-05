@@ -19,6 +19,12 @@ import { seedsFrom } from "@mark1russell7/rigor-generators";
 import { type PairName, PAIRS } from "./cases.ts";
 import { BOUND_LIMIT, type CompileFacts, compileMarkdown, compileRatio, LIMIT, limitReads, markdown, report, sizeMarkdown, speed, speedBySize, speedMarkdown, speedReads } from "./report.ts";
 import { writtenModule } from "./source.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
+/** The progress lines go to stderr, so that stdout has only the result. */
+const note = createPrinter({ out: process.stderr });
 
 const USAGE = "Usage: node src/bench.ts --out <folder> [--rounds 31] [--ms 10] [--cases <name,name>] [--seeds <1,2,9-24>] [--families <name,name>]";
 const args = process.argv.slice(2);
@@ -30,7 +36,7 @@ const out = option("--out");
 const rounds = option("--rounds", "31")!;
 const ms = option("--ms", "10")!;
 if (out === undefined) {
-  console.error(USAGE);
+  printer.error(USAGE);
   process.exit(2);
 }
 fs.mkdirSync(out, { recursive: true });
@@ -58,7 +64,7 @@ for (const [index, name] of names.entries()) {
       if ("meta" in value) meta.push(value.meta);
       else records[pair].push(value);
     }
-    console.error(`${name} ${pair}: done`);
+    note.line(`${name} ${pair}: done`);
   }
 }
 
@@ -88,6 +94,6 @@ for (const p of pairs) {
 }
 fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(results, null, 2) + "\n");
 fs.writeFileSync(path.join(out, "report.md"), parts.join("\n"));
-console.log(parts.join("\n"));
+printer.line(parts.join("\n"));
 // A no-read is not a pass: the check of the run shows each case beyond its limit and each read that cannot decide.
 writeGateLine(gateLine(reads, { title: "bench-expression", models: jobModels([benchEnv()]) }));

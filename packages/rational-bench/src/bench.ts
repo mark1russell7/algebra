@@ -18,6 +18,12 @@ import { benchEnv } from "@mark1russell7/rigor-bench/fresh";
 import * as fresh from "@mark1russell7/rational";
 import { casesFor } from "./cases.ts";
 import { checkReads, markdown, report } from "./report.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
+/** The progress lines go to stderr, so that stdout has only the result. */
+const note = createPrinter({ out: process.stderr });
 
 const USAGE = "Usage: node src/bench.ts --out <folder> [--rounds 31] [--ms 10] [--cases <name,name>]";
 const args = process.argv.slice(2);
@@ -30,7 +36,7 @@ const rounds = option("--rounds", "31")!;
 const ms = option("--ms", "10")!;
 const names = option("--cases")?.split(",") ?? casesFor(fresh).map((c) => c.name);
 if (out === undefined) {
-  console.error(USAGE);
+  printer.error(USAGE);
   process.exit(2);
 }
 fs.mkdirSync(out, { recursive: true });
@@ -47,7 +53,7 @@ for (const [index, name] of names.entries()) {
       if ("meta" in value) meta.push(value.meta);
       else records[pair].push(value);
     }
-    console.error(`${name} ${pair}: done`);
+    note.line(`${name} ${pair}: done`);
   }
 }
 
@@ -58,6 +64,6 @@ fs.writeFileSync(path.join(out, "meta.jsonl"), jsonl(meta));
 const result = report(records.ab, records.aa);
 fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(result, null, 2) + "\n");
 fs.writeFileSync(path.join(out, "report.md"), markdown(result));
-console.log(markdown(result));
+printer.line(markdown(result));
 // A no-read is not a pass: the check of the run shows each case beyond the limit and each case that cannot decide.
 writeGateLine(gateLine(checkReads(result), { title: "bench (A2)", models: jobModels([benchEnv()]) }));
