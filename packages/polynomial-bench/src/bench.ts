@@ -19,6 +19,12 @@ import type { PairName } from "./arms.ts";
 import { benchCase, caseNames, familyOf, isRootFamily } from "./cases.ts";
 import { claimRecords } from "./claims.ts";
 import { checkReads, markdown, type Meta, report, type Report } from "./report.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
+/** The progress lines go to stderr, so that stdout has only the result. */
+const note = createPrinter({ out: process.stderr });
 
 const USAGE = "Usage: node src/bench.ts --out <folder> [--rounds 31] [--ms 10] [--cases <name,name>]";
 const args = process.argv.slice(2);
@@ -30,7 +36,7 @@ const out = option("--out");
 const rounds = option("--rounds", "31")!;
 const ms = option("--ms", "10")!;
 if (out === undefined) {
-  console.error(USAGE);
+  printer.error(USAGE);
   process.exit(2);
 }
 fs.mkdirSync(out, { recursive: true });
@@ -42,7 +48,7 @@ fs.writeFileSync(path.join(out, "claims.jsonl"), "");
 const claims = names.flatMap((name) => {
   const rows = claimRecords(benchCase(name));
   fs.appendFileSync(path.join(out, "claims.jsonl"), rows.map((row) => JSON.stringify(row)).join("\n") + "\n");
-  console.error(`${name}: ${rows.length} claim records`);
+  note.line(`${name}: ${rows.length} claim records`);
   return rows;
 });
 
@@ -69,13 +75,13 @@ for (const [index, name] of names.filter(timed).entries()) {
       else records[pair]!.push(value);
       fs.appendFileSync(path.join(out, "meta" in value ? "meta.jsonl" : `records-${pair}.jsonl`), line + "\n");
     }
-    console.error(`${name} ${pair}: done`);
+    note.line(`${name} ${pair}: done`);
   }
 }
 
 const result = report(records, metas, claims, skipped);
 fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(result, null, 2) + "\n");
 fs.writeFileSync(path.join(out, "report.md"), markdown(result));
-console.log(markdown(result));
+printer.line(markdown(result));
 // A no-read is not a pass: the check of the run shows each pair and family that cannot decide.
 writeGateLine(gateLine(checkReads(result), { title: "bench-polynomial", models: jobModels([benchEnv()]) }));

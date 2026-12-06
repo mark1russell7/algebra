@@ -17,13 +17,17 @@ import { type CorpusCase, nodeCount } from "@algebra/expression-corpus";
 import { type Arm, timeRounds } from "@mark1russell7/rigor-bench";
 import { rootError } from "@mark1russell7/expression";
 import { type ArmKind, type Case, closed, compiled, compileTimes, corpusCaseOf, type Evaluate, PAIRS, taped } from "./cases.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const [name, pair, roundsText, offsetText, msText, writtenPath] = process.argv.slice(2);
 const rounds = Number(roundsText);
 const offset = Number(offsetText);
 const targetMs = Number(msText);
 if (name === undefined || pair === undefined || !(pair in PAIRS) || !(rounds > 0) || !Number.isSafeInteger(offset) || !(targetMs > 0) || writtenPath === undefined) {
-  console.error(`Usage: node src/child.ts <case> <${Object.keys(PAIRS).join(" | ")}> <rounds> <offset> <ms> <written>`);
+  printer.error(`Usage: node src/child.ts <case> <${Object.keys(PAIRS).join(" | ")}> <rounds> <offset> <ms> <written>`);
   process.exit(2);
 }
 
@@ -55,7 +59,7 @@ for (const p of c.points) {
 const arms: Record<Arm, Case> = { a: await instance("a", fa), b: await instance("b", fb) };
 
 const result = timeRounds({ a: arms.a.run, b: arms.b.run }, { case: name, rounds, offset, targetMs });
-for (const record of result.records) console.log(JSON.stringify(record));
+for (const record of result.records) printer.line(JSON.stringify(record));
 const cpu = os.cpus()[0]?.model.trim() ?? "unknown";
 const facts = { case: name, pair, rounds, offset, count: result.count, targetMs, nodes: nodeCount(c.document), points: c.points.length, cpu, node: process.version, sink: result.sink, ...(pair === "ft" ? { compile: compileTimes(c) } : {}) };
-console.log(JSON.stringify({ meta: facts }));
+printer.line(JSON.stringify({ meta: facts }));

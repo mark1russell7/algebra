@@ -8,6 +8,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { aaLimitsFile, type BenchRun, type JobFile } from "./report.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const args = process.argv.slice(2);
 const value = (flag: string): string | undefined => {
@@ -18,7 +22,7 @@ const out = value("--out");
 const rounds = Number(value("--rounds") ?? "11");
 const folders = args.filter((arg, i) => !arg.startsWith("--") && !args[i - 1]?.startsWith("--"));
 if (out === undefined || folders.length === 0 || !Number.isInteger(rounds) || rounds < 1) {
-  console.error("Usage: node src/limits.ts --out <file> [--rounds 11] <folder>...");
+  printer.error("Usage: node src/limits.ts --out <file> [--rounds 11] <folder>...");
   process.exit(2);
 }
 
@@ -30,5 +34,5 @@ const runs = folders.map((folder): BenchRun => {
 const file = aaLimitsFile(runs, rounds);
 fs.writeFileSync(out, `${JSON.stringify(file, null, 2)}\n`);
 const f = file.limits.fallback;
-console.log(`The noise cap is ${f.noiseCap.limit} and the margin is ${f.margin.limit}, from ${f.jobs.length} jobs.`);
-console.log(`The robust z dropped ${f.dropped.length === 0 ? "no job" : f.dropped.map((d) => d.job).join(", ")}.`);
+printer.line(`The noise cap is ${f.noiseCap.limit} and the margin is ${f.margin.limit}, from ${f.jobs.length} jobs.`);
+printer.line(`The robust z dropped ${f.dropped.length === 0 ? "no job" : f.dropped.map((d) => d.job).join(", ")}.`);

@@ -15,6 +15,10 @@ import { fileURLToPath } from "node:url";
 import { freshRun } from "@mark1russell7/rigor-bench/fresh";
 import { allCases, caseId } from "./cases.ts";
 import type { JobFile } from "./report.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const USAGE = "Usage: node src/bench.ts --out <folder> [--job 0] [--rounds 7] [--cases <id,id>]";
 const args = process.argv.slice(2);
@@ -27,7 +31,7 @@ const job = Number(option("--job") ?? "0");
 const rounds = Number(option("--rounds") ?? "7");
 const cases = option("--cases")?.split(",") ?? allCases().map(caseId);
 if (out === undefined || !Number.isSafeInteger(job) || job < 0 || !Number.isSafeInteger(rounds) || rounds < 1) {
-  console.error(USAGE);
+  printer.error(USAGE);
   process.exit(2);
 }
 fs.mkdirSync(out, { recursive: true });
@@ -52,4 +56,4 @@ const file: JobFile = {
   skipped: run.skipped,
 };
 fs.writeFileSync(path.join(out, `records-${job}.json`), JSON.stringify(file) + "\n");
-console.log(`job ${job}: ${file.candidate.length} records of the pair, ${file.aa.length} A/A records, ${run.skipped.length} skips`);
+printer.line(`job ${job}: ${file.candidate.length} records of the pair, ${file.aa.length} A/A records, ${run.skipped.length} skips`);
