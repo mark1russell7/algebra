@@ -14,13 +14,17 @@ import * as fresh from "@mark1russell7/rational";
 import { type Arm, timeRounds } from "@mark1russell7/rigor-bench";
 import type { Case, Rationals } from "./cases.ts";
 import * as old from "./old-rational.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const [name, pair, roundsText, offsetText, msText] = process.argv.slice(2);
 const rounds = Number(roundsText);
 const offset = Number(offsetText);
 const targetMs = Number(msText);
 if (name === undefined || (pair !== "ab" && pair !== "aa") || !(rounds > 0) || !Number.isSafeInteger(offset) || !(targetMs > 0)) {
-  console.error("Usage: node src/child.ts <case> <ab | aa> <rounds> <offset> <ms>");
+  printer.error("Usage: node src/child.ts <case> <ab | aa> <rounds> <offset> <ms>");
   process.exit(2);
 }
 
@@ -38,6 +42,6 @@ const arms: Record<Arm, Case> = {
 };
 
 const result = timeRounds({ a: arms.a.run, b: arms.b.run }, { case: name, rounds, offset, targetMs });
-for (const record of result.records) console.log(JSON.stringify(record));
+for (const record of result.records) printer.line(JSON.stringify(record));
 const cpu = os.cpus()[0]?.model ?? "unknown";
-console.log(JSON.stringify({ meta: { case: name, pair, rounds, offset, count: result.count, targetMs, cpu, node: process.version, sink: result.sink } }));
+printer.line(JSON.stringify({ meta: { case: name, pair, rounds, offset, count: result.count, targetMs, cpu, node: process.version, sink: result.sink } }));

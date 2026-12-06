@@ -12,13 +12,17 @@ import { fileURLToPath } from "node:url";
 import { CONVOLVE_LIMIT } from "@mark1russell7/integer";
 import { gateLine, jobModels, writeGateLine } from "@mark1russell7/rigor-bench";
 import { type AaLimitsFile, type JobFile, markdown, report } from "./report.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const args = process.argv.slice(2);
 const i = args.indexOf("--out");
 const out = i === -1 ? undefined : args[i + 1];
 const folder = args.filter((_, j) => j !== i && j !== i + 1)[0];
 if (out === undefined || folder === undefined) {
-  console.error("Usage: node src/verdict.ts --out <folder> <folder of records>");
+  printer.error("Usage: node src/verdict.ts --out <folder> <folder of records>");
   process.exit(2);
 }
 fs.mkdirSync(out, { recursive: true });
@@ -31,7 +35,7 @@ const aa = fs.existsSync(limitsPath) ? (JSON.parse(fs.readFileSync(limitsPath, "
 const result = report(files, { limit: CONVOLVE_LIMIT, aa });
 fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(result, null, 2) + "\n");
 fs.writeFileSync(path.join(out, "report.md"), markdown(result));
-console.log(markdown(result));
+printer.line(markdown(result));
 const line = gateLine(result.reads, { title: "bench (A34)", enforced: true, reason: result.reason, models: jobModels(files.map((f) => f.env)) });
 writeGateLine(line);
 if (line !== undefined) process.exitCode = 1;

@@ -10,13 +10,17 @@ import { type ConvolveMethod, convolve } from "@mark1russell7/integer";
 import { timeArm } from "@mark1russell7/rigor-bench";
 import { canonicalHash } from "@mark1russell7/rigor-generators";
 import { listsOf, parseCase } from "./cases.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 /** The count of the counted samples of one child. */
 const SAMPLES = 9;
 
 const [method, flag, id] = process.argv.slice(2);
 if ((method !== "schoolbook" && method !== "kronecker") || flag !== "--case" || id === undefined) {
-  console.error("Usage: node src/arm.ts <schoolbook | kronecker> --case <id>");
+  printer.error("Usage: node src/arm.ts <schoolbook | kronecker> --case <id>");
   process.exit(2);
 }
 const own: ConvolveMethod = method;
@@ -24,8 +28,8 @@ const [a, b] = listsOf(parseCase(id));
 const result = convolve(a, b, { method: own }).map(String);
 const other = convolve(a, b, { method: own === "schoolbook" ? "kronecker" : "schoolbook" }).map(String);
 if (result.length !== other.length || result.some((value, i) => value !== other[i])) {
-  console.error(`The two methods of convolve give different lists for the case ${id}.`);
+  printer.error(`The two methods of convolve give different lists for the case ${id}.`);
   process.exit(1);
 }
 const time = timeArm(() => convolve(a, b, { method: own }), { samples: SAMPLES, targetMs: 10, warmMs: 100 });
-console.log(JSON.stringify({ ms: time.ms, hash: canonicalHash(result).slice(0, 16), calls: time.calls }));
+printer.line(JSON.stringify({ ms: time.ms, hash: canonicalHash(result).slice(0, 16), calls: time.calls }));

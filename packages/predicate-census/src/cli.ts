@@ -15,6 +15,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkRuleSources } from "./predicates.ts";
 import { censusOfFiles } from "./report.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
+/** The progress lines go to stderr, so that stdout has only the result. */
+const note = createPrinter({ out: process.stderr });
 
 const USAGE = "Usage: node src/cli.ts <file or folder>... [--out <report.json>] [--highways <highways tree>]";
 const args = process.argv.slice(2);
@@ -28,7 +34,7 @@ for (let i = 0; i < args.length; i++) {
 const out = options.get("--out");
 const highways = options.get("--highways");
 if (inputs.length === 0 || [...options.values()].includes(undefined)) {
-  console.error(USAGE);
+  printer.error(USAGE);
   process.exit(2);
 }
 
@@ -41,22 +47,22 @@ const ruleSources =
         return fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null;
       });
 for (const c of ruleSources ?? []) {
-  if (!c.holds) console.error(`Warning: the rule of ${c.fn} copies ${c.file}:${c.line}, but highways no longer has that line.`);
-  else if (c.foundAt !== c.line) console.error(`Warning: the line of the rule of ${c.fn} moved from ${c.file}:${c.line} to line ${c.foundAt}.`);
+  if (!c.holds) printer.warn(`the rule of ${c.fn} copies ${c.file}:${c.line}, but highways no longer has that line.`);
+  else if (c.foundAt !== c.line) printer.warn(`the line of the rule of ${c.fn} moved from ${c.file}:${c.line} to line ${c.foundAt}.`);
 }
 const repo = path.dirname(fileURLToPath(import.meta.url));
 
 /** This function stops the census with exit code 3 when a line used a copy of a rule that is not current. */
 function stopOnStaleCopy(copyUses: Readonly<Record<string, number>>): void {
   const stale = (ruleSources ?? []).filter((c) => !c.holds && (copyUses[c.fn] ?? 0) > 0);
-  for (const c of stale) console.error(`${copyUses[c.fn]} lines of ${c.fn} use the copy of ${c.file}:${c.line}, and highways no longer has that line.`);
+  for (const c of stale) printer.error(`${copyUses[c.fn]} lines of ${c.fn} use the copy of ${c.file}:${c.line}, and highways no longer has that line.`);
   if (stale.length > 0) process.exit(3);
 }
 
 /** This function stops the command with exit code 4 when the census did not score each line, after it wrote the report. */
 function stopOnUnknown(unknown: number): void {
   if (unknown === 0) return;
-  console.error(`The census did not score ${unknown} unknown lines, so its totals are not complete.`);
+  printer.error(`The census did not score ${unknown} unknown lines, so its totals are not complete.`);
   process.exit(4);
 }
 
@@ -109,12 +115,12 @@ if (out === undefined) {
   const files = { records: path.basename(records.path), recordCount: records.count, unknown: path.basename(unknown.path), unknownCount: unknown.count };
   fs.writeFileSync(out, JSON.stringify({ ...rest, ruleSources, recordFiles: files }, null, 2) + "\n");
   const t = report.totals;
-  console.error(
+  note.line(
     `${report.files.length} files: total ${t.total}, undecided ${t.undecided} (${t.undecidedFiltered} with the filter), ` +
       `floatWrong ${t.floatWrong}, unseen ${t.unseen}, unknown ${t.unknown}. Report: ${out}, ${records.count} records.`,
   );
   const c = report.floatWrongClasses;
-  console.error(
+  note.line(
     `Classes of the float-wrong tests: 1 = ${c["1"].tests}, 2 = ${c["2"].tests}, 3 = ${c["3"].tests}, 4 = ${c["4"].tests}. Sites: ${JSON.stringify(report.floatWrongSites)}`,
   );
   stopOnStaleCopy(report.copyUses);

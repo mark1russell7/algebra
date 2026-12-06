@@ -18,6 +18,12 @@ import { benchEnv } from "@mark1russell7/rigor-bench/fresh";
 import { corpusCaseOf } from "./arms.ts";
 import { type ErrorRecord, errorRecords } from "./errors.ts";
 import { checkReads, markdown, type Meta, report } from "./report.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The output of the command for a person: a result line to stdout, and a usage or failure line to stderr. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
+/** The progress lines go to stderr, so that stdout has only the result. */
+const note = createPrinter({ out: process.stderr });
 
 const USAGE = "Usage: node src/bench.ts --out <folder> [--rounds 31] [--ms 10] [--cases <name,name>]";
 const args = process.argv.slice(2);
@@ -29,7 +35,7 @@ const out = option("--out");
 const rounds = option("--rounds", "31")!;
 const ms = option("--ms", "10")!;
 if (out === undefined) {
-  console.error(USAGE);
+  printer.error(USAGE);
   process.exit(2);
 }
 fs.mkdirSync(out, { recursive: true });
@@ -40,7 +46,7 @@ const jsonl = (rows: readonly unknown[]): string => rows.map((row) => JSON.strin
 // The error records need no timing, so this process computes them before the timed processes.
 const errors: ErrorRecord[] = names.flatMap((name) => errorRecords(corpusCaseOf(name)));
 fs.writeFileSync(path.join(out, "errors.jsonl"), jsonl(errors));
-console.error(`errors: ${errors.length} records`);
+note.line(`errors: ${errors.length} records`);
 
 const child = path.join(path.dirname(fileURLToPath(import.meta.url)), "child.ts");
 const pairs = [...STAGES, "aa"] as const;
@@ -59,7 +65,7 @@ for (const [index, name] of names.entries()) {
       else records[pair]!.push(value);
       fs.appendFileSync(path.join(out, "meta" in value ? "meta.jsonl" : `records-${pair}.jsonl`), line + "\n");
     }
-    console.error(`${name} ${pair}: done`);
+    note.line(`${name} ${pair}: done`);
   }
 }
 
@@ -67,6 +73,6 @@ const result = report(records, metas, errors);
 fs.writeFileSync(path.join(out, "model.json"), JSON.stringify(result.model, null, 2) + "\n");
 fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(result, null, 2) + "\n");
 fs.writeFileSync(path.join(out, "report.md"), markdown(result));
-console.log(markdown(result));
+printer.line(markdown(result));
 // A no-read is not a pass: the check of the run shows each stage and family that cannot decide.
 writeGateLine(gateLine(checkReads(result), { title: "bench-select", models: jobModels([benchEnv()]) }));
