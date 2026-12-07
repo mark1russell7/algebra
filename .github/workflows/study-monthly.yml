@@ -115,6 +115,8 @@ jobs:
             echo "- The dump of packing: https://github.com/metrograph-labs/packing/actions/runs/$packing"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # The four measure phases run one after the other: at most 3 jobs at one time (the census matrix has
+  # max-parallel 3). The account shares its runners, and a bench measures better with no other job of the study.
   census-highways:
     name: Census of highways
     needs: plan
@@ -129,7 +131,7 @@ jobs:
 
   census-packing:
     name: Census of packing
-    needs: plan
+    needs: [plan, census-highways]
     permissions:
       contents: read
     uses: ./.github/workflows/census.yml
@@ -141,7 +143,7 @@ jobs:
 
   bench:
     name: Bench of A6
-    needs: plan
+    needs: [plan, census-packing]
     permissions:
       contents: read
     uses: ./.github/workflows/bench-select.yml
@@ -151,7 +153,7 @@ jobs:
 
   bench-bigfloat:
     name: Bench of A7
-    needs: plan
+    needs: [plan, bench]
     permissions:
       contents: read
     uses: ./.github/workflows/bench-bigfloat.yml
