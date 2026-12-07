@@ -54,27 +54,56 @@ jobs:
       sets: ${{ steps.find.outputs.sets }}
       packing-sets: ${{ steps.find.outputs.packing-sets }}
     steps:
-      # The newest green run on main of each dump workflow whose artifacts have not expired. With no such run, the
-      # study stops, and the job "report" opens an issue.
+      # The newest run on main of each dump workflow that has the artifact of each set, not expired. A green run is
+      # enough. The rule "jobs" also takes a run that failed or stopped, when the dump job of each set of the study
+      # passed: one slow set that the study does not read must not stop the study. An artifact alone is no proof,
+      # because the dump job uploads its file also when it fails. With no such run, the study stops, and the job
+      # "report" opens an issue.
       - name: Find the dump runs
         id: find
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          newest() {
-            local repo=$1 workflow=$2; shift 2
-            for id in $(gh run list -R "$repo" -w "$workflow" -b main -s success -L 20 --json databaseId -q '.[].databaseId'); do
-              names=$(gh api "repos/$repo/actions/runs/$id/artifacts?per_page=100" -q '.artifacts[] | select(.expired == false) | .name')
-              ok=1
-              for name in "$@"; do grep -qx "$name" <<< "$names" || ok=0; done
-              if [ "$ok" = 1 ]; then echo "$id"; return 0; fi
-            done
-            echo "::error::$repo has no green run of $workflow on main with the artifacts $*." >&2
+          # passed <set> <names>: the names of the passed jobs have the dump job of the set, "dump (<set>, ...)".
+          passed() {
+            local set=$1 line
+            while IFS= read -r line; do
+              if [[ "$line" == "dump ($set,"* || "$line" == "dump ($set)" ]]; then return 0; fi
+            done <<< "$2"
             return 1
           }
-          mapfile -t dumps < <(jq -r '.[] | "predicate-dump-" + .' <<< "$HIGHWAYS_SETS")
-          highways=$(newest mark1russell7/highways predicate-dump.yml "${dumps[@]}")
-          packing=$(newest mark1russell7/packing predicates.yml "predicates-$PACKING_SET")
+          # newest <repo> <workflow> <artifact prefix> <rule: run or jobs> <set>...
+          newest() {
+            local repo=$1 workflow=$2 prefix=$3 rule=$4 id conclusion names jobs ok set
+            shift 4
+            # With no set, each run would match.
+            if [ "$#" = 0 ]; then echo "::error::The study names no set of $repo." >&2; return 1; fi
+            gh run list -R "$repo" -w "$workflow" -b main -s completed -L 20 --json databaseId,conclusion \
+              -q '.[] | "\(.databaseId) \(.conclusion)"' > "$RUNNER_TEMP/runs.txt"
+            while read -r id conclusion; do
+              jobs=""
+              if [ "$conclusion" != success ]; then
+                [ "$rule" = jobs ] || continue
+                jobs=$(gh api --paginate "repos/$repo/actions/runs/$id/jobs?per_page=100" -q '.jobs[] | select(.conclusion == "success") | .name')
+              fi
+              names=$(gh api "repos/$repo/actions/runs/$id/artifacts?per_page=100" -q '.artifacts[] | select(.expired == false) | .name')
+              ok=1
+              for set in "$@"; do
+                grep -qxF "$prefix$set" <<< "$names" || ok=0
+                if [ "$conclusion" != success ]; then passed "$set" "$jobs" || ok=0; fi
+              done
+              if [ "$ok" = 1 ]; then
+                echo "::notice::$repo: run $id ($conclusion) of $workflow has each set of the study." >&2
+                echo "$id"
+                return 0
+              fi
+            done < "$RUNNER_TEMP/runs.txt"
+            echo "::error::$repo has no run of $workflow on main with a passed dump and an artifact for each of $*." >&2
+            return 1
+          }
+          mapfile -t sets < <(jq -r '.[]' <<< "$HIGHWAYS_SETS")
+          highways=$(newest mark1russell7/highways predicate-dump.yml predicate-dump- jobs "${sets[@]}")
+          packing=$(newest mark1russell7/packing predicates.yml predicates- run "$PACKING_SET")
           {
             echo "highways=$highways"
             echo "packing=$packing"
