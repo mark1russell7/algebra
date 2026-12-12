@@ -16,7 +16,7 @@
     "@mark1russell7/coeval": "^0.39.0",
     "@mark1russell7/expression": "workspace:*",
     "@mark1russell7/predicates": "workspace:*",
-    "@mark1russell7/text": "^0.0.33",
+    "@mark1russell7/text": "^0.0.37",
     "zod": "^4.6.7"
   },
   "devDependencies": {
