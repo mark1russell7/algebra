@@ -175,40 +175,75 @@ describe("the real records of the A13 census", () => {
   const file = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../site/data/near-misses.json");
   const records = (JSON.parse(fs.readFileSync(file, "utf8")) as { records: C.NearMiss[] }).records;
   const v = (x: unknown): [number, number] => x as [number, number];
+  const KINDS: readonly C.NearMiss["predicate"][] = ["segmentPair", "segmentBox", "pointSide"];
+
+  // One fixed record of each kind, from the census run 41943849500 of the highways dump run 41647717024 (lines 84350,
+  // 10 and 7422196). The monthly study selects the records of the file again, and a new census can have no record of a
+  // kind: highways now calls the exact orientation of this package for its segment crossings. These records keep each
+  // kind under test.
+  const PINNED: readonly C.NearMiss[] = [
+    {
+      fn: "geom.segmentsCross",
+      predicate: "segmentPair",
+      input: { a: [55.9876242377924, 173.598000519594], b: [69, 184.75], c: [52.513525345190686, 150.06887620151872], d: [59, 194] },
+      exactAnswer: true,
+    },
+    {
+      fn: "geom.segmentHitsBox",
+      predicate: "segmentBox",
+      input: { a: [1632.7272727272727, 3116], b: [822.1818181818181, 5345], box: { x: 1094, y: 4485, w: 34, h: 19 }, eps: 0 },
+      exactAnswer: true,
+    },
+    {
+      fn: "physics.outOf",
+      predicate: "pointSide",
+      input: { p: [350, 315], a: [583.3333333333334, 90], b: [116.66666666666666, 540] },
+      exactAnswer: 1,
+    },
+  ];
+
+  /** This function checks that the predicates of this package give the exact answer of the census for the record. */
+  function checkExact(r: C.NearMiss): void {
+    if (r.predicate === "segmentPair") {
+      const [a, b, c, d] = [v(r.input["a"]), v(r.input["b"]), v(r.input["c"]), v(r.input["d"])];
+      const s = classifySegments(...a, ...b, ...c, ...d);
+      // geom.segmentsCross and routes.segmentsCrossInside are proper crossings: a touch is not a crossing.
+      expect(s.relation === "cross", `${r.fn} ${JSON.stringify(r.input)}`).toBe(r.exactAnswer);
+      expect(s).toEqual({ ...C.segmentOracle(...a, ...b, ...c, ...d), stage: s.stage });
+    } else if (r.predicate === "pointSide") {
+      const [p, a, b] = [v(r.input["p"]), v(r.input["a"]), v(r.input["b"])];
+      // physics.outOf gives 1 for a positive sign and -1 for a zero or a negative sign.
+      const s = orient2dSign(...a, ...b, ...p);
+      expect(s > 0 ? 1 : -1).toBe(r.exactAnswer);
+      expect(s).toBe(C.orientOracle(...a, ...b, ...p));
+    } else {
+      // The segment-box records: the orientation of the segment against each corner of the box.
+      const [a, b] = [v(r.input["a"]), v(r.input["b"])];
+      const box = r.input["box"] as { x: number; y: number; w: number; h: number };
+      for (const [x, y] of [
+        [box.x, box.y],
+        [box.x + box.w, box.y],
+        [box.x, box.y + box.h],
+        [box.x + box.w, box.y + box.h],
+      ] as const) {
+        expect(orient2dSign(...a, ...b, x, y)).toBe(C.orientOracle(...a, ...b, x, y));
+      }
+    }
+  }
 
   // The monthly study selects the records again (packages/site/src/study.ts), so the test checks the kinds and not a count.
-  it("are segment pairs, segment-box tests and point sides, with one of each kind at least", () => {
-    expect(new Set(records.map((r) => r.predicate))).toEqual(new Set(["segmentPair", "segmentBox", "pointSide"]));
+  it("are segment pairs, segment-box tests or point sides, with one record at least", () => {
+    expect(records.length).toBeGreaterThan(0);
+    for (const r of records) expect(KINDS, `${r.fn} ${JSON.stringify(r.input)}`).toContain(r.predicate);
   });
 
   it("get the exact answer of the census", () => {
-    for (const r of records) {
-      if (r.predicate === "segmentPair") {
-        const [a, b, c, d] = [v(r.input["a"]), v(r.input["b"]), v(r.input["c"]), v(r.input["d"])];
-        const s = classifySegments(...a, ...b, ...c, ...d);
-        // geom.segmentsCross and routes.segmentsCrossInside are proper crossings: a touch is not a crossing.
-        expect(s.relation === "cross", `${r.fn} ${JSON.stringify(r.input)}`).toBe(r.exactAnswer);
-        expect(s).toEqual({ ...C.segmentOracle(...a, ...b, ...c, ...d), stage: s.stage });
-      } else if (r.predicate === "pointSide") {
-        const [p, a, b] = [v(r.input["p"]), v(r.input["a"]), v(r.input["b"])];
-        // physics.outOf gives 1 for a positive sign and -1 for a zero or a negative sign.
-        const s = orient2dSign(...a, ...b, ...p);
-        expect(s > 0 ? 1 : -1).toBe(r.exactAnswer);
-        expect(s).toBe(C.orientOracle(...a, ...b, ...p));
-      } else {
-        // The segment-box records: the orientation of the segment against each corner of the box.
-        const [a, b] = [v(r.input["a"]), v(r.input["b"])];
-        const box = r.input["box"] as { x: number; y: number; w: number; h: number };
-        for (const [x, y] of [
-          [box.x, box.y],
-          [box.x + box.w, box.y],
-          [box.x, box.y + box.h],
-          [box.x + box.w, box.y + box.h],
-        ] as const) {
-          expect(orient2dSign(...a, ...b, x, y)).toBe(C.orientOracle(...a, ...b, x, y));
-        }
-      }
-    }
+    for (const r of records) checkExact(r);
+  });
+
+  it("keep one fixed record of each kind, with the exact answer of the census", () => {
+    expect(PINNED.map((r) => r.predicate)).toEqual(KINDS);
+    for (const r of PINNED) checkExact(r);
   });
 });
 
