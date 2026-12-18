@@ -24,11 +24,23 @@ describe("the preset loader", () => {
   it("moves the third point of an orientation", () => {
     expect(orientNames("orient(c,d,a)")).toEqual(["c", "d", "a"]);
     expect(orientNames("diff(x1,y1)")).toBeNull();
+    // A fixed record, so the test does not hang on which signs a census finds.
+    const fixed = parseNearMisses({
+      note: "a fixed record",
+      records: [{ predicate: "segmentPair", case: "fixed", fn: "fixed", via: "fixed", input: { a: [0, 0], b: [4, 4], c: [0, 4], d: [4, 0] }, flips: [{ name: "orient(c,d,a)" }, { name: "orient(a,b,d)" }] }],
+    }).records[0];
+    if (!fixed) throw new Error("The fixed record is missing.");
+    expect(presetOfRecord(fixed, 0).signs.map((s) => s.move)).toEqual([["ax", "ay"], ["dx", "dy"]]);
+  });
+
+  it("moves the third point of each orientation of the census", () => {
     const file = parseNearMisses(json);
-    const k = file.records.findIndex((r) => r.flips[0]?.name === "orient(c,d,a)");
-    const record = file.records[k];
-    if (!record) throw new Error("No record has the sign orient(c,d,a).");
-    expect(presetOfRecord(record, k).signs[0]?.move).toEqual(["ax", "ay"]);
+    file.records.forEach((record, k) => {
+      presetOfRecord(record, k).signs.forEach((sign, s) => {
+        const names = orientNames(record.flips[s]?.name ?? "");
+        if (names !== null) expect(sign.move).toEqual([`${names[2]}x`, `${names[2]}y`]);
+      });
+    });
   });
 
   it("refuses a bad file", () => {

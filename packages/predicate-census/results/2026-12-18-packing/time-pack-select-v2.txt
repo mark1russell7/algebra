@@ -1,0 +1,25 @@
+1 files: total 19752878890, undecided 0 (0 with the filter), floatWrong 0, unseen 0, unknown 0. Report: /home/runner/work/_temp/out/report-pack-select-v2.json, 0 records.
+Classes of the float-wrong tests: 1 = 0, 2 = 0, 3 = 0, 4 = 0. Sites: {}
+	Command being timed: "node --max-old-space-size=12288 src/cli.ts /home/runner/work/_temp/in --out /home/runner/work/_temp/out/report-pack-select-v2.json"
+	User time (seconds): 1.57
+	System time (seconds): 0.10
+	Percent of CPU this job got: 124%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.34
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 263804
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 66
+	Minor (reclaiming a frame) page faults: 67070
+	Voluntary context switches: 1219
+	Involuntary context switches: 55
+	Swaps: 0
+	File system inputs: 10824
+	File system outputs: 19368
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

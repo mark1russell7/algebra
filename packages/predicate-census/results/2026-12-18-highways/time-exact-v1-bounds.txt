@@ -1,0 +1,28 @@
+warning: the rule of mesh.crossing copies packages/core/src/highways/mesh/index.ts:55, but highways no longer has that line.
+warning: the line of the rule of mesh.crossing moved from packages/core/src/highways/mesh/index.ts:59 to line 66.
+warning: the rule of physics.outOf copies packages/core/src/routers/physics.ts:109, but highways no longer has that line.
+1 files: total 3237263570, undecided 3329300 (85022 with the filter), floatWrong 2, unseen 0, unknown 0. Report: /home/runner/work/_temp/out/report-exact-v1-bounds.json, 936428 records.
+Classes of the float-wrong tests: 1 = 0, 2 = 0, 3 = 0, 4 = 2. Sites: {"4 geom.segmentHitsBox src/bench/links.ts:145":2}
+	Command being timed: "node --max-old-space-size=12288 src/cli.ts /home/runner/work/_temp/in --highways /home/runner/work/algebra/algebra/highways-tree --out /home/runner/work/_temp/out/report-exact-v1-bounds.json"
+	User time (seconds): 306.05
+	System time (seconds): 2.92
+	Percent of CPU this job got: 102%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:01.55
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 394692
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 70
+	Minor (reclaiming a frame) page faults: 488730
+	Voluntary context switches: 91086
+	Involuntary context switches: 2906
+	Swaps: 0
+	File system inputs: 10888
+	File system outputs: 2448584
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
