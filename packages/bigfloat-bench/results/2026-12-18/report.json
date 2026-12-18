@@ -1,0 +1,946 @@
+{
+  "pairs": [
+    {
+      "pair": "stage-exact",
+      "baseline": "exact",
+      "arm": "stage",
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.2938, 0.3848]. The interval is below 1.",
+      "medianRatio": 0.3050877217089647,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.057036950273294876
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.31549108673010806
+        },
+        {
+          "family": "well",
+          "outcome": "cannot decide",
+          "medianRatio": 2.1328804810046504
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.20902129317793702
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.29874715760719683
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.2899603140094226
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.49207628492007055
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "faster",
+          "medianRatio": 0.9161023245607522
+        }
+      ]
+    },
+    {
+      "pair": "stage-interval",
+      "baseline": "interval",
+      "arm": "stage",
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.0339, 0.0454]. The interval is below 1.",
+      "medianRatio": 0.04058632068202103,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.02362015846362045
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.14952587804891193
+        },
+        {
+          "family": "well",
+          "outcome": "faster",
+          "medianRatio": 0.040813698168857604
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.0316152480378613
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.032171843530829344
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.03284026195571377
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.046797460159486604
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "faster",
+          "medianRatio": 0.052105621869274144
+        }
+      ]
+    },
+    {
+      "pair": "64-exact",
+      "baseline": "exact",
+      "arm": 64,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.4219, 0.5393]. The interval is below 1.",
+      "medianRatio": 0.4666161699537535,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.11064305280179526
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.31443647197779123
+        },
+        {
+          "family": "well",
+          "outcome": "slower",
+          "medianRatio": 2.473128048020386
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.5669615563984403
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.4626252140443384
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.40878960044336243
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.5388568622347107
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "cannot decide",
+          "medianRatio": 0.9627238435870797
+        }
+      ]
+    },
+    {
+      "pair": "64-interval",
+      "baseline": "interval",
+      "arm": 64,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.0501, 0.0589]. The interval is below 1.",
+      "medianRatio": 0.052559188577414304,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.061616105212851935
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.146083014126421
+        },
+        {
+          "family": "well",
+          "outcome": "faster",
+          "medianRatio": 0.049439035160912026
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.09082192529087063
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.04744161083935859
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.04784847041198301
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.052559188577414304
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "faster",
+          "medianRatio": 0.05866111577835231
+        }
+      ]
+    },
+    {
+      "pair": "128-exact",
+      "baseline": "exact",
+      "arm": 128,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.4402, 0.5648]. The interval is below 1.",
+      "medianRatio": 0.4692129797782335,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.10446127967262393
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.29754384645090937
+        },
+        {
+          "family": "well",
+          "outcome": "slower",
+          "medianRatio": 2.5295890026524597
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.5798792300844399
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.45943980900008974
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.4282650388672399
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.5545239236751506
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "same",
+          "medianRatio": 1.020081461929109
+        }
+      ]
+    },
+    {
+      "pair": "128-interval",
+      "baseline": "interval",
+      "arm": 128,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.0491, 0.0567]. The interval is below 1.",
+      "medianRatio": 0.05425426432304051,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.05653597258702092
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.13527953604288645
+        },
+        {
+          "family": "well",
+          "outcome": "faster",
+          "medianRatio": 0.047780592173860145
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.08465343587987476
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.045834804815356
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.04833934372371891
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.05494975009256429
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "faster",
+          "medianRatio": 0.05654750123861753
+        }
+      ]
+    },
+    {
+      "pair": "256-exact",
+      "baseline": "exact",
+      "arm": 256,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.4416, 0.5573]. The interval is below 1.",
+      "medianRatio": 0.4655457334074805,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.089619308963337
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.25067452629505216
+        },
+        {
+          "family": "well",
+          "outcome": "slower",
+          "medianRatio": 2.4811617512046023
+        },
+        {
+          "family": "ill",
+          "outcome": "cannot decide",
+          "medianRatio": 0.5737384411675461
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.45255707595586137
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.4246167650106298
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.55203491959038
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "slower",
+          "medianRatio": 1.0714956929823218
+        }
+      ]
+    },
+    {
+      "pair": "256-interval",
+      "baseline": "interval",
+      "arm": 256,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.048, 0.0598]. The interval is below 1.",
+      "medianRatio": 0.055077042110511704,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.05034649224257513
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.1178477877670103
+        },
+        {
+          "family": "well",
+          "outcome": "faster",
+          "medianRatio": 0.0475720582998006
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.08997038707285483
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.044327993652260624
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.04643643129375212
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.0547363665496977
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "faster",
+          "medianRatio": 0.060105730323997415
+        }
+      ]
+    },
+    {
+      "pair": "512-exact",
+      "baseline": "exact",
+      "arm": 512,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.4438, 0.56]. The interval is below 1.",
+      "medianRatio": 0.4737892356541459,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.07340084811531494
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.1842383969900271
+        },
+        {
+          "family": "well",
+          "outcome": "slower",
+          "medianRatio": 2.620706476031956
+        },
+        {
+          "family": "ill",
+          "outcome": "cannot decide",
+          "medianRatio": 0.5847719702312814
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.46043936831537347
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.4297521726432054
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.5533541945048044
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "slower",
+          "medianRatio": 1.1050218348118621
+        }
+      ]
+    },
+    {
+      "pair": "512-interval",
+      "baseline": "interval",
+      "arm": 512,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.0503, 0.0596]. The interval is below 1.",
+      "medianRatio": 0.054189211259073666,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.04402785482449516
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.08449446559494694
+        },
+        {
+          "family": "well",
+          "outcome": "faster",
+          "medianRatio": 0.04923694829820828
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.08633035172660125
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.045542670321728665
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.045941234160326
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.053017860495713436
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "faster",
+          "medianRatio": 0.060355368707359226
+        }
+      ]
+    },
+    {
+      "pair": "1024-exact",
+      "baseline": "exact",
+      "arm": 1024,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.4464, 0.5664]. The interval is below 1.",
+      "medianRatio": 0.4751500738581149,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.03349240883860871
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.10341180439102672
+        },
+        {
+          "family": "well",
+          "outcome": "slower",
+          "medianRatio": 2.7319084094972657
+        },
+        {
+          "family": "ill",
+          "outcome": "cannot decide",
+          "medianRatio": 0.5797407164517403
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.46539822530360897
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.4329777320129423
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.5665030406447034
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "slower",
+          "medianRatio": 1.1050346510945006
+        }
+      ]
+    },
+    {
+      "pair": "1024-interval",
+      "baseline": "interval",
+      "arm": 1024,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.0545, 0.0602]. The interval is below 1.",
+      "medianRatio": 0.0570907227597397,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.02786448811571593
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.04962098501056745
+        },
+        {
+          "family": "well",
+          "outcome": "faster",
+          "medianRatio": 0.054363535457260526
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.0957789253447765
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.05394093921722463
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.057202037832445526
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.06177512471156503
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "faster",
+          "medianRatio": 0.06646206966559368
+        }
+      ]
+    },
+    {
+      "pair": "2048-exact",
+      "baseline": "exact",
+      "arm": 2048,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.4459, 0.5627]. The interval is below 1.",
+      "medianRatio": 0.47311594289988174,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.01759517762534058
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.045841644417527416
+        },
+        {
+          "family": "well",
+          "outcome": "slower",
+          "medianRatio": 2.62076404919061
+        },
+        {
+          "family": "ill",
+          "outcome": "cannot decide",
+          "medianRatio": 0.571092735625566
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.47147495150031626
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.43282259626775277
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.5659843961660233
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "slower",
+          "medianRatio": 1.1088828301179046
+        }
+      ]
+    },
+    {
+      "pair": "2048-interval",
+      "baseline": "interval",
+      "arm": 2048,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.0443, 0.0526]. The interval is below 1.",
+      "medianRatio": 0.04716805089465515,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.011956921844436388
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.021180524662602906
+        },
+        {
+          "family": "well",
+          "outcome": "faster",
+          "medianRatio": 0.048055509845974384
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.08361094108713703
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.04345139525392535
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.04463436982410189
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.05270498800977469
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "faster",
+          "medianRatio": 0.05984579882423649
+        }
+      ]
+    },
+    {
+      "pair": "4096-exact",
+      "baseline": "exact",
+      "arm": 4096,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.4373, 0.5523]. The interval is below 1.",
+      "medianRatio": 0.46375023606936827,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.016732631936926364
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.0173716189242452
+        },
+        {
+          "family": "well",
+          "outcome": "slower",
+          "medianRatio": 2.6286607280970418
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.5810560119502106
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.4617466328879551
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.42695305046776244
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.5487634021251862
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "slower",
+          "medianRatio": 1.0687890364584847
+        }
+      ]
+    },
+    {
+      "pair": "4096-interval",
+      "baseline": "interval",
+      "arm": 4096,
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.0495, 0.0549]. The interval is below 1.",
+      "medianRatio": 0.05296201518414874,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.010446399218689898
+        },
+        {
+          "family": "large",
+          "outcome": "faster",
+          "medianRatio": 0.008022696333780537
+        },
+        {
+          "family": "well",
+          "outcome": "faster",
+          "medianRatio": 0.053300527260426875
+        },
+        {
+          "family": "ill",
+          "outcome": "faster",
+          "medianRatio": 0.09274853253051532
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.04758050058307783
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.05166514781598375
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.054653529797266925
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "faster",
+          "medianRatio": 0.06102219695243899
+        }
+      ]
+    }
+  ],
+  "costs": [
+    {
+      "arm": "interval",
+      "cost": 66.14669774159594
+    },
+    {
+      "arm": "exact",
+      "cost": 567.3817249644839
+    },
+    {
+      "arm": "256",
+      "cost": 1194.967466039151
+    },
+    {
+      "arm": "512",
+      "cost": 1196.084928385414
+    },
+    {
+      "arm": "4096",
+      "cost": 1207.6985499277878
+    },
+    {
+      "arm": "128",
+      "cost": 1209.0974011401413
+    },
+    {
+      "arm": "2048",
+      "cost": 1242.0773385526081
+    },
+    {
+      "arm": "1024",
+      "cost": 1279.3072094202237
+    },
+    {
+      "arm": "64",
+      "cost": 1290.4148540714946
+    },
+    {
+      "arm": "stage",
+      "cost": 1651.8739002674556
+    }
+  ],
+  "stage": [
+    {
+      "question": "sign",
+      "met": 4096,
+      "records": 4096,
+      "wrong": 0,
+      "medianPrecision": 64,
+      "maxPrecision": 512,
+      "medianBound": 1.0842021724855044e-19
+    },
+    {
+      "question": "abs 1e-9",
+      "met": 4096,
+      "records": 4096,
+      "wrong": 0,
+      "medianPrecision": 64,
+      "maxPrecision": 128,
+      "medianBound": 2.710505431213761e-20
+    },
+    {
+      "question": "rel 1e-12",
+      "met": 4096,
+      "records": 4096,
+      "wrong": 0,
+      "medianPrecision": 64,
+      "maxPrecision": 512,
+      "medianBound": 0
+    },
+    {
+      "question": "rel 0",
+      "met": 3884,
+      "records": 4096,
+      "wrong": 0,
+      "medianPrecision": 128,
+      "maxPrecision": 512,
+      "medianBound": 0
+    },
+    {
+      "question": "rel 1e-30",
+      "met": 4096,
+      "records": 4096,
+      "wrong": 0,
+      "medianPrecision": 128,
+      "maxPrecision": 512,
+      "medianBound": 0
+    }
+  ],
+  "model": {
+    "limit": 4096,
+    "bigfloat": 1651.8739002674556,
+    "shares": [
+      {
+        "question": {
+          "kind": "sign"
+        },
+        "stage": "bigfloat",
+        "share": 1
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "absolute": 1e-9
+          }
+        },
+        "stage": "bigfloat",
+        "share": 1
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "relative": 1e-12
+          }
+        },
+        "stage": "bigfloat",
+        "share": 1
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "relative": 0
+          }
+        },
+        "stage": "bigfloat",
+        "share": 0.9482421875
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "relative": 1e-30
+          }
+        },
+        "stage": "bigfloat",
+        "share": 1
+      }
+    ]
+  }
+}
