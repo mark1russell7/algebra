@@ -74,6 +74,36 @@ export function studyReportsFailure(text: string): string[] {
 }
 
 /**
+ * This function checks the rule "the monthly study finds its dumps". The highways dumps of the study use the rule
+ * `jobs`: a run that ended as failed or cancelled counts when the dump job of each set of the study passed. The
+ * list of sets is not empty, and it names no set that hits its time limit (`dense-board`). A slow set
+ * that the study does not read must not stop the study.
+ *
+ * @param text - The text of `study-monthly.yml`.
+ * @returns The findings.
+ */
+export function studyFindsDumps(text: string): string[] {
+  const findings: string[] = [];
+  const code = codeLines(text).map((l) => l.code).join("\n");
+  if (!/\bnewest\s+mark1russell7\/highways\s+predicate-dump\.yml\s+predicate-dump-\s+jobs\s+"\$\{sets\[@\]\}"/.test(code)) {
+    findings.push("the study does not take a highways dump run by the rule jobs");
+  }
+  if (!/\[\[\s*"\$conclusion"\s*!=\s*success\s*\]\]|\[\s*"\$conclusion"\s*!=\s*success\s*\]/.test(code) || !/passed\s+"\$set"\s+"\$jobs"/.test(code)) {
+    findings.push("the study does not check the dump job of each set in a run that did not succeed");
+  }
+  const list = /^\s*HIGHWAYS_SETS:\s*'(\[.*\])'\s*$/m.exec(code)?.[1];
+  let sets: unknown;
+  try {
+    sets = list === undefined ? undefined : JSON.parse(list);
+  } catch {
+    sets = undefined;
+  }
+  if (!Array.isArray(sets) || sets.length === 0) findings.push("HIGHWAYS_SETS is not a list with a set");
+  else if (sets.includes("dense-board")) findings.push("HIGHWAYS_SETS names the set dense-board, whose dump job hits its time limit");
+  return findings;
+}
+
+/**
  * This function checks the rule "name each package by its contents". No `package.json` takes `RESERVED_NAME`.
  *
  * @param files - The path and the text of each `package.json`.
