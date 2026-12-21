@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { jobsOf, noReservedName, packageFiles, RESERVED_NAME, studyOpensNoPullRequest, studyReportsFailure } from "./rules.ts";
+import { jobsOf, noReservedName, packageFiles, RESERVED_NAME, studyFindsDumps, studyOpensNoPullRequest, studyReportsFailure } from "./rules.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const study = readFileSync(new URL("../.github/workflows/study-monthly.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
@@ -62,5 +62,36 @@ describe("no package takes the name of the timer algebra", () => {
   it("fails on a planted package.json with the reserved name", () => {
     const planted = { path: "packages/planted/package.json", text: JSON.stringify({ name: RESERVED_NAME }) };
     assert.deepEqual(noReservedName([...packageFiles(root), planted]), [`packages/planted/package.json: the package takes the name ${RESERVED_NAME}`]);
+  });
+});
+
+describe("the monthly study finds its dumps", () => {
+  it("passes on study-monthly.yml", () => {
+    assert.deepEqual(studyFindsDumps(study), []);
+  });
+
+  it("fails when highways goes back to the rule run", () => {
+    const strict = study.replace("predicate-dump- jobs ", "predicate-dump- run ");
+    assert.notEqual(strict, study);
+    assert.deepEqual(studyFindsDumps(strict), ["the study does not take a highways dump run by the rule jobs"]);
+  });
+
+  it("fails when a run that did not succeed skips the check of the dump jobs", () => {
+    const loose = study.replace('passed "$set" "$jobs" || ok=0', "true");
+    assert.notEqual(loose, study);
+    assert.deepEqual(studyFindsDumps(loose), ["the study does not check the dump job of each set in a run that did not succeed"]);
+  });
+
+  it("fails on an empty list of sets and on the set dense-board", () => {
+    const empty = study.replace(/HIGHWAYS_SETS: '\[.*\]'/, "HIGHWAYS_SETS: '[]'");
+    assert.notEqual(empty, study);
+    assert.deepEqual(studyFindsDumps(empty), ["HIGHWAYS_SETS is not a list with a set"]);
+    const dense = study.replace('"screen-v3"]', '"screen-v3","dense-board"]');
+    assert.notEqual(dense, study);
+    assert.equal(studyFindsDumps(dense).length, 1);
+  });
+
+  it("ignores the same words in a comment", () => {
+    assert.ok(studyFindsDumps("# newest mark1russell7/highways predicate-dump.yml predicate-dump- jobs \"${sets[@]}\"\n").length >= 2);
   });
 });
