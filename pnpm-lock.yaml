@@ -190,13 +190,13 @@ importers:
         version: 3.1.0
       '@mark1russell7/api-report':
         specifier: ^0.5.3
-        version: 0.5.39
+        version: 0.5.40
       '@mark1russell7/boundaries':
         specifier: ^0.4.0
         version: 0.4.0(@swc/core@1.16.22)(dependency-cruiser@18.9.0)
       '@mark1russell7/conventions':
-        specifier: ^0.69.1
-        version: 0.69.1
+        specifier: ^0.70.1
+        version: 0.70.1
       '@mark1russell7/cue':
         specifier: ^2.1.1
         version: 2.1.5
@@ -205,7 +205,7 @@ importers:
         version: 0.12.0
       '@mark1russell7/template-cli':
         specifier: ^0.1.4
-        version: 0.1.17
+        version: 0.1.18
       '@swc/core':
         specifier: ^1.15.0
         version: 1.16.22
@@ -275,13 +275,13 @@ importers:
         version: link:../rational
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.1
-        version: 0.3.37(esbuild@0.28.2)
+        version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
         version: 0.2.45
       '@mark1russell7/text':
-        specifier: ^0.0.39
-        version: 0.0.39
+        specifier: ^0.0.40
+        version: 0.0.40
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
@@ -315,13 +315,13 @@ importers:
         version: link:../rational
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.1
-        version: 0.3.37(esbuild@0.28.2)
+        version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
         version: 0.2.45
       '@mark1russell7/text':
-        specifier: ^0.0.39
-        version: 0.0.39
+        specifier: ^0.0.40
+        version: 0.0.40
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
@@ -382,8 +382,8 @@ importers:
         specifier: workspace:*
         version: link:../bigfloat
       '@mark1russell7/coeval':
-        specifier: ^0.39.0
-        version: 0.39.9(zod@4.6.7)
+        specifier: ^0.40.0
+        version: 0.40.0(zod@4.6.7)
       '@mark1russell7/interval':
         specifier: workspace:*
         version: link:../interval
@@ -429,7 +429,7 @@ importers:
         version: link:../expression
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.1
-        version: 0.3.37(esbuild@0.28.2)
+        version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.10
@@ -437,8 +437,8 @@ importers:
         specifier: ^0.2.1
         version: 0.2.45
       '@mark1russell7/text':
-        specifier: ^0.0.39
-        version: 0.0.39
+        specifier: ^0.0.40
+        version: 0.0.40
       '@mark1russell7/vex':
         specifier: ^0.20.5
         version: 0.20.5(zod@4.6.7)
@@ -530,13 +530,13 @@ importers:
         version: link:../integer
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.1
-        version: 0.3.37(esbuild@0.28.2)
+        version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.10
       '@mark1russell7/text':
-        specifier: ^0.0.39
-        version: 0.0.39
+        specifier: ^0.0.40
+        version: 0.0.40
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
@@ -615,8 +615,8 @@ importers:
   packages/polynomial:
     dependencies:
       '@mark1russell7/coeval':
-        specifier: ^0.39.0
-        version: 0.39.9(zod@4.6.7)
+        specifier: ^0.40.0
+        version: 0.40.0(zod@4.6.7)
       '@mark1russell7/expression':
         specifier: workspace:*
         version: link:../expression
@@ -665,7 +665,7 @@ importers:
         version: link:../rational
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.1
-        version: 0.3.37(esbuild@0.28.2)
+        version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.10
@@ -673,8 +673,8 @@ importers:
         specifier: ^0.2.1
         version: 0.2.45
       '@mark1russell7/text':
-        specifier: ^0.0.39
-        version: 0.0.39
+        specifier: ^0.0.40
+        version: 0.0.40
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
@@ -695,8 +695,8 @@ importers:
   packages/predicate-census:
     dependencies:
       '@mark1russell7/coeval':
-        specifier: ^0.39.0
-        version: 0.39.9(zod@4.6.7)
+        specifier: ^0.40.0
+        version: 0.40.0(zod@4.6.7)
       '@mark1russell7/expression':
         specifier: workspace:*
         version: link:../expression
@@ -704,8 +704,8 @@ importers:
         specifier: workspace:*
         version: link:../predicates
       '@mark1russell7/text':
-        specifier: ^0.0.39
-        version: 0.0.39
+        specifier: ^0.0.40
+        version: 0.0.40
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -763,10 +763,10 @@ importers:
         version: link:../predicates
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.1
-        version: 0.3.37(esbuild@0.28.2)
+        version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/text':
-        specifier: ^0.0.39
-        version: 0.0.39
+        specifier: ^0.0.40
+        version: 0.0.40
       robust-predicates:
         specifier: ^3.0.3
         version: 3.0.3
@@ -822,10 +822,10 @@ importers:
         version: link:../rational
       '@mark1russell7/rigor-bench':
         specifier: ^0.3.1
-        version: 0.3.37(esbuild@0.28.2)
+        version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/text':
-        specifier: ^0.0.39
-        version: 0.0.39
+        specifier: ^0.0.40
+        version: 0.0.40
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
@@ -849,8 +849,8 @@ importers:
         specifier: workspace:*
         version: link:../evaluator-select
       '@mark1russell7/coeval':
-        specifier: ^0.39.0
-        version: 0.39.9(zod@4.6.7)
+        specifier: ^0.40.0
+        version: 0.40.0(zod@4.6.7)
       '@mark1russell7/expression':
         specifier: workspace:*
         version: link:../expression
@@ -864,15 +864,15 @@ importers:
         specifier: workspace:*
         version: link:../rational
       '@mark1russell7/text':
-        specifier: ^0.0.39
-        version: 0.0.39
+        specifier: ^0.0.40
+        version: 0.0.40
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
         version: 2.1.5
       '@mark1russell7/site-pages':
         specifier: ^0.9.2
-        version: 0.9.8
+        version: 0.9.9
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -1205,8 +1205,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/api-report@0.5.39':
-    resolution: {integrity: sha512-qB/vC61vqAS2vWKx3M5ScS4MfYDPC8ZDaX/folwlwzLmGJgPLhMXmjsqPIFRbgS3GjrkqDypkLsHYaBbqI1cpQ==}
+  '@mark1russell7/api-report@0.5.40':
+    resolution: {integrity: sha512-ZQEdqdpR10+Y0foEaLdVoyrs0EWZRDFsaLIX+1tfpWwbzj7ULmsFVZXGEZ8WvLFtSbn4V9JyuiCj+6WvVePwrw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1229,8 +1229,8 @@ packages:
   '@mark1russell7/coeval@0.34.0':
     resolution: {integrity: sha512-RBffEYCcXuHYuEWUzQw6ebrT86aCsfp3SGvUiKlZ/cfZE7RVNbWLITtUtnPDorD+radOYxDZNSo3kS1LsqBfkg==}
 
-  '@mark1russell7/coeval@0.39.9':
-    resolution: {integrity: sha512-D4Udbhq4X8h++6xO09LSeHEhUx/tzxpNeI9aTBLb1bv/TVTcVrPJki6tgZelwK72i3yC6qeMuoH9HQMuIiuEjQ==}
+  '@mark1russell7/coeval@0.40.0':
+    resolution: {integrity: sha512-9C0rsVaEYN0CsYdimwNXccUaYuEsbJC/Vx50uyb+Qxtsao13E4SiWlsXUfd5MlzO91ZfCGj4XfSPZN99ruhUug==}
 
   '@mark1russell7/collections@0.10.2':
     resolution: {integrity: sha512-uOqrK6ZYqgbG8DLchTU2FO8DcNeeeLbNAqR8E3YTe/HKK3rk4ZpR0M0GlYG/7ApiWfrFkVhW1rCF6opaeiL16g==}
@@ -1240,8 +1240,8 @@ packages:
     resolution: {integrity: sha512-PlARqGiGhl3710Fz4UIlHcr9TDKBAiQn/3HrWhq++9bLR/jeOkxKYlxFULTyhBUy/7lOSxkYr2s222GRD9D2qg==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.69.1':
-    resolution: {integrity: sha512-e7CcQDInmZ0z2ZddYjM/n/AxqZzjzVJB4htp6uZxQXOyFOvrSUzImM8g9RZtvL7pRkEjtF/U1EI06tY7Lpp4xw==}
+  '@mark1russell7/conventions@0.70.1':
+    resolution: {integrity: sha512-JCVESbn7PTBB8ZLl4Enn/Eyyynh+ojjkRMxb41T0c+6O2PNlRPSnQ2Aq5geW3mA5LkOD8Ti9wjZJ862wAWDThw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1280,8 +1280,8 @@ packages:
     resolution: {integrity: sha512-S28nfQFfRax40wbV9UTw711ZwnVB3rCW/SPpAuJtyKBh/zFbQx69+qnAeLF7u2B9GccaY75nIMZtN8mvgSRA1Q==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/rigor-bench@0.3.37':
-    resolution: {integrity: sha512-e0jAL4tpSzA9tC2U2f9FiC+IEygoukpsCgVcMJa+AFdaHjbOLykmCoGCaAzz5dR34hVdXTsDOj2EiLRSY3tAfQ==}
+  '@mark1russell7/rigor-bench@0.3.38':
+    resolution: {integrity: sha512-7M1kI0NAVXRaWTKIykzqiqRKRpShr+BhNKKo56xOWoDO1RhgU72lfqGO/4OhHEeR/DQIFfZkzYcVu4Xr9mgcZw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -1302,16 +1302,12 @@ packages:
     resolution: {integrity: sha512-Wh91NJIwxIRN3+a5V2bqUkMhdPcjHI+gVZBCnohf12ZegdSTNqGlpqS2WXYmrRVjasF9EBgm1lC8GQNYpBSg7Q==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/rigor-statistics@0.2.44':
-    resolution: {integrity: sha512-Vhc8rT8yuGbN+AniJjh0xF3BB3IwWqtfcOhZLYBuFyAgD+MfzImRHDvnH3jTn1qUEXcLYyv92TULjqQCSNSN+Q==}
-    engines: {node: '>=22'}
-
   '@mark1russell7/rigor-statistics@0.2.45':
     resolution: {integrity: sha512-/+NTgOj4YyNsiQwozFfzG+Hv7mzqUW/iiVZu1OmeggK4VzzOwvYzMrHgZGBBLvcyBqLIsOzufaaBoqd4/4fSOw==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/site-pages@0.9.8':
-    resolution: {integrity: sha512-5jIjLN1e1h7Ar5PrQZEFC0SGiTPoJqi96EtxLtjdcI2UuSFAjmUua8SPOz8THOns8yTQur5oKvgX/H/Q+r4QKQ==}
+  '@mark1russell7/site-pages@0.9.9':
+    resolution: {integrity: sha512-eg8XaBdlVTlYPEWW0p4podKt9HCR3qIPL3hedkAS6pzBbPiVGP3gYBp0SD0DHUF3XJFVioqv7i6ivUdtOoZ5Hg==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -1328,13 +1324,13 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/template-cli@0.1.17':
-    resolution: {integrity: sha512-x+JnPAEbf9Bo1mvSuduVQuICTq9DcdRd5MmOY/vDjqqhzz8fEEBhHa15Jza9SjfmC5mTDlMcPb7WaV/kKQ4UiA==}
+  '@mark1russell7/template-cli@0.1.18':
+    resolution: {integrity: sha512-dFltiepqFAoaK5gOKtUM6ACQV35q0DL5qRcmSyAkDlT256IqGtrKWMYb2abwvWw1LiBCAUuZA8qiRlhxJMOUqg==}
     engines: {node: '>=22.12'}
     hasBin: true
 
-  '@mark1russell7/text@0.0.39':
-    resolution: {integrity: sha512-M/z7uBlAtOVNuBym/FLT6CUfun+09qH/c1pOBV/PZIBEYPvhhqG/ivCGzYK2qKDXdWILp6zsslJPVmsCCZ6mXg==}
+  '@mark1russell7/text@0.0.40':
+    resolution: {integrity: sha512-YwqEX0rKmUx0FZxwn3iXZ1N9VLdpnnix8VTYAaRowHGalpP39bYttUARkUDxWepuI3tN6kmUa2IUwLfz5lXO2g==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/vex-compiler@0.20.5':
@@ -2643,9 +2639,9 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@mark1russell7/api-report@0.5.39':
+  '@mark1russell7/api-report@0.5.40':
     dependencies:
-      '@mark1russell7/conventions': 0.69.1
+      '@mark1russell7/conventions': 0.70.1
 
   '@mark1russell7/boundaries@0.4.0(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
     optionalDependencies:
@@ -2661,7 +2657,7 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/coeval@0.39.9(zod@4.6.7)':
+  '@mark1russell7/coeval@0.40.0(zod@4.6.7)':
     dependencies:
       '@mark1russell7/collections': 0.12.1(zod@4.6.7)
       '@mark1russell7/optional': 1.7.0
@@ -2687,10 +2683,10 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.69.1':
+  '@mark1russell7/conventions@0.70.1':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
-      '@mark1russell7/text': 0.0.39
+      '@mark1russell7/text': 0.0.40
       acorn: 8.19.0
       yaml: 2.9.1
 
@@ -2714,11 +2710,11 @@ snapshots:
 
   '@mark1russell7/rational@0.1.3': {}
 
-  '@mark1russell7/rigor-bench@0.3.37(esbuild@0.28.2)':
+  '@mark1russell7/rigor-bench@0.3.38(esbuild@0.28.2)':
     dependencies:
       '@mark1russell7/rigor-generators': 0.2.10
       '@mark1russell7/rigor-statistics': 0.2.45
-      '@mark1russell7/text': 0.0.39
+      '@mark1russell7/text': 0.0.40
     optionalDependencies:
       esbuild: 0.28.2
 
@@ -2730,31 +2726,27 @@ snapshots:
     dependencies:
       '@mark1russell7/rigor-generators': 0.1.19
 
-  '@mark1russell7/rigor-statistics@0.2.44':
-    dependencies:
-      '@mark1russell7/rigor-generators': 0.2.10
-
   '@mark1russell7/rigor-statistics@0.2.45':
     dependencies:
       '@mark1russell7/rigor-generators': 0.2.10
 
-  '@mark1russell7/site-pages@0.9.8':
+  '@mark1russell7/site-pages@0.9.9':
     dependencies:
       '@mark1russell7/files': 0.0.13
       '@mark1russell7/optional': 1.7.0
-      '@mark1russell7/rigor-statistics': 0.2.44
-      '@mark1russell7/text': 0.0.39
+      '@mark1russell7/rigor-statistics': 0.2.45
+      '@mark1russell7/text': 0.0.40
 
   '@mark1russell7/ste-lint@0.12.0':
     dependencies:
       '@mark1russell7/files': 0.0.13
       typescript: 6.0.3
 
-  '@mark1russell7/template-cli@0.1.17':
+  '@mark1russell7/template-cli@0.1.18':
     dependencies:
       '@clack/prompts': 1.9.0
 
-  '@mark1russell7/text@0.0.39': {}
+  '@mark1russell7/text@0.0.40': {}
 
   '@mark1russell7/vex-compiler@0.20.5(zod@4.6.7)':
     dependencies:
