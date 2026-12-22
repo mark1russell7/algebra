@@ -274,7 +274,7 @@ importers:
         specifier: workspace:*
         version: link:../rational
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.1
+        specifier: ^0.3.34
         version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
@@ -314,7 +314,7 @@ importers:
         specifier: workspace:*
         version: link:../rational
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.1
+        specifier: ^0.3.34
         version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
@@ -428,7 +428,7 @@ importers:
         specifier: workspace:*
         version: link:../expression
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.1
+        specifier: ^0.3.34
         version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
@@ -529,7 +529,7 @@ importers:
         specifier: workspace:*
         version: link:../integer
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.1
+        specifier: ^0.3.34
         version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
@@ -664,7 +664,7 @@ importers:
         specifier: workspace:*
         version: link:../rational
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.1
+        specifier: ^0.3.34
         version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
@@ -762,7 +762,7 @@ importers:
         specifier: workspace:*
         version: link:../predicates
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.1
+        specifier: ^0.3.34
         version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/text':
         specifier: ^0.0.40
@@ -821,7 +821,7 @@ importers:
         specifier: workspace:*
         version: link:../rational
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.1
+        specifier: ^0.3.34
         version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/text':
         specifier: ^0.0.40

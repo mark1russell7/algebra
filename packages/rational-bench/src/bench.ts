@@ -13,7 +13,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { gateLine, jobModels, type PairedTime, writeGateLine } from "@mark1russell7/rigor-bench";
+import { gateLine, gateRecord, gateRunPlace, jobModels, type PairedTime, writeGateLine, writeGateRecord } from "@mark1russell7/rigor-bench";
 import { benchEnv } from "@mark1russell7/rigor-bench/fresh";
 import * as fresh from "@mark1russell7/rational";
 import { casesFor } from "./cases.ts";
@@ -66,4 +66,7 @@ fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(result, null, 2) 
 fs.writeFileSync(path.join(out, "report.md"), markdown(result));
 printer.line(markdown(result));
 // A no-read is not a pass: the check of the run shows each case beyond the limit and each case that cannot decide.
-writeGateLine(gateLine(checkReads(result), { title: "bench (A2)", models: jobModels([benchEnv()]) }));
+const reads = checkReads(result);
+writeGateLine(gateLine(reads, { title: "bench (A2)", models: jobModels([benchEnv()]) }));
+// With the variable GATE_RECORD_DIR, the reads also go to a record file. A reader outside the job gets the ratios from it.
+writeGateRecord(gateRecord({ gate: "bench-rational", title: "bench (A2)", at: new Date(), ...gateRunPlace(process.env), cases: reads }));

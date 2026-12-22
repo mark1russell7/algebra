@@ -1,5 +1,5 @@
 import { random } from "@mark1russell7/rigor-generators";
-import type { JobRecords, PairedTime } from "@mark1russell7/rigor-bench";
+import { gateRecord, type JobRecords, type PairedTime } from "@mark1russell7/rigor-bench";
 import { describe, expect, it } from "vitest";
 import { aaLimitsFile, report } from "./report.ts";
 
@@ -47,6 +47,14 @@ describe("the report of the bench", () => {
       expect([r.worst, r.ceiling]).toEqual([32, 64]);
       expect(r.outcome).toBe("within");
     }
+  });
+
+  it("gives the reads as the cases of a gate record, with the ratio and the limit", () => {
+    const { reads } = report(FIVE, { limit: 32, aa: AA });
+    const record = gateRecord({ gate: "bench-integer", at: "2026-12-22T00:00:00Z", enforced: true, cases: reads });
+    expect(record.outcome).toBe("pass");
+    expect(record.cases).toContainEqual({ case: "CONVOLVE_LIMIT at least the worst length", outcome: "within", value: 32, limit: 32, unit: "terms" });
+    expect(record.cases.find((c) => c.case === "n64-b16-square")).toMatchObject({ value: expect.closeTo(0.4, 1), limit: 1, unit: "ratio" });
   });
 
   it("blocks a limit at a length where kronecker is slower, and a limit that loses the gain", () => {

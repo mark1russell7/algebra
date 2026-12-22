@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { corpus } from "@algebra/expression-corpus";
 import { STAGES } from "@algebra/evaluator-select";
-import { gateLine, jobModels, type PairedTime, writeGateLine } from "@mark1russell7/rigor-bench";
+import { gateLine, gateRecord, gateRunPlace, jobModels, type PairedTime, writeGateLine, writeGateRecord } from "@mark1russell7/rigor-bench";
 import { benchEnv } from "@mark1russell7/rigor-bench/fresh";
 import { corpusCaseOf } from "./arms.ts";
 import { type ErrorRecord, errorRecords } from "./errors.ts";
@@ -75,4 +75,7 @@ fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(result, null, 2) 
 fs.writeFileSync(path.join(out, "report.md"), markdown(result));
 printer.line(markdown(result));
 // A no-read is not a pass: the check of the run shows each stage and family that cannot decide.
-writeGateLine(gateLine(checkReads(result), { title: "bench-select", models: jobModels([benchEnv()]) }));
+const reads = checkReads(result);
+writeGateLine(gateLine(reads, { title: "bench-select", models: jobModels([benchEnv()]) }));
+// With the variable GATE_RECORD_DIR, the reads also go to a record file. A reader outside the job gets the ratios from it.
+writeGateRecord(gateRecord({ gate: "bench-select", title: "bench-select", at: new Date(), ...gateRunPlace(process.env), cases: reads }));

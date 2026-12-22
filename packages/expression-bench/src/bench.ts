@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { corpus, FAMILIES, nodeCount, SEEDS } from "@algebra/expression-corpus";
-import { type CaseRead, gateLine, jobModels, type PairedTime, writeGateLine } from "@mark1russell7/rigor-bench";
+import { gateLine, gateRecord, type GateRecordCase, gateRunPlace, jobModels, type PairedTime, writeGateLine, writeGateRecord } from "@mark1russell7/rigor-bench";
 import { benchEnv } from "@mark1russell7/rigor-bench/fresh";
 import { seedsFrom } from "@mark1russell7/rigor-generators";
 import { BENCH_FAMILIES, type BenchCase, type PairName, PAIRS } from "./cases.ts";
@@ -83,7 +83,7 @@ fs.writeFileSync(path.join(out, "meta.jsonl"), jsonl(meta));
 const aa = records.aa;
 const results: Record<string, unknown> = {};
 const parts: string[] = [];
-const reads: CaseRead[] = [];
+const reads: GateRecordCase[] = [];
 for (const p of pairs) {
   if (p === "aa") continue;
   const [a, b] = PAIRS[p];
@@ -112,3 +112,5 @@ fs.writeFileSync(path.join(out, "report.md"), parts.join("\n"));
 printer.line(parts.join("\n"));
 // A no-read is not a pass: the check of the run shows each case beyond its limit and each read that cannot decide.
 writeGateLine(gateLine(reads, { title: "bench-expression", models: jobModels([benchEnv()]) }));
+// With the variable GATE_RECORD_DIR, the reads also go to a record file. A reader outside the job gets the ratios from it.
+writeGateRecord(gateRecord({ gate: "bench-expression", title: "bench-expression", at: new Date(), ...gateRunPlace(process.env), cases: reads }));
