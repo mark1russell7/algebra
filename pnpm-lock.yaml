@@ -439,6 +439,15 @@ importers:
       '@mark1russell7/text':
         specifier: ^0.0.39
         version: 0.0.39
+      '@mark1russell7/vex':
+        specifier: ^0.20.5
+        version: 0.20.5(zod@4.6.7)
+      '@mark1russell7/vex-compiler':
+        specifier: ^0.20.5
+        version: 0.20.5(zod@4.6.7)
+      '@mark1russell7/vex-domains':
+        specifier: ^0.20.5
+        version: 0.20.5(zod@4.6.7)
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.1.1
@@ -1178,6 +1187,15 @@ packages:
     resolution: {integrity: sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ==}
     engines: {node: '>=20.0.0'}
 
+  '@mark1russell7/algebra@0.8.10':
+    resolution: {integrity: sha512-+BrWHJHSMF/BTOegejCY14W2/3B4gmNhrSwLxitgQF0OYb7NcaovLILnDrDjNtTFgxuuA5Gd2jtlLJprTUO5Yw==}
+    engines: {node: '>=22.19'}
+    peerDependencies:
+      zod: ^4.1.0
+    peerDependenciesMeta:
+      zod:
+        optional: true
+
   '@mark1russell7/algebra@0.9.12':
     resolution: {integrity: sha512-UDsDKAfvyRj/0IwI1N2dOzH5E6SgjXWbRiomuH3bWMDbENlgFOROvu+78RVQJgv2y5VZPNjS2ccfiCGjMyVpSQ==}
     engines: {node: '>=22.19'}
@@ -1208,8 +1226,15 @@ packages:
     resolution: {integrity: sha512-gUZF7TJ4cQRvh4V3jQNSIzRNzMpGcI8u9MdfGbrR7rE7pkiOB+xbM45b3EWwK0YXu2FQpDEHUx/JjIQIMDOIXg==}
     engines: {node: '>=22'}
 
+  '@mark1russell7/coeval@0.34.0':
+    resolution: {integrity: sha512-RBffEYCcXuHYuEWUzQw6ebrT86aCsfp3SGvUiKlZ/cfZE7RVNbWLITtUtnPDorD+radOYxDZNSo3kS1LsqBfkg==}
+
   '@mark1russell7/coeval@0.39.9':
     resolution: {integrity: sha512-D4Udbhq4X8h++6xO09LSeHEhUx/tzxpNeI9aTBLb1bv/TVTcVrPJki6tgZelwK72i3yC6qeMuoH9HQMuIiuEjQ==}
+
+  '@mark1russell7/collections@0.10.2':
+    resolution: {integrity: sha512-uOqrK6ZYqgbG8DLchTU2FO8DcNeeeLbNAqR8E3YTe/HKK3rk4ZpR0M0GlYG/7ApiWfrFkVhW1rCF6opaeiL16g==}
+    engines: {node: '>=22.12'}
 
   '@mark1russell7/collections@0.12.1':
     resolution: {integrity: sha512-PlARqGiGhl3710Fz4UIlHcr9TDKBAiQn/3HrWhq++9bLR/jeOkxKYlxFULTyhBUy/7lOSxkYr2s222GRD9D2qg==}
@@ -1232,6 +1257,15 @@ packages:
   '@mark1russell7/optional@1.7.0':
     resolution: {integrity: sha512-HA4K5DP6Tbdgkz5yNl4aYnLSE5HwLwS1W5u9KV9vo6mzNF570pSs5jf/BaVq4uUl9aPcnzCjB4WKXjJgAjPuGQ==}
     engines: {node: '>=22.12'}
+
+  '@mark1russell7/quantity@0.4.8':
+    resolution: {integrity: sha512-E0R4RoDMdNN+oqSCGsWXVIUo/RCGJozvumrBSoBlWcooJ7ALgW3+OxJ3B2PyrMkvBDNSBBEL7jTZ5I53xkaOrQ==}
+    engines: {node: '>=22.19'}
+    peerDependencies:
+      zod: ^4.1.0
+    peerDependenciesMeta:
+      zod:
+        optional: true
 
   '@mark1russell7/quantity@0.5.2':
     resolution: {integrity: sha512-m/dDRjpeStNdFY9nttGTI3SF6hPI6iS5HYiC87AYmBZDMeKlKoWIJNAqMLIWz+KXmDtB4FAzRSgctRtgI7dZRQ==}
@@ -1256,8 +1290,16 @@ packages:
       esbuild:
         optional: true
 
+  '@mark1russell7/rigor-generators@0.1.19':
+    resolution: {integrity: sha512-WIo/zJhj8RRRdNCz8JKEXOMZ4iPSh1h3igFGiWgRoAZGgETPuW7bP2oBgKVbMKEHn66c+hoXuCnwrIjguBaByA==}
+    engines: {node: '>=22'}
+
   '@mark1russell7/rigor-generators@0.2.10':
     resolution: {integrity: sha512-/exYn3Jxc2+8QyE9e6/ZC4NJt29gnFI/dgg8hrPQ32eleHoye4eDsWNIWEYXPCUisyZC08jhG8uT/s0QMbNrJQ==}
+    engines: {node: '>=22'}
+
+  '@mark1russell7/rigor-statistics@0.1.29':
+    resolution: {integrity: sha512-Wh91NJIwxIRN3+a5V2bqUkMhdPcjHI+gVZBCnohf12ZegdSTNqGlpqS2WXYmrRVjasF9EBgm1lC8GQNYpBSg7Q==}
     engines: {node: '>=22'}
 
   '@mark1russell7/rigor-statistics@0.2.44':
@@ -1294,6 +1336,15 @@ packages:
   '@mark1russell7/text@0.0.39':
     resolution: {integrity: sha512-M/z7uBlAtOVNuBym/FLT6CUfun+09qH/c1pOBV/PZIBEYPvhhqG/ivCGzYK2qKDXdWILp6zsslJPVmsCCZ6mXg==}
     engines: {node: '>=22.12'}
+
+  '@mark1russell7/vex-compiler@0.20.5':
+    resolution: {integrity: sha512-UcYk8iBxwTpeYvEu9BegcJd/LmVR9g03GuLQj6Yhw0RokgLXltyxcphqjcvwsWVOzOIsNwEzZC4g2FocrdlrlQ==}
+
+  '@mark1russell7/vex-domains@0.20.5':
+    resolution: {integrity: sha512-9cXMFsKOwk3hFhm2PEODEkx151aJPlSN/0Mj0Lj9blDV6+mplifKjVlVzxtXTaj7JXayaVMSqwzSW4ZCX1y9NQ==}
+
+  '@mark1russell7/vex@0.20.5':
+    resolution: {integrity: sha512-h169Iqyfh78/X06KQH+D8Nh9yl2O5aegjSku44lI3bOntZDXiBAIVy5JYWlty1CkYIIa3zfV/e+11B0aw2DwSw==}
 
   '@opentelemetry/api@1.10.0':
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
@@ -1734,6 +1785,10 @@ packages:
 
   ast-v8-to-istanbul@1.0.8:
     resolution: {integrity: sha512-lPdpagk13ANXV+HClJEpCZM7kUsl5XcvgqKzZhaj6Ve1ZFICcY2sGhAN1n1vT0tML6EclT7bfVgTxqL57Gkpow==}
+
+  astring@1.9.0:
+    resolution: {integrity: sha512-LElXdjswlqjWrPpJFg1Fx4wpkOCxj1TDHlSV4PlaRxHGWko024xICaa97ZkMfs6DRKlCguiAI+rbXv5GWwXIkg==}
+    hasBin: true
 
   cac@7.1.1:
     resolution: {integrity: sha512-8zc+h51HxpodKsA7L4PpBNd+9qlrfuUcyUDE5a793BJfN4NZgwk7v9NmrY3ptZ+Sk0+ToigxSzkb47AsEgyizw==}
@@ -2575,6 +2630,12 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.1
 
+  '@mark1russell7/algebra@0.8.10(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
+    optionalDependencies:
+      zod: 4.6.7
+
   '@mark1russell7/algebra@0.9.12(zod@4.6.7)':
     dependencies:
       '@mark1russell7/quantity': 0.5.2(zod@4.6.7)
@@ -2593,6 +2654,13 @@ snapshots:
 
   '@mark1russell7/code-shape@0.0.2': {}
 
+  '@mark1russell7/coeval@0.34.0(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/collections': 0.10.2(zod@4.6.7)
+      '@mark1russell7/rigor-generators': 0.1.19
+    transitivePeerDependencies:
+      - zod
+
   '@mark1russell7/coeval@0.39.9(zod@4.6.7)':
     dependencies:
       '@mark1russell7/collections': 0.12.1(zod@4.6.7)
@@ -2600,6 +2668,14 @@ snapshots:
       '@mark1russell7/rigor-generators': 0.2.10
       '@mark1russell7/rigor-statistics': 0.2.45
       '@opentelemetry/api': 1.10.0
+    transitivePeerDependencies:
+      - zod
+
+  '@mark1russell7/collections@0.10.2(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/algebra': 0.8.10(zod@4.6.7)
+      '@mark1russell7/optional': 1.7.0
+      '@mark1russell7/rigor-statistics': 0.1.29
     transitivePeerDependencies:
       - zod
 
@@ -2624,6 +2700,12 @@ snapshots:
 
   '@mark1russell7/optional@1.7.0': {}
 
+  '@mark1russell7/quantity@0.4.8(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/rational': 0.1.3
+    optionalDependencies:
+      zod: 4.6.7
+
   '@mark1russell7/quantity@0.5.2(zod@4.6.7)':
     dependencies:
       '@mark1russell7/rational': 0.1.3
@@ -2640,7 +2722,13 @@ snapshots:
     optionalDependencies:
       esbuild: 0.28.2
 
+  '@mark1russell7/rigor-generators@0.1.19': {}
+
   '@mark1russell7/rigor-generators@0.2.10': {}
+
+  '@mark1russell7/rigor-statistics@0.1.29':
+    dependencies:
+      '@mark1russell7/rigor-generators': 0.1.19
 
   '@mark1russell7/rigor-statistics@0.2.44':
     dependencies:
@@ -2667,6 +2755,28 @@ snapshots:
       '@clack/prompts': 1.9.0
 
   '@mark1russell7/text@0.0.39': {}
+
+  '@mark1russell7/vex-compiler@0.20.5(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/coeval': 0.34.0(zod@4.6.7)
+      '@mark1russell7/vex': 0.20.5(zod@4.6.7)
+      acorn: 8.19.0
+      astring: 1.9.0
+    transitivePeerDependencies:
+      - zod
+
+  '@mark1russell7/vex-domains@0.20.5(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
+      '@mark1russell7/vex': 0.20.5(zod@4.6.7)
+    transitivePeerDependencies:
+      - zod
+
+  '@mark1russell7/vex@0.20.5(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/coeval': 0.34.0(zod@4.6.7)
+    transitivePeerDependencies:
+      - zod
 
   '@opentelemetry/api@1.10.0': {}
 
@@ -2941,6 +3051,8 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       estree-walker: 3.0.3
       js-tokens: 10.0.2
+
+  astring@1.9.0: {}
 
   cac@7.1.1: {}
 

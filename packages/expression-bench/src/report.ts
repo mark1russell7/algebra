@@ -5,17 +5,21 @@
  *
  * @packageDocumentation
  */
-import { FAMILIES } from "@algebra/expression-corpus";
-import type { Family } from "@algebra/expression-corpus";
 import { type Band, type CaseLimit, type CaseRead, type LimitOutcome, type PairedTime, limitVerdict, timeVerdict, type TimeVerdict } from "@mark1russell7/rigor-bench";
 import { median } from "@mark1russell7/rigor-statistics";
-import { familyOf } from "./cases.ts";
+import { BENCH_FAMILIES, type BenchFamily, familyOf } from "./cases.ts";
 
 /** The limit of the claim of A3: the largest ratio of the time of `compileFloat` over the time of the written function. */
 export const LIMIT = 1.5;
 
 /** The limit of the prediction `algebra-A3-tape`: the ratio of the tape over the written function with a bound. */
 export const BOUND_LIMIT = 5;
+
+/**
+ * The limit of the claim of A10 with the bound off: no more time than the module of Vex. The 10 percent is a margin for
+ * the noise, because an equal arm with noise is not below 1.
+ */
+export const VEX_LIMIT = 1.1;
 
 /** A limit verdict with its facts. A ratio is the time of `compileFloat` over the time of the written function. */
 export interface Verdict {
@@ -33,7 +37,7 @@ export interface Report {
   /** The verdict of all the cases. The prediction `algebra-A12` scores this verdict. */
   readonly all: Verdict;
   /** The verdict of the cases of each family with records. */
-  readonly families: readonly (Verdict & { readonly family: Family })[];
+  readonly families: readonly (Verdict & { readonly family: BenchFamily })[];
 }
 
 function verdict(ab: readonly PairedTime[], aa: readonly PairedTime[], limit: number): Verdict {
@@ -50,7 +54,7 @@ function verdict(ab: readonly PairedTime[], aa: readonly PairedTime[], limit: nu
  * @returns The verdict of all the cases and of each family.
  */
 export function report(ab: readonly PairedTime[], aa: readonly PairedTime[], limit: number = LIMIT): Report {
-  const families = FAMILIES.flatMap((family) => {
+  const families = BENCH_FAMILIES.flatMap((family) => {
     const g = ab.filter((r) => familyOf(r.case) === family);
     const h = aa.filter((r) => familyOf(r.case) === family);
     return g.length === 0 ? [] : [{ family, ...verdict(g, h, limit) }];
@@ -80,7 +84,7 @@ export interface SizeRow {
 export interface Speed {
   readonly outcome: TimeVerdict["outcome"];
   readonly medianRatio: number;
-  readonly families: readonly { readonly family: Family; readonly outcome: TimeVerdict["outcome"]; readonly medianRatio: number }[];
+  readonly families: readonly { readonly family: BenchFamily; readonly outcome: TimeVerdict["outcome"]; readonly medianRatio: number }[];
 }
 
 const ratioOf = (v: TimeVerdict): number => median(v.cases.map((c) => c.ratio));
@@ -94,7 +98,7 @@ const ratioOf = (v: TimeVerdict): number => median(v.cases.map((c) => c.ratio));
  */
 export function speed(ab: readonly PairedTime[], aa: readonly PairedTime[]): Speed {
   const all = timeVerdict(ab, aa);
-  const families = FAMILIES.flatMap((family) => {
+  const families = BENCH_FAMILIES.flatMap((family) => {
     const g = ab.filter((r) => familyOf(r.case) === family);
     if (g.length === 0) return [];
     const v = timeVerdict(g, aa.filter((r) => familyOf(r.case) === family));

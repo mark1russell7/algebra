@@ -8,7 +8,7 @@ import type { Expression } from "@mark1russell7/expression";
 import { gateLine, type PairedTime } from "@mark1russell7/rigor-bench";
 import { seedsFrom } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
-import { BOUND_LIMIT, caseOf, type CompileFacts, compileRatio, compiled, corpusCaseOf, type Evaluate, familyOf, LIMIT, limitReads, markdown, report, sizeMarkdown, speed, speedBySize, speedMarkdown, speedReads, writtenModule } from "./index.ts";
+import { BOUND_LIMIT, caseOf, type CompileFacts, compileRatio, compiled, benchCaseOf, type Evaluate, familyOf, LIMIT, limitReads, markdown, report, sizeMarkdown, speed, speedBySize, speedMarkdown, speedReads, writtenModule } from "./index.ts";
 
 /** This function writes a module of written functions to a new folder, and imports it. */
 async function load(cases: readonly { name: string; document: Expression; variables: readonly string[] }[]): Promise<Record<string, Evaluate>> {
@@ -50,7 +50,7 @@ describe("the written functions", () => {
   });
 
   it("have no eval and no new Function in the source of the bench", () => {
-    for (const file of ["source.ts", "cases.ts", "child.ts", "bench.ts"]) {
+    for (const file of ["source.ts", "cases.ts", "child.ts", "bench.ts", "vex.ts"]) {
       const text = fs.readFileSync(new URL(`./${file}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
       expect(text, file).not.toMatch(/\beval\s*\(|new\s+Function/);
     }
@@ -62,7 +62,7 @@ describe("the cases", () => {
     const cases = corpus([1]);
     const written = await load(cases);
     for (const c of cases) {
-      const again = corpusCaseOf(c.name);
+      const again = benchCaseOf(c.name);
       expect(again).toEqual(c);
       expect(familyOf(c.name)).toBe(c.family);
       expect(Object.is(caseOf(c, written[c.name]!).run(), caseOf(c, compiled(c)).run()), c.name).toBe(true);
