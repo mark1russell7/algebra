@@ -5,7 +5,7 @@ import { corpusCaseOf } from "@algebra/evaluator-bench";
 import { corpusCase } from "@algebra/expression-corpus";
 import { nodeCount } from "@algebra/expression-corpus";
 import type { PairedTime } from "@mark1russell7/rigor-bench";
-import { gateLine, timeRounds } from "@mark1russell7/rigor-bench";
+import { gateLine, gateRecord, timeRounds } from "@mark1russell7/rigor-bench";
 import { describe, expect, it } from "vitest";
 import { AA, AA_PRECISION, type ArmName, BASELINES, checkReads, LIMIT, markdown, pairNames, pairOf, PRECISIONS, report, runOf, STAGE_QUESTIONS, stageRecords } from "./index.ts";
 
@@ -108,9 +108,11 @@ describe("the report", () => {
     const metas: Meta[] = Object.keys(records).flatMap((pair) => names.map((n) => ({ case: n, pair, count: 10, nodes: 5, points: 64 })));
     const decided = report(records, metas, [], LIMIT);
     expect(checkReads(decided)).toEqual([
-      { case: "64-exact", outcome: "within" },
-      { case: "64-exact small", outcome: "within" },
+      { case: "64-exact", outcome: "within", value: decided.pairs[0]?.medianRatio, unit: "ratio" },
+      { case: "64-exact small", outcome: "within", value: decided.pairs[0]?.families[0]?.medianRatio, unit: "ratio" },
     ]);
+    // The same reads make a gate record, so a reader outside the job gets the ratios.
+    expect(gateRecord({ gate: "bench-bigfloat", at: "2026-12-22T00:00:00Z", cases: checkReads(decided) })).toMatchObject({ outcome: "pass", cases: [{ value: expect.closeTo(10, 0) }, {}] });
     expect(gateLine(checkReads(decided), { title: "bench-bigfloat" })).toBeUndefined();
     const few = metas.filter((m) => m.pair === "64-exact" || m.case === names[0]);
     const short = report({ [AA]: series(1).slice(0, 8), "64-exact": series(10) }, few, [], LIMIT);

@@ -5,7 +5,7 @@
  *
  * @packageDocumentation
  */
-import { type Band, type CaseLimit, type CaseRead, type LimitOutcome, type PairedTime, limitVerdict, timeVerdict, type TimeVerdict } from "@mark1russell7/rigor-bench";
+import { type Band, type CaseLimit, type GateRecordCase, type LimitOutcome, type PairedTime, limitRecordCases, limitVerdict, timeVerdict, type TimeVerdict } from "@mark1russell7/rigor-bench";
 import { median } from "@mark1russell7/rigor-statistics";
 import { BENCH_FAMILIES, type BenchFamily, familyOf } from "./cases.ts";
 
@@ -183,9 +183,9 @@ export function speedMarkdown(s: Speed, title: string): string {
  * @param r - The report of the pair.
  * @returns One read for each case, or one read for the pair when the verdict has no cases.
  */
-export function limitReads(pair: string, r: Report): CaseRead[] {
+export function limitReads(pair: string, r: Report): GateRecordCase[] {
   if (r.all.cases.length === 0) return [{ case: pair, outcome: r.all.outcome }];
-  return r.all.cases.map((c) => ({ case: `${pair} ${c.case}`, outcome: c.outcome }));
+  return limitRecordCases({ limit: r.limit, cases: r.all.cases }).map((c) => ({ ...c, case: `${pair} ${c.case}` }));
 }
 
 /**
@@ -197,9 +197,9 @@ export function limitReads(pair: string, r: Report): CaseRead[] {
  * @param sizes - The time verdict of each size group.
  * @returns One read for the pair, for each family and for each size group.
  */
-export function speedReads(pair: string, s: Speed, sizes: readonly SizeRow[] = []): CaseRead[] {
-  const read = (name: string, outcome: TimeVerdict["outcome"]): CaseRead => ({ case: name, outcome: outcome === "cannot decide" ? outcome : "within" });
-  return [read(pair, s.outcome), ...s.families.map((f) => read(`${pair} ${f.family}`, f.outcome)), ...sizes.map((g) => read(`${pair} ${g.label}`, g.outcome))];
+export function speedReads(pair: string, s: Speed, sizes: readonly SizeRow[] = []): GateRecordCase[] {
+  const read = (name: string, outcome: TimeVerdict["outcome"], value: number): GateRecordCase => ({ case: name, outcome: outcome === "cannot decide" ? outcome : "within", value, unit: "ratio" });
+  return [read(pair, s.outcome, s.medianRatio), ...s.families.map((f) => read(`${pair} ${f.family}`, f.outcome, f.medianRatio)), ...sizes.map((g) => read(`${pair} ${g.label}`, g.outcome, g.medianRatio))];
 }
 
 /** This function gives the report as Markdown, for the summary of a run. */

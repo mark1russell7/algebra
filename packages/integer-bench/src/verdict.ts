@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONVOLVE_LIMIT } from "@mark1russell7/integer";
-import { gateLine, jobModels, writeGateLine } from "@mark1russell7/rigor-bench";
+import { gateLine, gateRecord, gateRunPlace, jobModels, writeGateLine, writeGateRecord } from "@mark1russell7/rigor-bench";
 import { type AaLimitsFile, type JobFile, markdown, report } from "./report.ts";
 import { createPrinter } from "@mark1russell7/text/print";
 
@@ -38,4 +38,6 @@ fs.writeFileSync(path.join(out, "report.md"), markdown(result));
 printer.line(markdown(result));
 const line = gateLine(result.reads, { title: "bench (A34)", enforced: true, reason: result.reason, models: jobModels(files.map((f) => f.env)) });
 writeGateLine(line);
+// With the variable GATE_RECORD_DIR, the reads also go to a record file. A reader outside the job gets the ratios from it.
+writeGateRecord(gateRecord({ gate: "bench-integer", title: "bench (A34)", enforced: true, at: new Date(), ...gateRunPlace(process.env), cases: result.reads }));
 if (line !== undefined) process.exitCode = 1;

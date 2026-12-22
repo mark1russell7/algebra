@@ -10,7 +10,7 @@ import type { Meta } from "@algebra/evaluator-bench";
 import type { ShareRow } from "@algebra/evaluator-select";
 import { FAMILIES } from "@algebra/expression-corpus";
 import type { Family } from "@algebra/expression-corpus";
-import { type CaseRead, type PairedTime, timeVerdict, type TimeVerdict } from "@mark1russell7/rigor-bench";
+import { type GateRecordCase, type PairedTime, timeVerdict, type TimeVerdict } from "@mark1russell7/rigor-bench";
 import { median } from "@mark1russell7/rigor-statistics";
 import { AA, type ArmName, type Baseline, pairOf } from "./arms.ts";
 import { STAGE_QUESTIONS, type StageRecord, stageShares } from "./errors.ts";
@@ -139,15 +139,15 @@ export function report(records: Readonly<Record<string, readonly PairedTime[]>>,
 }
 
 /**
- * This function gives the reads of a report for the check line of `gateLine` of `@mark1russell7/rigor-bench`. The
+ * This function gives the reads of a report for the check line and for the gate record of `@mark1russell7/rigor-bench`. The
  * bench states no speed claim, so only `cannot decide` is a no-read. The other time outcomes are reads, not blocks.
  *
  * @param r - The report.
  * @returns One read for each pair and for each family of a pair.
  */
-export function checkReads(r: Report): CaseRead[] {
-  const read = (name: string, outcome: TimeVerdict["outcome"]): CaseRead => ({ case: name, outcome: outcome === "cannot decide" ? outcome : "within" });
-  return r.pairs.flatMap((p) => [read(p.pair, p.outcome), ...p.families.map((f) => read(`${p.pair} ${f.family}`, f.outcome))]);
+export function checkReads(r: Report): GateRecordCase[] {
+  const read = (name: string, outcome: TimeVerdict["outcome"], value: number): GateRecordCase => ({ case: name, outcome: outcome === "cannot decide" ? outcome : "within", value, unit: "ratio" });
+  return r.pairs.flatMap((p) => [read(p.pair, p.outcome, p.medianRatio), ...p.families.map((f) => read(`${p.pair} ${f.family}`, f.outcome, f.medianRatio))]);
 }
 
 /** This function gives the report as Markdown, for the summary of a run. */

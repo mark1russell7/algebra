@@ -22,11 +22,12 @@ import {
   aaLimits,
   aaStats,
   type CaseLimit,
-  type CaseRead,
+  type GateRecordCase,
   isBlock,
   type JobAaStats,
   type JobRecords,
   type LimitOutcome,
+  limitRecordCases,
   pooledLimitVerdict,
 } from "@mark1russell7/rigor-bench";
 import type { BenchEnv } from "@mark1russell7/rigor-bench/fresh";
@@ -111,7 +112,7 @@ export interface Report {
   /** The verdict of each case over the records of all jobs. */
   readonly cases: readonly CaseLimit[];
   /** The reads of the check line: a block decides before a no-read. */
-  readonly reads: readonly CaseRead[];
+  readonly reads: readonly GateRecordCase[];
   readonly outcome: LimitOutcome;
   readonly reason: string;
 }
@@ -165,14 +166,14 @@ export function report(jobs: readonly JobRecords[], options: ReportOptions): Rep
   const grid = [...new Set(verdict.pooled.cases.map(lengthOf))].sort((x, y) => x - y);
   const ceiling = worst === undefined ? undefined : (grid.find((l) => l > worst) ?? worst);
   const enough = options.jobs ?? 5;
-  const reads: CaseRead[] = [
+  const reads: GateRecordCase[] = [
     { case: `at least ${enough} jobs`, outcome: jobs.length >= enough ? "within" : "cannot decide" },
     { case: "A/A limits of earlier quiet runs", outcome: noiseCap === undefined ? "cannot decide" : "within" },
     { case: "the rounds of the A/A limits in each job", outcome: sameRounds ? "within" : "cannot decide" },
     ...lengths.map((j) => ({ case: `least length of job ${j.job}`, outcome: j.outcome })),
-    { case: "CONVOLVE_LIMIT at least the worst length", outcome: worstRead(lengths) },
+    { case: "CONVOLVE_LIMIT at least the worst length", outcome: worstRead(lengths), ...(worst === undefined ? {} : { value: worst, limit: options.limit, unit: "terms" }) },
     { case: "CONVOLVE_LIMIT keeps the gain", outcome: ceiling === undefined ? "cannot decide" : options.limit <= ceiling ? "within" : "beyond" },
-    ...verdict.pooled.cases.filter((c) => lengthOf(c) >= options.limit).map((c) => ({ case: c.case, outcome: c.outcome })),
+    ...limitRecordCases({ limit: 1, cases: verdict.pooled.cases.filter((c) => lengthOf(c) >= options.limit) }),
   ];
   const outcome: LimitOutcome = reads.some((r) => isBlock(r.outcome)) ? "beyond" : reads.some((r) => r.outcome !== "within") ? "cannot decide" : "within";
   const value = worst === undefined ? "no worst length" : `the worst length ${worst} and the ceiling ${ceiling}`;

@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { corpusCaseOf } from "@algebra/evaluator-bench";
 import type { Meta } from "@algebra/evaluator-bench";
 import { corpus } from "@algebra/expression-corpus";
-import { gateLine, jobModels, type PairedTime, writeGateLine } from "@mark1russell7/rigor-bench";
+import { gateLine, gateRecord, gateRunPlace, jobModels, type PairedTime, writeGateLine, writeGateRecord } from "@mark1russell7/rigor-bench";
 import { benchEnv } from "@mark1russell7/rigor-bench/fresh";
 import { LIMIT, pairNames, PRECISIONS } from "./arms.ts";
 import { stageRecords } from "./errors.ts";
@@ -87,4 +87,7 @@ for (const pair of pairs) {
 const final = report(records, metas, errors, limit);
 printer.line(markdown(final));
 // A no-read is not a pass: the check of the run shows each pair that cannot decide.
-writeGateLine(gateLine(checkReads(final), { title: "bench-bigfloat", models: jobModels([benchEnv()]) }));
+const reads = checkReads(final);
+writeGateLine(gateLine(reads, { title: "bench-bigfloat", models: jobModels([benchEnv()]) }));
+// With the variable GATE_RECORD_DIR, the reads also go to a record file. A reader outside the job gets the ratios from it.
+writeGateRecord(gateRecord({ gate: "bench-bigfloat", title: "bench-bigfloat", at: new Date(), ...gateRunPlace(process.env), cases: reads }));

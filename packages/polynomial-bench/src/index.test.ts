@@ -1,4 +1,4 @@
-import { gateLine, type PairedTime } from "@mark1russell7/rigor-bench";
+import { gateLine, gateRecord, type PairedTime } from "@mark1russell7/rigor-bench";
 import { describe, expect, it } from "vitest";
 import { armsOf, benchCase, caseNames, checkReads, claimRecords, crossing, familyOf, GENERATED, isRootFamily, line, markdown, type Meta, pairsOf, report, runOf, TIERS } from "./index.ts";
 
@@ -97,5 +97,7 @@ describe("the report", () => {
     expect(gateLine(checkReads(r), { title: "bench-polynomial" })).toBeUndefined();
     const short = report({ ...records, aa: records.aa.slice(0, 31) }, metas, claims, []);
     expect(gateLine(checkReads(short), { title: "bench-polynomial" })).toMatchObject({ outcome: "no read", total: 4, noReads: { count: 4 } });
+    // The same reads make a gate record with the median ratio of each pair.
+    expect(gateRecord({ gate: "bench-polynomial", at: "2026-12-22T00:00:00Z", cases: checkReads(r) }).cases[0]).toEqual({ case: "points-1", outcome: "within", value: r.pairs[0]?.medianRatio, unit: "ratio" });
   });
 });

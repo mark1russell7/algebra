@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { corpus, SEEDS } from "@algebra/expression-corpus";
 import { compileFloat, compileTape, random, randomExpression, rootError, summarize } from "@mark1russell7/expression";
 import type { Expression } from "@mark1russell7/expression";
-import { gateLine, type PairedTime } from "@mark1russell7/rigor-bench";
+import { gateCaseMargin, gateLine, gateRecord, type PairedTime } from "@mark1russell7/rigor-bench";
 import { seedsFrom } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { BOUND_LIMIT, caseOf, type CompileFacts, compileRatio, compiled, benchCaseOf, type Evaluate, familyOf, LIMIT, limitReads, markdown, report, sizeMarkdown, speed, speedBySize, speedMarkdown, speedReads, writtenModule } from "./index.ts";
@@ -109,6 +109,11 @@ describe("the report", () => {
     expect(markdown(fast)).toContain("| well | within |");
     const line = gateLine([...limitReads("tf", slow), ...limitReads("bt", fast)], { title: "bench-expression" });
     expect(line).toMatchObject({ outcome: "block", total: 12, blocks: { count: 6, cases: names.map((n) => `tf ${n}`) }, noReads: { count: 0 } });
+    // The gate record has the ratio and the limit of each case, so a reader gets the margin.
+    const record = gateRecord({ gate: "bench-expression", at: "2026-12-22T00:00:00Z", cases: [...limitReads("tf", slow), ...limitReads("bt", fast)] });
+    expect(record).toMatchObject({ outcome: "block", cases: { 0: { case: "tf well/s1", value: expect.closeTo(3, 1), limit: LIMIT, unit: "ratio" } } });
+    expect(gateCaseMargin(record.cases[0]!)).toBeLessThan(0);
+    expect(gateCaseMargin(record.cases[6]!)).toBeGreaterThan(0);
   });
 
   it("gives a no-read for a speed read that cannot decide, and not for a slower one", () => {
@@ -119,6 +124,7 @@ describe("the report", () => {
     const short = speed(slow, aa.slice(0, 8));
     const line = gateLine(speedReads("ft", short), { title: "bench-expression" });
     expect(line).toMatchObject({ outcome: "no read", noReads: { count: 2, cases: ["ft", "ft well"] } });
+    expect(gateRecord({ gate: "bench-expression", at: "2026-12-22T00:00:00Z", cases: speedReads("ft", short) }).cases.map((c) => c.value)).toEqual([short.medianRatio, short.families[0]?.medianRatio]);
   });
 
   it("gives faster for a ratio of 0.5 and takes another limit", () => {
