@@ -43,6 +43,31 @@ A ratio is the time of arm `b` over the time of arm `a`. `PAIRS` of `src/cases.t
 
 The pair `aa` has one written function in the two arms. It gives the A/A band, and it always operates. The written function gives no bound, but `compileFloat` and `compileTape` compute one. The written function with a bound does the same work, so its pairs compare the same result. The default is `ft,wt`. Run 41716693461 took 113 minutes for one pair and `aa`. Thus a run of two pairs and `aa` takes approximately 170 minutes.
 
+## The formulas of Vex
+
+The family `vex` compares the shared evaluator with the compiler of Vex. It is the first step of A10. A run has this family only when the input `families` is `vex`.
+
+- `src/vex.ts` has 8 scalar formulas from the public pilots of Vex. The seed of a case selects one, so the default seeds give each formula one time.
+- Arm `a` is the module that `emitModule` of `@mark1russell7/vex-compiler` prints. The bench writes it to `vex-s<seed>-vex.mjs` with no change.
+- `documentOf` translates each formula to a document of `@mark1russell7/expression`. Arm `b` operates that document.
+- Each arm takes an array of 64 records and gives one result for each record. Each arm first examines that each field is a number.
+- The written arms are in `vex-s<seed>-shared.mjs`. The tape arms copy the fields of each record into one array.
+
+| Pair | Arm `a` | Arm `b` | Bound | Limit |
+| --- | --- | --- | --- | --- |
+| `vw` | The module of Vex | The written function | Off | 1.1 |
+| `vp` | The module of Vex | The tape with no bound | Off | 1.1 |
+| `vb` | The module of Vex | The written function with a bound | On | None |
+| `vt` | The module of Vex | `compileTape` | On | None |
+
+The claim with the bound off is no more time than Vex. The limit 1.1 adds a margin of 10 percent for the noise. With the bound on, the report gives only the ratio. In this family, the pair `aa` also operates over the records.
+
+Three facts limit what these pairs tell:
+
+- A module of Vex examines after each operation that the result is finite, because Vex gives an error value for a different result. The arms `written` and `plain` do not do this. Thus `vw` and `vp` include the cost of that check in arm `a` only.
+- The kinds of an expression have no axis, list or loop. Thus the bench covers scalar formulas, and not a sum over the records.
+- The tape with no bound is only an arm of this bench. Each evaluator of the library states its error.
+
 ## Start it
 
 The bench operates in CI, not on the local machine. Start the workflow `bench-expression.yml`:
@@ -50,6 +75,8 @@ The bench operates in CI, not on the local machine. Start the workflow `bench-ex
 ```sh
 gh workflow run bench-expression.yml -R mark1russell7/algebra --ref main
 ```
+
+For the formulas of Vex, add `-f families=vex -f pairs=vw,vp,vb,vt`. That run has 40 processes, and it takes approximately 35 minutes.
 
 The artifact `a12-bench` has `records-<pair>.jsonl`, `meta.jsonl`, `written.mjs`, `machine.txt`, `report.json` and `report.md`. The workflow keeps it for 90 days.
 
