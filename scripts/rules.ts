@@ -104,6 +104,32 @@ export function studyFindsDumps(text: string): string[] {
 }
 
 /**
+ * This function checks the rule "one failed run of the study does not stop the site". The schedule starts on two or
+ * more days of each month. When the run of one day fails, the run of the other day comes at most 31 days after the
+ * last good run. The age limit of the data is 33 days.
+ *
+ * @param text - The text of `study-monthly.yml`.
+ * @returns The findings.
+ */
+export function studyHasSecondStart(text: string): string[] {
+  const findings: string[] = [];
+  const days = new Set<number>();
+  for (const { line, code } of codeLines(text)) {
+    const cron = /^\s*-\s*cron:\s*["']?([^"']+?)["']?\s*$/.exec(code)?.[1];
+    if (cron === undefined) continue;
+    const [, , monthDays = "", month, weekDay] = cron.split(/\s+/);
+    // A day after 28 does not come in each month. With another form, a month can have no start.
+    if (month !== "*" || weekDay !== "*" || !/^\d+(,\d+)*$/.test(monthDays) || monthDays.split(",").some((d) => Number(d) < 1 || Number(d) > 28)) {
+      findings.push(`line ${line}: the schedule does not name days from 1 to 28 of each month`);
+      continue;
+    }
+    for (const day of monthDays.split(",")) days.add(Number(day));
+  }
+  if (days.size < 2) findings.push(`the study starts on ${days.size} day(s) of a month, so one failed run stops the site`);
+  return findings;
+}
+
+/**
  * This function checks the rule "name each package by its contents". No `package.json` takes `RESERVED_NAME`.
  *
  * @param files - The path and the text of each `package.json`.

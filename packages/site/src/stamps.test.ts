@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { checkFreshness, parseDataStamps } from "@mark1russell7/site-pages";
 import { describe, expect, it } from "vitest";
 import { overallText, rawRecordsLink, type CostReport } from "./cost.ts";
-import { siteDataStamps, STUDY_LIMIT_DAYS, STUDY_STARTS_AT, STUDY_WORKFLOW, type StampData } from "./stamps.ts";
+import { siteDataStamps, STUDY_LIMIT_DAYS, STUDY_LIMIT_REASON, STUDY_STARTS_AT, STUDY_WORKFLOW, type StampData } from "./stamps.ts";
 
 const json = (path: string): unknown => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const data: StampData = {
@@ -34,10 +34,11 @@ describe("the data stamp of the page", () => {
     for (const run of siteDataStamps(data).pages[0]!.runs) expect(run.commit).toMatch(/^[0-9a-f]{40}$/);
   });
 
-  it("has a limit that holds the largest gap of the schedule, 31 days, plus 2 days for the run and the merge", () => {
+  it("has a limit that holds the largest gap of the schedule after one failed run, 31 days, plus 2 days for the run and the merge", () => {
     const cron = /cron: "(\S+) (\S+) (\S+) (\S+) (\S+)"/.exec(workflow);
-    expect(cron?.slice(3)).toEqual(["4", "*", "*"]);
+    expect(cron?.slice(3)).toEqual(["4,18", "*", "*"]);
     expect(STUDY_LIMIT_DAYS).toBe(31 + 2);
+    for (const day of cron![3]!.split(",")) expect(STUDY_LIMIT_REASON).toMatch(new RegExp(`\\b${day}\\b`));
   });
 
   it("names the run of the bigfloat bench, so its age counts for the freshness gate", () => {

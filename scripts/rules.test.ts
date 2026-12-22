@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { jobsOf, noReservedName, packageFiles, RESERVED_NAME, studyFindsDumps, studyOpensNoPullRequest, studyReportsFailure } from "./rules.ts";
+import { jobsOf, noReservedName, packageFiles, RESERVED_NAME, studyFindsDumps, studyHasSecondStart, studyOpensNoPullRequest, studyReportsFailure } from "./rules.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const study = readFileSync(new URL("../.github/workflows/study-monthly.yml", import.meta.url), "utf8").replaceAll("\r\n", "\n");
@@ -62,6 +62,35 @@ describe("no package takes the name of the timer algebra", () => {
   it("fails on a planted package.json with the reserved name", () => {
     const planted = { path: "packages/planted/package.json", text: JSON.stringify({ name: RESERVED_NAME }) };
     assert.deepEqual(noReservedName([...packageFiles(root), planted]), [`packages/planted/package.json: the package takes the name ${RESERVED_NAME}`]);
+  });
+});
+
+describe("one failed run of the study does not stop the site", () => {
+  const cron = /cron: "48 6 [^"]*"/;
+
+  it("passes on study-monthly.yml", () => {
+    assert.deepEqual(studyHasSecondStart(study), []);
+  });
+
+  it("fails on one start in a month, also when the line names one day two times", () => {
+    for (const days of ["4", "4,4"]) {
+      const single = study.replace(cron, `cron: "48 6 ${days} * *"`);
+      assert.notEqual(single, study);
+      assert.deepEqual(studyHasSecondStart(single), ["the study starts on 1 day(s) of a month, so one failed run stops the site"]);
+    }
+    assert.equal(studyHasSecondStart("on:\n  workflow_dispatch:\n").length, 1);
+  });
+
+  it("fails on a day or a month that leaves a month with no start", () => {
+    for (const fields of ["4,31 * *", "4,18 1-6 *", "4,18 * 1"]) {
+      const gap = study.replace(cron, `cron: "48 6 ${fields}"`);
+      assert.notEqual(gap, study);
+      assert.match(studyHasSecondStart(gap)[0] ?? "", /does not name days from 1 to 28 of each month/);
+    }
+  });
+
+  it("reads two schedule lines as two starts", () => {
+    assert.deepEqual(studyHasSecondStart('on:\n  schedule:\n    - cron: "48 6 4 * *"\n    - cron: "48 6 18 * *"\n'), []);
   });
 });
 

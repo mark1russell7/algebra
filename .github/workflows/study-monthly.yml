@@ -1,4 +1,4 @@
-# The monthly study of the site. On day 4 of each month, this workflow measures the data of the site again with the
+# The monthly study of the site. On days 4 and 18 of each month, this workflow measures the data of the site again with the
 # code of main: the census of the newest predicate dumps of highways and packing (census.yml), and the bench of A6
 # (bench-select.yml). The page states a cost of the current code, so its data has an age limit of 33 days
 # (packages/site/src/stamps.ts). highways makes its dumps on day 1 of each month.
@@ -16,8 +16,10 @@ name: Study each month
 
 on:
   schedule:
-    # 06:48 UTC on day 4 of each month. The minute comes from the rule runner-budget.
-    - cron: "48 6 4 * *"
+    # 06:48 UTC on days 4 and 18 of each month. The minute comes from the rule runner-budget. The data has an age limit
+    # of 33 days. With one start in a month, a failed run leaves 2 days for the repair. With two starts, the next run
+    # comes before the limit.
+    - cron: "48 6 4,18 * *"
   workflow_dispatch:
 
 permissions: {}
