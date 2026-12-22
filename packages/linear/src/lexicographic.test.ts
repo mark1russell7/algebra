@@ -1,5 +1,5 @@
 import { equals, type Rational, rational } from "@mark1russell7/rational";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { bruteForce, feasible, programs, RUNS } from "./brute.test-helper.ts";
 import {
@@ -44,7 +44,7 @@ describe("lexicographic objectives", () => {
     expect(() => solveLexicographic(rows, [])).toThrow(RangeError);
   });
 
-  it("gives a valid certificate at each stage, the optimum of the enumeration, and holds each earlier optimum", () => {
+  it("gives a valid certificate at each stage, the optimum of the enumeration, and holds each earlier optimum", async () => {
     const cases = programs({ equalities: true }).chain((p) =>
       fc.tuple(
         fc.constant(p),
@@ -55,7 +55,7 @@ describe("lexicographic objectives", () => {
         fc.constantFrom<"max" | "min">("max", "min"),
       ),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(cases, ([p, second, sense]) => {
         const objectives: Objective[] = [
           { sense: p.sense, coefficients: p.objective },
@@ -120,7 +120,7 @@ function compareWarm(constraints: readonly Constraint[], objectives: readonly Ob
 const integers = (min: number, max: number): fc.Arbitrary<Rational> => fc.integer({ min, max }).map((k) => rational(BigInt(k)));
 
 describe("the warm start of the lexicographic stages", () => {
-  it("gives the statuses and values of the cold solve, with a valid certificate at each stage", () => {
+  it("gives the statuses and values of the cold solve, with a valid certificate at each stage", async () => {
     const cases = fc.oneof(programs({ equalities: true }), programs({ degenerate: true, equalities: true })).chain((p) =>
       fc.tuple(
         fc.constant(p),
@@ -134,7 +134,7 @@ describe("the warm start of the lexicographic stages", () => {
       ),
     );
     const seen = { optimal: 0, infeasible: 0, unbounded: 0 };
-    fc.assert(
+    await fc.assert(
       fc.property(cases, ([p, more]) => {
         const { warm } = compareWarm(p.constraints, [{ sense: p.sense, coefficients: p.objective }, ...more]);
         seen[warm.status]++;
@@ -144,8 +144,8 @@ describe("the warm start of the lexicographic stages", () => {
     expect(seen.optimal).toBeGreaterThan(0);
   });
 
-  it("uses fewer pivots than the cold solve on a family with 3 objectives", () => {
-    const family = fc.sample(
+  it("uses fewer pivots than the cold solve on a family with 3 objectives", async () => {
+    const family = await fc.sample(
       fc.record({
         constraints: fc.array(
           fc.record({

@@ -1,5 +1,5 @@
 import { add, equals, neg, ONE, sign } from "@mark1russell7/rational";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { bruteForce, programs, RUNS } from "./brute.test-helper.ts";
 import { checkCertificate, type LinearProgram, type LinearProgramResult, solveLinearProgram } from "./index.ts";
@@ -36,9 +36,9 @@ const families = [
 ] as const;
 
 describe.each(families)("the simplex on %s", (_name, family) => {
-  it("gives a certificate that checkCertificate accepts, and the status and value of the vertex enumeration", () => {
+  it("gives a certificate that checkCertificate accepts, and the status and value of the vertex enumeration", async () => {
     const seen = { optimal: 0, infeasible: 0, unbounded: 0 };
-    fc.assert(
+    await fc.assert(
       fc.property(family, (program) => {
         const result = solveLinearProgram(program);
         seen[result.status]++;
@@ -53,8 +53,8 @@ describe.each(families)("the simplex on %s", (_name, family) => {
     expect(seen.unbounded).toBeGreaterThan(0);
   });
 
-  it("refuses each changed certificate", () => {
-    fc.assert(
+  it("refuses each changed certificate", async () => {
+    await fc.assert(
       fc.property(family, (program) => mutants(program, solveLinearProgram(program)).every((m) => !checkCertificate(program, m).valid)),
       RUNS,
     );

@@ -6,7 +6,7 @@
  */
 import * as Q from "@mark1russell7/rational";
 import type { Rational } from "@mark1russell7/rational";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import * as B from "./ball.ts";
 import type { Ball } from "./ball.ts";
 import * as I from "./interval.ts";
@@ -131,7 +131,7 @@ export function ballHoldsRoot(x: Ball, p: Rational, k: number): boolean {
 }
 
 /** The law of a binary operation of intervals: the result contains the exact result of each pair of points. */
-export function intervalBinaryLaw(ops: IntervalOps, name: Binary, inputs: fc.Arbitrary<readonly [number, number]> = interval): fc.IPropertyWithHooks<[readonly [number, number], readonly [number, number]]> {
+export function intervalBinaryLaw(ops: IntervalOps, name: Binary, inputs: fc.Arbitrary<readonly [number, number]> = interval): fc.Property<[readonly [number, number], readonly [number, number]]> {
   return fc.property(inputs, inputs, (x, y) => {
     const r = ops[name](x, y);
     for (const a of pointsOf(x)) {
@@ -145,7 +145,7 @@ export function intervalBinaryLaw(ops: IntervalOps, name: Binary, inputs: fc.Arb
 }
 
 /** The law of `neg`, `pow` and `root` of intervals. */
-export function intervalUnaryLaw(ops: IntervalOps, name: "neg" | "pow" | "root"): fc.IPropertyWithHooks<[readonly [number, number], number]> {
+export function intervalUnaryLaw(ops: IntervalOps, name: "neg" | "pow" | "root"): fc.Property<[readonly [number, number], number]> {
   const arg = name === "pow" ? fc.integer({ min: -6, max: 9 }) : fc.integer({ min: 2, max: 5 });
   return fc.property(name === "neg" ? interval : moderateInterval, arg, (x, n) => {
     const points = pointsOf(x);
@@ -161,7 +161,7 @@ export function intervalUnaryLaw(ops: IntervalOps, name: "neg" | "pow" | "root")
 }
 
 /** The law of a binary operation of balls: the result contains the exact result of each pair of points. */
-export function ballBinaryLaw(ops: BallOps, name: Binary, inputs: fc.Arbitrary<Ball> = ball): fc.IPropertyWithHooks<[Ball, Ball]> {
+export function ballBinaryLaw(ops: BallOps, name: Binary, inputs: fc.Arbitrary<Ball> = ball): fc.Property<[Ball, Ball]> {
   return fc.property(inputs, inputs, (x, y) => {
     const r = ops[name](x, y);
     for (const a of ballPoints(x)) {
@@ -175,7 +175,7 @@ export function ballBinaryLaw(ops: BallOps, name: Binary, inputs: fc.Arbitrary<B
 }
 
 /** The law of `neg`, `pow` and `root` of balls. */
-export function ballUnaryLaw(ops: BallOps, name: "neg" | "pow" | "root"): fc.IPropertyWithHooks<[Ball, number]> {
+export function ballUnaryLaw(ops: BallOps, name: "neg" | "pow" | "root"): fc.Property<[Ball, number]> {
   const arg = name === "pow" ? fc.integer({ min: -6, max: 9 }) : fc.integer({ min: 2, max: 5 });
   return fc.property(name === "neg" ? ball : moderateBall, arg, (x, n) => {
     const points = ballPoints(x);

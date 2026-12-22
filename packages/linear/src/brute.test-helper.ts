@@ -3,7 +3,7 @@
  * seeded program families.
  */
 import { type Rational, compare, ONE, rational, sign, sub, ZERO } from "@mark1russell7/rational";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { solve } from "./matrix.ts";
 import type { Constraint, LinearProgram, Relation } from "./program.ts";
 import { dot, type Vector } from "./vector.ts";
