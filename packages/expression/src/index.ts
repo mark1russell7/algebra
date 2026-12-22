@@ -34,9 +34,12 @@ export {
   summarize,
   TAPE,
   TAPE_ABOVE,
+  tapeProgram,
   nodesOf,
 } from "./kinds.ts";
-export type { BallFunction, BigfloatClaim, BigfloatFunction, BigfloatResult, CompileFloatOptions, ExactFunction, FloatEngine, FloatFunction, IntervalFunction, Shape, SummarizeOptions } from "./kinds.ts";
+export type { BallFunction, BigfloatClaim, BigfloatFunction, BigfloatResult, CompileFloatOptions, ExactFunction, FloatEngine, FloatFunction, IntervalFunction, Shape, SummarizeOptions, TapeProgram } from "./kinds.ts";
+export { TAPE_OPS } from "./tape.ts";
+export type { Tape, TapeOp } from "./tape.ts";
 export { floatNode, floatNum, floatRoot, floatVar, rootError, UNIT_ROUNDOFF } from "./float.ts";
 export { decideInterval, intervalNode, intervalNum, intervalVar, NO_CLAIM } from "./interval-evaluator.ts";
 export type { Enclosure, IntervalCell, IntervalInput, IntervalRun } from "./interval-evaluator.ts";
