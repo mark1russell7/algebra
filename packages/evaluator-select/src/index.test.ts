@@ -4,7 +4,7 @@ import { type BigfloatFunction, compileBigfloat, compileExact, type Expression, 
 import { incircleSign, orient2dSign } from "@mark1russell7/predicates";
 import * as Q from "@mark1russell7/rational";
 import type { Rational } from "@mark1russell7/rational";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   type Answer,
@@ -525,14 +525,14 @@ describe("the shares of each stage", () => {
     expect(sharesOf(value({ absolute: 1 }), model)).toBeUndefined();
   });
 
-  it("gives each stage the share of its own rows, whatever the rows of the other stages", () => {
+  it("gives each stage the share of its own rows, whatever the rows of the other stages", async () => {
     const stage = fc.constantFrom<Stage>("float", "ball", "interval", "exact", "bigfloat");
     const tolerance = fc.oneof(
       fc.constantFrom(0, 1e-30, 1e-12, 1e-9, 1e-6).map((relative) => ({ relative })),
       fc.constantFrom(0, 1e-12, 1e-9, 1).map((absolute) => ({ absolute })),
     );
     const row = fc.record({ question: tolerance.map(value), stage, share: fc.double({ min: 0, max: 1, noNaN: true }) });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(row, { maxLength: 12 }), tolerance, (rows, t) => {
         const all = sharesOf(value(t), { cost: model.cost, shares: rows }) ?? {};
         for (const s of ["float", "ball", "interval", "exact", "bigfloat"] as const) {

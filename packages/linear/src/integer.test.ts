@@ -1,5 +1,5 @@
 import { add, compare, equals, floor, isInteger, mul, neg, ONE, type Rational, rational, sub, ZERO } from "@mark1russell7/rational";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { bruteForce, feasible, programs, RUNS } from "./brute.test-helper.ts";
 import {
@@ -209,9 +209,9 @@ describe.each([
   ["integer programs in a box", integerFamily],
   ["mixed programs in a box", mixedFamily],
 ] as const)("branch and bound on %s", (_name, family) => {
-  it("gives a valid certificate, and the status and value of the enumeration", () => {
+  it("gives a valid certificate, and the status and value of the enumeration", async () => {
     const seen = { optimal: 0, infeasible: 0 };
-    fc.assert(
+    await fc.assert(
       fc.property(family, (program) => {
         const result = solved(program);
         const oracle = enumerate(program);
@@ -225,8 +225,8 @@ describe.each([
     expect(seen.infeasible).toBeGreaterThan(0);
   });
 
-  it("refuses a changed value or a tree with no last node", () => {
-    fc.assert(
+  it("refuses a changed value or a tree with no last node", async () => {
+    await fc.assert(
       fc.property(family, (program) => {
         const result = solveIntegerProgram(program);
         if (result.status === "optimal" && checkIntegerCertificate(program, { ...result, value: add(result.value, ONE) }).valid) return false;
@@ -241,9 +241,9 @@ describe.each([
 });
 
 describe("the base: the optimum of the relaxation, rounded down", () => {
-  it("misses the integer optimum on some programs in a box", () => {
+  it("misses the integer optimum on some programs in a box", async () => {
     let wrong = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(integerFamily, (program) => {
         const oracle = enumerate(program);
         const relaxation = solveLinearProgram(program);
@@ -259,9 +259,9 @@ describe("the base: the optimum of the relaxation, rounded down", () => {
 });
 
 describe("branch and bound on programs with no box", () => {
-  it("gives a valid certificate for each status", () => {
+  it("gives a valid certificate for each status", async () => {
     const seen = { optimal: 0, infeasible: 0, unbounded: 0, limit: 0 };
-    fc.assert(
+    await fc.assert(
       fc.property(openFamily, (program) => {
         const result = solved(program, 30);
         seen[result.status]++;

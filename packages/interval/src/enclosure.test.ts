@@ -1,5 +1,5 @@
 import * as Q from "@mark1russell7/rational";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as B from "./ball.ts";
@@ -27,8 +27,8 @@ const BINARY = ["add", "sub", "mul", "div", "min", "max"] as const;
 const UNARY = ["neg", "pow", "root"] as const;
 
 describe("the steps of a float and the error-free transforms", () => {
-  it("nextUp and nextDown give the next float, with no float between", () => {
-    fc.assert(
+  it("nextUp and nextDown give the next float, with no float between", async () => {
+    await fc.assert(
       fc.property(float, (x) => {
         const up = I.nextUp(x);
         const down = I.nextDown(x);
@@ -45,8 +45,8 @@ describe("the steps of a float and the error-free transforms", () => {
     );
   });
 
-  it("sumError and productError give the exact error, and quotientIsExact tells the truth", () => {
-    fc.assert(
+  it("sumError and productError give the exact error, and quotientIsExact tells the truth", async () => {
+    await fc.assert(
       fc.property(float, float, (a, b) => {
         const s = a + b;
         const e = I.sumError(a, b, s);
@@ -64,9 +64,9 @@ describe("the steps of a float and the error-free transforms", () => {
     );
   });
 
-  it("addUp, mulUp and divUp round upward by one step at most, and subDown rounds downward", () => {
+  it("addUp, mulUp and divUp round upward by one step at most, and subDown rounds downward", async () => {
     const nonnegative = fc.double({ min: 0, noNaN: true, noDefaultInfinity: true });
-    fc.assert(
+    await fc.assert(
       fc.property(nonnegative, nonnegative, (x, y) => {
         const atMostOneStepAbove = (v: number, r: Q.Rational): boolean =>
           v === Infinity || (Q.compare(r, q(v)) <= 0 && Q.compare(q(I.nextDown(v)), r) < 0);
@@ -94,19 +94,19 @@ describe("the steps of a float and the error-free transforms", () => {
 
 describe("the enclosure of each operation of intervals", () => {
   for (const name of BINARY) {
-    it(`${name} contains the exact result of each pair of points`, () => {
-      fc.assert(intervalBinaryLaw(INTERVAL_OPS, name), RUNS);
-      fc.assert(intervalBinaryLaw(INTERVAL_OPS, name, moderateInterval), RUNS);
+    it(`${name} contains the exact result of each pair of points`, async () => {
+      await fc.assert(intervalBinaryLaw(INTERVAL_OPS, name), RUNS);
+      await fc.assert(intervalBinaryLaw(INTERVAL_OPS, name, moderateInterval), RUNS);
     });
   }
   for (const name of UNARY) {
-    it(`${name} contains the exact result of each point`, () => {
-      fc.assert(intervalUnaryLaw(INTERVAL_OPS, name), RUNS);
+    it(`${name} contains the exact result of each point`, async () => {
+      await fc.assert(intervalUnaryLaw(INTERVAL_OPS, name), RUNS);
     });
   }
 
-  it("a comparison is decided only when the intervals decide it", () => {
-    fc.assert(
+  it("a comparison is decided only when the intervals decide it", async () => {
+    await fc.assert(
       fc.property(moderateInterval, moderateInterval, (x, y) => {
         const t = I.lt(x, y) as readonly [number, number];
         if (t[0] === t[1]) expect(t[0] === 1).toBe(x[1] < y[0]);
@@ -119,19 +119,19 @@ describe("the enclosure of each operation of intervals", () => {
 
 describe("the enclosure of each operation of balls", () => {
   for (const name of BINARY) {
-    it(`${name} contains the exact result of each pair of points`, () => {
-      fc.assert(ballBinaryLaw(BALL_OPS, name), RUNS);
-      fc.assert(ballBinaryLaw(BALL_OPS, name, moderateBall), RUNS);
+    it(`${name} contains the exact result of each pair of points`, async () => {
+      await fc.assert(ballBinaryLaw(BALL_OPS, name), RUNS);
+      await fc.assert(ballBinaryLaw(BALL_OPS, name, moderateBall), RUNS);
     });
   }
   for (const name of UNARY) {
-    it(`${name} contains the exact result of each point`, () => {
-      fc.assert(ballUnaryLaw(BALL_OPS, name), RUNS);
+    it(`${name} contains the exact result of each point`, async () => {
+      await fc.assert(ballUnaryLaw(BALL_OPS, name), RUNS);
     });
   }
 
-  it("a decided comparison of balls is true for each pair of points", () => {
-    fc.assert(
+  it("a decided comparison of balls is true for each pair of points", async () => {
+    await fc.assert(
       fc.property(moderateBall, moderateBall, (x, y) => {
         for (const [op, rel] of [
           [B.lt, (c: number) => c < 0],
@@ -171,8 +171,8 @@ describe("the enclosure of each operation of balls", () => {
     expect(B.ball(Infinity, 0).rad).toBe(Infinity);
   });
 
-  it("toInterval and fromInterval keep each point", () => {
-    fc.assert(
+  it("toInterval and fromInterval keep each point", async () => {
+    await fc.assert(
       fc.property(moderateBall, moderateInterval, (x, y) => {
         const span = B.toInterval(x);
         expect(holds(span, Q.sub(q(x.mid), q(x.rad))) && holds(span, Q.add(q(x.mid), q(x.rad)))).toBe(true);
@@ -192,28 +192,28 @@ describe("the laws find a bound one step too narrow", () => {
   const narrowPoint = (x: I.Interval): I.Interval => (x === null ? x : [I.nextUp(x[0]), I.nextUp(x[1])]);
   const narrowRad = (x: B.Ball): B.Ball => (x.rad > 0 && x.rad < Infinity ? { mid: x.mid, rad: I.nextDown(x.rad) } : x);
 
-  it("finds an interval sum whose low end moves one step up", () => {
+  it("finds an interval sum whose low end moves one step up", async () => {
     const mutant: IntervalOps = { ...INTERVAL_OPS, add: (x, y) => narrowPoint(I.add(x, y)) };
-    expect(fc.check(intervalBinaryLaw(mutant, "add"), RUNS).failed).toBe(true);
+    await expect(fc.assert(intervalBinaryLaw(mutant, "add"), RUNS)).rejects.toThrow(/Property failed/);
   });
 
-  it("finds an interval product and a root one step too narrow", () => {
+  it("finds an interval product and a root one step too narrow", async () => {
     const mul: IntervalOps = { ...INTERVAL_OPS, mul: (x, y) => narrowEnd(I.mul(x, y)) };
-    expect(fc.check(intervalBinaryLaw(mul, "mul"), RUNS).failed).toBe(true);
+    await expect(fc.assert(intervalBinaryLaw(mul, "mul"), RUNS)).rejects.toThrow(/Property failed/);
     const root: IntervalOps = { ...INTERVAL_OPS, root: (x, k) => narrowPoint(I.root(x, k)) };
-    expect(fc.check(intervalUnaryLaw(root, "root"), RUNS).failed).toBe(true);
+    await expect(fc.assert(intervalUnaryLaw(root, "root"), RUNS)).rejects.toThrow(/Property failed/);
   });
 
-  it("finds a ball sum, product and quotient with a radius one step too small", () => {
+  it("finds a ball sum, product and quotient with a radius one step too small", async () => {
     for (const name of ["add", "mul", "div"] as const) {
       const mutant: BallOps = { ...BALL_OPS, [name]: (x: B.Ball, y: B.Ball) => narrowRad(B[name](x, y)) };
-      expect(fc.check(ballBinaryLaw(mutant, name, moderateBall), RUNS).failed, name).toBe(true);
+      await expect(fc.assert(ballBinaryLaw(mutant, name, moderateBall), RUNS), name).rejects.toThrow(/Property failed/);
     }
   });
 
-  it("finds a ball power with a radius one step too small", () => {
+  it("finds a ball power with a radius one step too small", async () => {
     const mutant: BallOps = { ...BALL_OPS, pow: (x, n) => narrowRad(B.pow(x, n)) };
-    expect(fc.check(ballUnaryLaw(mutant, "pow"), RUNS).failed).toBe(true);
+    await expect(fc.assert(ballUnaryLaw(mutant, "pow"), RUNS)).rejects.toThrow(/Property failed/);
   });
 });
 

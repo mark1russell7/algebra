@@ -679,60 +679,60 @@ export declare const thenOrder: <T>(...orders: readonly Order<T>[]) => Order<T>;
 export declare const xorGroup: Group<boolean>;
 
 ### build/interfaces.chunk.d.ts#BoundedLattice
-interface BoundedLattice<T> extends Lattice<T> {
+export interface BoundedLattice<T> extends Lattice<T> {
   readonly top: T;
   readonly bottom: T;
 }
 
 ### build/interfaces.chunk.d.ts#Functor
-interface Functor<F extends KindName> {
+export interface Functor<F extends KindName> {
   readonly kind?: F;
   readonly map: <A, B>(fa: Kind<F, A>, f: (a: A) => B) => Kind<F, B>;
 }
 
 ### build/interfaces.chunk.d.ts#Group
-interface Group<T> extends Monoid<T> {
+export interface Group<T> extends Monoid<T> {
   readonly invert: (a: T) => T;
 }
 
 ### build/interfaces.chunk.d.ts#Kind
-type Kind<F extends KindName, A> = Kinds<A>[F];
+export type Kind<F extends KindName, A> = Kinds<A>[F];
 
 ### build/interfaces.chunk.d.ts#KindName
-type KindName = keyof Kinds<unknown>;
+export type KindName = keyof Kinds<unknown>;
 
 ### build/interfaces.chunk.d.ts#Kinds
-interface Kinds<A> {
+export interface Kinds<A> {
   readonly Array: readonly A[];
 }
 
 ### build/interfaces.chunk.d.ts#Lattice
-interface Lattice<T> {
+export interface Lattice<T> {
   readonly meet: (a: T, b: T) => T;
   readonly join: (a: T, b: T) => T;
 }
 
 ### build/interfaces.chunk.d.ts#Monad
-interface Monad<F extends KindName> extends Functor<F> {
+export interface Monad<F extends KindName> extends Functor<F> {
   readonly of: <A>(a: A) => Kind<F, A>;
   readonly flatMap: <A, B>(fa: Kind<F, A>, f: (a: A) => Kind<F, B>) => Kind<F, B>;
 }
 
 ### build/interfaces.chunk.d.ts#Monoid
-interface Monoid<T> extends Semigroup<T> {
+export interface Monoid<T> extends Semigroup<T> {
   readonly empty: T;
 }
 
 ### build/interfaces.chunk.d.ts#Order
-interface Order<T> {
+export interface Order<T> {
   readonly compare: (a: T, b: T) => number;
 }
 
 ### build/interfaces.chunk.d.ts#Ordering
-type Ordering = -1 | 0 | 1;
+export type Ordering = -1 | 0 | 1;
 
 ### build/interfaces.chunk.d.ts#Semigroup
-interface Semigroup<T> {
+export interface Semigroup<T> {
   readonly combine: (a: T, b: T) => T;
 }
 
@@ -816,10 +816,10 @@ export declare const lawFailures: <Name extends string>(reports: readonly LawRep
 export declare const structuralEquals: (a: unknown, b: unknown) => boolean;
 
 ### build/runner.chunk.d.ts#AnyStructure
-type AnyStructure = Structure<any>;
+export type AnyStructure = Structure<any>;
 
 ### build/runner.chunk.d.ts#Binary
-interface Binary<T> {
+export interface Binary<T> {
   readonly name: string;
   readonly symbol: string;
   readonly arity: 2;
@@ -827,14 +827,14 @@ interface Binary<T> {
 }
 
 ### build/runner.chunk.d.ts#BoundedLattice
-interface BoundedLattice<T> extends Lattice<T> {
+export interface BoundedLattice<T> extends Lattice<T> {
   readonly level: "bounded-lattice";
   readonly meet: Semilattice<Monoid<T>>;
   readonly join: Semilattice<Monoid<T>>;
 }
 
 ### build/runner.chunk.d.ts#Carrier
-interface Carrier<T> {
+export interface Carrier<T> {
   readonly name: string;
   readonly description: string;
   readonly exact: boolean;
@@ -846,27 +846,27 @@ interface Carrier<T> {
 }
 
 ### build/runner.chunk.d.ts#Claims
-type Claims<Required extends LawName, Optional extends LawName = never> = { readonly [K in Required]: true; } & { readonly [K in Optional]?: true; };
+export type Claims<Required extends LawName, Optional extends LawName = never> = { readonly [K in Required]: true; } & { readonly [K in Optional]?: true; };
 
 ### build/runner.chunk.d.ts#Commutative
-type Commutative<S> = S & {
+export type Commutative<S> = S & {
   readonly claims: {
     readonly commutative: true;
   };
 };
 
 ### build/runner.chunk.d.ts#CommutativeIdeal
-type CommutativeIdeal<T> = Ideal<T> & {
+export type CommutativeIdeal<T> = Ideal<T> & {
   readonly ring: CommutativeRing<T>;
 };
 
 ### build/runner.chunk.d.ts#CommutativeRing
-type CommutativeRing<T> = Ring<T> & {
+export type CommutativeRing<T> = Ring<T> & {
   readonly multiplicative: Commutative<Monoid<T>>;
 };
 
 ### build/runner.chunk.d.ts#Constant
-interface Constant<T> {
+export interface Constant<T> {
   readonly name: string;
   readonly symbol: string;
   readonly arity: 0;
@@ -874,27 +874,27 @@ interface Constant<T> {
 }
 
 ### build/runner.chunk.d.ts#Construction
-interface Construction {
+export interface Construction {
   readonly name: "quotient" | "polynomial-ring" | "root-extension";
   readonly inputs: Readonly<Record<string, AnyStructure>>;
   readonly evidence?: Evidence;
 }
 
 ### build/runner.chunk.d.ts#DEFAULT_SAMPLES
-declare const DEFAULT_SAMPLES = 500;
+export declare const DEFAULT_SAMPLES = 500;
 
 ### build/runner.chunk.d.ts#DEFAULT_SEED
-declare const DEFAULT_SEED = 1;
+export declare const DEFAULT_SEED = 1;
 
 ### build/runner.chunk.d.ts#Evidence
-interface Evidence {
+export interface Evidence {
   readonly verdict: "irreducible" | "reducible" | "unknown";
   readonly method: "degree-one" | "trial-division" | "rational-root" | "eisenstein" | "none";
   readonly note: string;
 }
 
 ### build/runner.chunk.d.ts#Field
-interface Field<T> extends Ring<T> {
+export interface Field<T> extends Ring<T> {
   readonly level: "field";
   readonly multiplicative: Commutative<Monoid<T>>;
   readonly units: Commutative<Group<T>>;
@@ -902,14 +902,14 @@ interface Field<T> extends Ring<T> {
 }
 
 ### build/runner.chunk.d.ts#Group
-interface Group<T> extends Monoid<T> {
+export interface Group<T> extends Monoid<T> {
   readonly level: "group";
   readonly inverse: Unary<T>;
   readonly claims: Claims<"closed" | "associative" | "leftIdentity" | "rightIdentity" | "inverseClosed" | "leftInverse" | "rightInverse", OptionalMagmaLaw>;
 }
 
 ### build/runner.chunk.d.ts#Ideal
-interface Ideal<T> extends NormalSubgroup<T> {
+export interface Ideal<T> extends NormalSubgroup<T> {
   readonly level: "ideal";
   readonly group: Commutative<Group<T>>;
   readonly ring: Ring<T>;
@@ -917,7 +917,7 @@ interface Ideal<T> extends NormalSubgroup<T> {
 }
 
 ### build/runner.chunk.d.ts#Lattice
-interface Lattice<T> extends Order<T> {
+export interface Lattice<T> extends Order<T> {
   readonly level: "lattice" | "bounded-lattice";
   readonly meet: Semilattice<Semigroup<T>>;
   readonly join: Semilattice<Semigroup<T>>;
@@ -925,7 +925,7 @@ interface Lattice<T> extends Order<T> {
 }
 
 ### build/runner.chunk.d.ts#LawCheck
-interface LawCheck<T, Name extends string> {
+export interface LawCheck<T, Name extends string> {
   readonly path: string;
   readonly law: Name;
   readonly arity: number;
@@ -934,10 +934,10 @@ interface LawCheck<T, Name extends string> {
 }
 
 ### build/runner.chunk.d.ts#LawName
-type LawName = MagmaLaw | RingLaw | OrderLaw | CongruenceLaw;
+export type LawName = MagmaLaw | RingLaw | OrderLaw | CongruenceLaw;
 
 ### build/runner.chunk.d.ts#LawReport
-interface LawReport<Name extends string = LawName> {
+export interface LawReport<Name extends string = LawName> {
   readonly path: string;
   readonly law: Name;
   readonly arity: number;
@@ -948,13 +948,13 @@ interface LawReport<Name extends string = LawName> {
 }
 
 ### build/runner.chunk.d.ts#LawSource
-type LawSource<T> = Pick<Carrier<T>, "sample" | "show" | "elements">;
+export type LawSource<T> = Pick<Carrier<T>, "sample" | "show" | "elements">;
 
 ### build/runner.chunk.d.ts#Level
-type Level = "magma" | "semigroup" | "unital-magma" | "monoid" | "group" | "ring" | "field" | "order" | "lattice" | "bounded-lattice" | "normal-subgroup" | "ideal";
+export type Level = "magma" | "semigroup" | "unital-magma" | "monoid" | "group" | "ring" | "field" | "order" | "lattice" | "bounded-lattice" | "normal-subgroup" | "ideal";
 
 ### build/runner.chunk.d.ts#Magma
-interface Magma<T> {
+export interface Magma<T> {
   readonly level: "magma" | "semigroup" | "unital-magma" | "monoid" | "group";
   readonly name: string;
   readonly carrier: Carrier<T>;
@@ -965,13 +965,13 @@ interface Magma<T> {
 }
 
 ### build/runner.chunk.d.ts#Monoid
-interface Monoid<T> extends Semigroup<T>, UnitalMagma<T> {
+export interface Monoid<T> extends Semigroup<T>, UnitalMagma<T> {
   readonly level: "monoid" | "group";
   readonly claims: Claims<"closed" | "associative" | "leftIdentity" | "rightIdentity", OptionalMagmaLaw>;
 }
 
 ### build/runner.chunk.d.ts#NormalSubgroup
-interface NormalSubgroup<T> {
+export interface NormalSubgroup<T> {
   readonly level: "normal-subgroup" | "ideal";
   readonly name: string;
   readonly carrier: Carrier<T>;
@@ -985,7 +985,7 @@ interface NormalSubgroup<T> {
 }
 
 ### build/runner.chunk.d.ts#Order
-interface Order<T> {
+export interface Order<T> {
   readonly level: "order" | "lattice" | "bounded-lattice";
   readonly name: string;
   readonly carrier: Carrier<T>;
@@ -996,7 +996,7 @@ interface Order<T> {
 }
 
 ### build/runner.chunk.d.ts#Predicate
-interface Predicate<T> {
+export interface Predicate<T> {
   readonly name: string;
   readonly symbol: string;
   readonly arity: 1;
@@ -1004,14 +1004,14 @@ interface Predicate<T> {
 }
 
 ### build/runner.chunk.d.ts#Refutation
-interface Refutation<T> {
+export interface Refutation<T> {
   readonly law: LawName;
   readonly arguments: readonly T[];
   readonly note: string;
 }
 
 ### build/runner.chunk.d.ts#Relation
-interface Relation<T> {
+export interface Relation<T> {
   readonly name: string;
   readonly symbol: string;
   readonly arity: 2;
@@ -1019,7 +1019,7 @@ interface Relation<T> {
 }
 
 ### build/runner.chunk.d.ts#Ring
-interface Ring<T> {
+export interface Ring<T> {
   readonly level: "ring" | "field";
   readonly name: string;
   readonly carrier: Carrier<T>;
@@ -1031,19 +1031,19 @@ interface Ring<T> {
 }
 
 ### build/runner.chunk.d.ts#RunOptions
-interface RunOptions {
+export interface RunOptions {
   readonly seed?: number;
   readonly samples?: number;
 }
 
 ### build/runner.chunk.d.ts#Semigroup
-interface Semigroup<T> extends Magma<T> {
+export interface Semigroup<T> extends Magma<T> {
   readonly level: "semigroup" | "monoid" | "group";
   readonly claims: Claims<"closed" | "associative", OptionalMagmaLaw>;
 }
 
 ### build/runner.chunk.d.ts#Semilattice
-type Semilattice<S> = S & {
+export type Semilattice<S> = S & {
   readonly claims: {
     readonly commutative: true;
     readonly idempotent: true;
@@ -1051,10 +1051,10 @@ type Semilattice<S> = S & {
 };
 
 ### build/runner.chunk.d.ts#Structure
-type Structure<T> = Magma<T> | Ring<T> | Order<T> | NormalSubgroup<T>;
+export type Structure<T> = Magma<T> | Ring<T> | Order<T> | NormalSubgroup<T>;
 
 ### build/runner.chunk.d.ts#Unary
-interface Unary<T> {
+export interface Unary<T> {
   readonly name: string;
   readonly symbol: string;
   readonly arity: 1;
@@ -1062,23 +1062,23 @@ interface Unary<T> {
 }
 
 ### build/runner.chunk.d.ts#UnitalMagma
-interface UnitalMagma<T> extends Magma<T> {
+export interface UnitalMagma<T> extends Magma<T> {
   readonly level: "unital-magma" | "monoid" | "group";
   readonly identity: Constant<T>;
   readonly claims: Claims<"closed" | "leftIdentity" | "rightIdentity", OptionalMagmaLaw>;
 }
 
 ### build/runner.chunk.d.ts#checkClaims
-declare const checkClaims: (structure: AnyStructure, options?: RunOptions) => readonly LawReport[];
+export declare const checkClaims: (structure: AnyStructure, options?: RunOptions) => readonly LawReport[];
 
 ### build/runner.chunk.d.ts#checkLaw
-declare const checkLaw: <T, Name extends string>(check: LawCheck<T, Name>, options?: RunOptions) => LawReport<Name>;
+export declare const checkLaw: <T, Name extends string>(check: LawCheck<T, Name>, options?: RunOptions) => LawReport<Name>;
 
 ### build/runner.chunk.d.ts#holdsAt
-declare const holdsAt: (structure: AnyStructure, name: LawName, values: readonly unknown[]) => boolean;
+export declare const holdsAt: (structure: AnyStructure, name: LawName, values: readonly unknown[]) => boolean;
 
 ### build/runner.chunk.d.ts#requireExact
-declare const requireExact: <T>(carrier: Carrier<T>, construction: string) => void;
+export declare const requireExact: <T>(carrier: Carrier<T>, construction: string) => void;
 
 ### build/runner.chunk.d.ts#withoutZero
-declare const withoutZero: <T>(name: string, carrier: Carrier<T>, zero: T) => Carrier<T>;
+export declare const withoutZero: <T>(name: string, carrier: Carrier<T>, zero: T) => Carrier<T>;

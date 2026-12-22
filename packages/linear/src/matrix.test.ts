@@ -1,5 +1,5 @@
 import { type Rational, equals, rational, sign, ZERO } from "@mark1russell7/rational";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { RUNS } from "./brute.test-helper.ts";
 import { columnsOf, dot, type Matrix, matrix, multiply, nullSpace, rank, rref, solve, toRational, transpose, vector } from "./index.ts";
@@ -80,15 +80,15 @@ describe("solve, rank and the null space on known systems", () => {
 });
 
 describe("the laws of exact elimination", () => {
-  it("gives the same rank to a matrix and its transpose", () => {
-    fc.assert(
+  it("gives the same rank to a matrix and its transpose", async () => {
+    await fc.assert(
       fc.property(matrices, (a) => rank(a) === rank(transpose(a))),
       RUNS,
     );
   });
 
-  it("gives a null space of n - rank independent vectors with a zero product", () => {
-    fc.assert(
+  it("gives a null space of n - rank independent vectors with a zero product", async () => {
+    await fc.assert(
       fc.property(matrices, (a) => {
         const n = columnsOf(a);
         const basis = nullSpace(a);
@@ -100,10 +100,10 @@ describe("the laws of exact elimination", () => {
     );
   });
 
-  it("gives an exact solution or a certificate of no solution", () => {
+  it("gives an exact solution or a certificate of no solution", async () => {
     let solved = 0;
     let inconsistent = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(
         matrices.chain((a) =>
           fc.tuple(
