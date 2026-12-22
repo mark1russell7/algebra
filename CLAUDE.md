@@ -57,4 +57,5 @@ Write all prose of this repository in the style of ASD-STE100 Simplified Technic
 - A failing cell of the census is a finding. Write it in `docs/ROADMAP.md`. Do not make the band wider because of it.
 - When a run fails, the job `report` opens an issue. Correct the cause, then start the run again with `workflow_dispatch`.
 - `scripts/rules.test.ts` checks the rules of this file about the npm name, the pull requests and the job `report`.
-- The same file checks that the study takes a highways dump run by the rule `jobs`, and that it does not read the slow set `dense-board`.
+- The same file checks that the study takes a highways dump run by the rule `jobs`.
+- It also checks that the study does not read the slow set `dense-board`.
