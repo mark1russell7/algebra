@@ -1,0 +1,554 @@
+{
+  "pairs": [
+    {
+      "stage": "float",
+      "outcome": "slower",
+      "reason": "The interval of the candidate median over the A/A median is [1.0048, 7.9961]. The interval is above 1.",
+      "medianRatio": 2.622814265662353,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "same",
+          "medianRatio": 1.003582669825703
+        },
+        {
+          "family": "large",
+          "outcome": "slower",
+          "medianRatio": 4.749668334587519
+        },
+        {
+          "family": "well",
+          "outcome": "same",
+          "medianRatio": 1.0034576179847159
+        },
+        {
+          "family": "ill",
+          "outcome": "slower",
+          "medianRatio": 114.74516731267644
+        },
+        {
+          "family": "orient-random",
+          "outcome": "same",
+          "medianRatio": 1.000662305052002
+        },
+        {
+          "family": "orient-near",
+          "outcome": "slower",
+          "medianRatio": 17.129923287992014
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "same",
+          "medianRatio": 1.0018710544581888
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "slower",
+          "medianRatio": 217.84236734405266
+        }
+      ]
+    },
+    {
+      "stage": "ball",
+      "outcome": "cannot decide",
+      "reason": "The interval of the candidate median over the A/A median is [0.4975, 3.9373]. The interval holds 1 and crosses the margin of 0.05.",
+      "medianRatio": 2.1908281380553873,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "cannot decide",
+          "medianRatio": 0.9618008047924886
+        },
+        {
+          "family": "large",
+          "outcome": "slower",
+          "medianRatio": 3.2004718241069514
+        },
+        {
+          "family": "well",
+          "outcome": "faster",
+          "medianRatio": 0.24197913206217941
+        },
+        {
+          "family": "ill",
+          "outcome": "slower",
+          "medianRatio": 28.00638981030417
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.494080113432656
+        },
+        {
+          "family": "orient-near",
+          "outcome": "slower",
+          "medianRatio": 7.110217812709068
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.22103514202329952
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "slower",
+          "medianRatio": 45.38210075683616
+        }
+      ]
+    },
+    {
+      "stage": "interval",
+      "outcome": "cannot decide",
+      "reason": "The interval of the candidate median over the A/A median is [0.183, 2.6426]. The interval holds 1 and crosses the margin of 0.05.",
+      "medianRatio": 1.6731611593688944,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "faster",
+          "medianRatio": 0.7100847115227251
+        },
+        {
+          "family": "large",
+          "outcome": "slower",
+          "medianRatio": 2.5270461634003416
+        },
+        {
+          "family": "well",
+          "outcome": "faster",
+          "medianRatio": 0.08683579155756156
+        },
+        {
+          "family": "ill",
+          "outcome": "slower",
+          "medianRatio": 8.916117432989827
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.18057506891038408
+        },
+        {
+          "family": "orient-near",
+          "outcome": "slower",
+          "medianRatio": 3.2254295195809757
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.07125696509032989
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "slower",
+          "medianRatio": 14.573854584855168
+        }
+      ]
+    },
+    {
+      "stage": "exact",
+      "outcome": "faster",
+      "reason": "The interval of the candidate median over the A/A median is [0.0249, 0.6558]. The interval is below 1.",
+      "medianRatio": 0.2675495664005384,
+      "families": [
+        {
+          "family": "small",
+          "outcome": "cannot decide",
+          "medianRatio": 0.07683092106809322
+        },
+        {
+          "family": "large",
+          "outcome": "cannot decide",
+          "medianRatio": 1.0105670303405543
+        },
+        {
+          "family": "well",
+          "outcome": "faster",
+          "medianRatio": 0.002043348042797953
+        },
+        {
+          "family": "ill",
+          "outcome": "slower",
+          "medianRatio": 1.2059190514384985
+        },
+        {
+          "family": "orient-random",
+          "outcome": "faster",
+          "medianRatio": 0.01443973369492632
+        },
+        {
+          "family": "orient-near",
+          "outcome": "faster",
+          "medianRatio": 0.32159080046700617
+        },
+        {
+          "family": "incircle-random",
+          "outcome": "faster",
+          "medianRatio": 0.006418469691349911
+        },
+        {
+          "family": "incircle-near",
+          "outcome": "faster",
+          "medianRatio": 0.702190436259915
+        }
+      ]
+    }
+  ],
+  "model": {
+    "cost": {
+      "float": 9.61180648803711,
+      "ball": 22.76961132231241,
+      "interval": 59.796951228405014,
+      "exact": 651.3292581681169
+    },
+    "shares": [
+      {
+        "question": {
+          "kind": "sign"
+        },
+        "stage": "float",
+        "share": 0.5693359375
+      },
+      {
+        "question": {
+          "kind": "sign"
+        },
+        "stage": "ball",
+        "share": 0.622314453125
+      },
+      {
+        "question": {
+          "kind": "sign"
+        },
+        "stage": "interval",
+        "share": 0.71435546875
+      },
+      {
+        "question": {
+          "kind": "sign"
+        },
+        "stage": "exact",
+        "share": 0.974853515625
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "absolute": 1e-9
+          }
+        },
+        "stage": "float",
+        "share": 0.609375
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "absolute": 1e-9
+          }
+        },
+        "stage": "ball",
+        "share": 0.6240234375
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "absolute": 1e-9
+          }
+        },
+        "stage": "interval",
+        "share": 0.746337890625
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "absolute": 1e-9
+          }
+        },
+        "stage": "exact",
+        "share": 0.974853515625
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "relative": 1e-12
+          }
+        },
+        "stage": "float",
+        "share": 0.509765625
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "relative": 1e-12
+          }
+        },
+        "stage": "ball",
+        "share": 0.514892578125
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "relative": 1e-12
+          }
+        },
+        "stage": "interval",
+        "share": 0.6484375
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "relative": 1e-12
+          }
+        },
+        "stage": "exact",
+        "share": 0.974853515625
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "relative": 0
+          }
+        },
+        "stage": "float",
+        "share": 0.046875
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "relative": 0
+          }
+        },
+        "stage": "ball",
+        "share": 0.082275390625
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "relative": 0
+          }
+        },
+        "stage": "interval",
+        "share": 0.2158203125
+      },
+      {
+        "question": {
+          "kind": "value",
+          "tolerance": {
+            "relative": 0
+          }
+        },
+        "stage": "exact",
+        "share": 0.974853515625
+      }
+    ]
+  },
+  "errors": [
+    {
+      "arm": "float",
+      "question": "sign",
+      "met": 2332,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 7.202811758463337e-15
+    },
+    {
+      "arm": "ball",
+      "question": "sign",
+      "met": 2549,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 2.037557782196622e-15
+    },
+    {
+      "arm": "interval",
+      "question": "sign",
+      "met": 2926,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 8.881784197001254e-16
+    },
+    {
+      "arm": "exact",
+      "question": "sign",
+      "met": 3993,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 1.4887082032983776e-33
+    },
+    {
+      "arm": "stitched",
+      "question": "sign",
+      "met": 4096,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 2.577715860598689e-16
+    },
+    {
+      "arm": "float",
+      "question": "abs 1e-9",
+      "met": 2496,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 1.2054505389745416e-15
+    },
+    {
+      "arm": "ball",
+      "question": "abs 1e-9",
+      "met": 2556,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 3.157274179334447e-16
+    },
+    {
+      "arm": "interval",
+      "question": "abs 1e-9",
+      "met": 3057,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 3.8857805861880484e-16
+    },
+    {
+      "arm": "exact",
+      "question": "abs 1e-9",
+      "met": 3993,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 1.4887082032983776e-33
+    },
+    {
+      "arm": "stitched",
+      "question": "abs 1e-9",
+      "met": 4096,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 9.40376030810144e-16
+    },
+    {
+      "arm": "float",
+      "question": "rel 1e-12",
+      "met": 2088,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 4.785450556379496e-15
+    },
+    {
+      "arm": "ball",
+      "question": "rel 1e-12",
+      "met": 2109,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 9.45303496876771e-16
+    },
+    {
+      "arm": "interval",
+      "question": "rel 1e-12",
+      "met": 2656,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 5.551115123125784e-16
+    },
+    {
+      "arm": "exact",
+      "question": "rel 1e-12",
+      "met": 3993,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 1.4887082032983776e-33
+    },
+    {
+      "arm": "stitched",
+      "question": "rel 1e-12",
+      "met": 4096,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 3.817970207161082e-21
+    },
+    {
+      "arm": "float",
+      "question": "rel 0",
+      "met": 192,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 0
+    },
+    {
+      "arm": "ball",
+      "question": "rel 0",
+      "met": 337,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 0
+    },
+    {
+      "arm": "interval",
+      "question": "rel 0",
+      "met": 884,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 0
+    },
+    {
+      "arm": "exact",
+      "question": "rel 0",
+      "met": 3993,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 1.4887082032983776e-33
+    },
+    {
+      "arm": "stitched",
+      "question": "rel 0",
+      "met": 4012,
+      "records": 4096,
+      "wrong": 0,
+      "medianBound": 1.102407915699985e-33
+    }
+  ],
+  "stitchedFailures": 0,
+  "selections": [
+    {
+      "question": "sign",
+      "plan": [
+        "float",
+        "interval",
+        "exact"
+      ],
+      "expectedCost": 221.41284506801838
+    },
+    {
+      "question": "abs 1e-9",
+      "plan": [
+        "float",
+        "interval",
+        "exact"
+      ],
+      "expectedCost": 198.1875440862113
+    },
+    {
+      "question": "rel 1e-12",
+      "plan": [
+        "float",
+        "interval",
+        "exact"
+      ],
+      "expectedCost": 267.9092698251283
+    },
+    {
+      "question": "rel 0",
+      "plan": [
+        "interval",
+        "exact"
+      ],
+      "expectedCost": 570.5561253582857
+    }
+  ]
+}

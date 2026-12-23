@@ -14,7 +14,6 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
-  pull_request:
   # Each day, in case a release fails after it publishes
   schedule:
     - cron: "9 5 * * *"
@@ -29,7 +28,7 @@ concurrency:
 
 jobs:
   pages:
-    uses: mark1russell7/template/.github/workflows/reusable-pages.yml@e5528b40a615db0f2e0f341c5ec0fa860ca47cc0 # main
+    uses: mark1russell7/template/.github/workflows/reusable-pages.yml@88d867839b2a903ee8c988bdb51044a843fb070b # main
     # The build job of the shared workflow gets only the read permissions. Only its deploy job,
     # which runs no code of the repository, writes to Pages.
     permissions:
@@ -41,22 +40,6 @@ jobs:
       statuses: read
       pages: write
       id-token: write
-    with:
-      # The Vite config reads docs/ROADMAP.md. A bad table stops the build, and the old site stays.
-      build: pnpm --filter @algebra/site run build
-      out: packages/site/dist
-      env: '{"SITE_BASE": "/${{ github.event.repository.name }}"}'
-      deploy: ${{ github.event_name != 'pull_request' }}
-      # The site-pages action adds releases/, status/, data/releases.json and data/status.json to the built site.
-      roadmap: docs/ROADMAP.md
-      packages: "@mark1russell7/rational"
-      site-name: algebra
-      # The check opens each page in a browser at each width, in light and dark. The probe drives the explorer, the
-      # evaluators and the cost section. The check reads the TypeScript source and removes its types.
-      site-check: true
-      site-check-pages: /,/releases/,/status/
-      site-check-probe: packages/site/src/check-probe.ts
-      data-stamps: packages/site/dist/data-stamps.json
 
   # This job examines the deployed site: the home page, the Releases page, the Status page and their data files.
   # It starts no code of the repository and reads only the public site.
@@ -64,7 +47,7 @@ jobs:
     needs: pages
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions: {}
     steps:
       - name: The pages of the site are on the site

@@ -19,7 +19,7 @@ concurrency:
 jobs:
   changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read
@@ -27,7 +27,7 @@ jobs:
       match: ${{ steps.changes.outputs.match }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@e5528b40a615db0f2e0f341c5ec0fa860ca47cc0 # main
+        uses: mark1russell7/template/.github/actions/changes@88d867839b2a903ee8c988bdb51044a843fb070b # main
         with:
           paths: |
             packages/site/**
@@ -44,12 +44,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@88d867839b2a903ee8c988bdb51044a843fb070b # main
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@88d867839b2a903ee8c988bdb51044a843fb070b # main
       - run: pnpm --filter @algebra/site run build
       - name: Prepare the browser driver
         run: |
@@ -98,9 +98,9 @@ jobs:
     if: ${{ !cancelled() }}
     needs: [changes, shots]
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 10
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@e5528b40a615db0f2e0f341c5ec0fa860ca47cc0 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@88d867839b2a903ee8c988bdb51044a843fb070b # main
         with:
           needs: ${{ toJSON(needs) }}

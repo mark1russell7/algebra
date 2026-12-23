@@ -74,6 +74,62 @@ export function studyReportsFailure(text: string): string[] {
 }
 
 /**
+ * This function checks the rule "the monthly study finds its dumps". The highways dumps of the study use the rule
+ * `jobs`: a run that ended as failed or cancelled counts when the dump job of each set of the study passed. The
+ * list of sets is not empty, and it names no set that hits its time limit (`dense-board`). A slow set
+ * that the study does not read must not stop the study.
+ *
+ * @param text - The text of `study-monthly.yml`.
+ * @returns The findings.
+ */
+export function studyFindsDumps(text: string): string[] {
+  const findings: string[] = [];
+  const code = codeLines(text).map((l) => l.code).join("\n");
+  if (!/\bnewest\s+mark1russell7\/highways\s+predicate-dump\.yml\s+predicate-dump-\s+jobs\s+"\$\{sets\[@\]\}"/.test(code)) {
+    findings.push("the study does not take a highways dump run by the rule jobs");
+  }
+  if (!/\[\[\s*"\$conclusion"\s*!=\s*success\s*\]\]|\[\s*"\$conclusion"\s*!=\s*success\s*\]/.test(code) || !/passed\s+"\$set"\s+"\$jobs"/.test(code)) {
+    findings.push("the study does not check the dump job of each set in a run that did not succeed");
+  }
+  const list = /^\s*HIGHWAYS_SETS:\s*'(\[.*\])'\s*$/m.exec(code)?.[1];
+  let sets: unknown;
+  try {
+    sets = list === undefined ? undefined : JSON.parse(list);
+  } catch {
+    sets = undefined;
+  }
+  if (!Array.isArray(sets) || sets.length === 0) findings.push("HIGHWAYS_SETS is not a list with a set");
+  else if (sets.includes("dense-board")) findings.push("HIGHWAYS_SETS names the set dense-board, whose dump job hits its time limit");
+  return findings;
+}
+
+/**
+ * This function checks the rule "one failed run of the study does not stop the site". The schedule starts on two or
+ * more days of each month. When the run of one day fails, the run of the other day comes at most 31 days after the
+ * last good run. The age limit of the data is 33 days.
+ *
+ * @param text - The text of `study-monthly.yml`.
+ * @returns The findings.
+ */
+export function studyHasSecondStart(text: string): string[] {
+  const findings: string[] = [];
+  const days = new Set<number>();
+  for (const { line, code } of codeLines(text)) {
+    const cron = /^\s*-\s*cron:\s*["']?([^"']+?)["']?\s*$/.exec(code)?.[1];
+    if (cron === undefined) continue;
+    const [, , monthDays = "", month, weekDay] = cron.split(/\s+/);
+    // A day after 28 does not come in each month. With another form, a month can have no start.
+    if (month !== "*" || weekDay !== "*" || !/^\d+(,\d+)*$/.test(monthDays) || monthDays.split(",").some((d) => Number(d) < 1 || Number(d) > 28)) {
+      findings.push(`line ${line}: the schedule does not name days from 1 to 28 of each month`);
+      continue;
+    }
+    for (const day of monthDays.split(",")) days.add(Number(day));
+  }
+  if (days.size < 2) findings.push(`the study starts on ${days.size} day(s) of a month, so one failed run stops the site`);
+  return findings;
+}
+
+/**
  * This function checks the rule "name each package by its contents". No `package.json` takes `RESERVED_NAME`.
  *
  * @param files - The path and the text of each `package.json`.

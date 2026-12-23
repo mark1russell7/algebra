@@ -29,8 +29,8 @@ import { staticNode, staticNum, staticVar } from "./static-bound.ts";
 import type { StaticBound, StaticCell } from "./static-bound.ts";
 import { combine, numSummary, varSummary } from "./summary.ts";
 import type { KindName, NodeData, Summary } from "./summary.ts";
-import { tapeNode, tapeNum, tapeOf, tapeVar } from "./tape.ts";
-import type { TapeTree } from "./tape.ts";
+import { flatten, tapeNode, tapeNum, tapeOf, tapeVar } from "./tape.ts";
+import type { Tape, TapeTree } from "./tape.ts";
 
 /** The verb that gives the summary of a node. */
 export const SUMMARY = "summary";
@@ -318,6 +318,26 @@ function closureFunction(doc: Document, options: CompileFloatOptions, summary: R
  */
 export function compileTape(doc: Document, options: CompileFloatOptions = {}): Result<FloatFunction> {
   return tapeFunction(doc, options, summarize(doc));
+}
+
+/** The tape of a document as data, with the order of its variables. */
+export interface TapeProgram {
+  /** The names of the variables, in the order of the inputs of the tape. */
+  readonly variables: readonly string[];
+  readonly tape: Tape;
+}
+
+/**
+ * This function gives the tape of a document as data, with no evaluator. `compileTape` operates the same tape. A bench
+ * uses this function to time another loop over the same code.
+ *
+ * @param doc - The document. Use `documentSchema` to check a document from outside.
+ * @param options - The order of the variables.
+ * @returns The tape, or the error of coeval.
+ */
+export function tapeProgram(doc: Document, options: CompileFloatOptions = {}): Result<TapeProgram> {
+  const made = compileWith<TapeTree>(TAPE, doc, options, summarize(doc));
+  return made.ok ? ok({ variables: made.value.variables, tape: flatten(made.value.root) }) : made;
 }
 
 /** This function gives the tape of a document with a known summary. */

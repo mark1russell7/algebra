@@ -7,6 +7,7 @@
 ## . (build/index.d.ts): names
 
 ONE: build/index.d.ts#ONE
+RATIONAL_RING: build/index.d.ts#RATIONAL_RING
 type Rational: build/index.d.ts#Rational
 ZERO: build/index.d.ts#ZERO
 abs: build/index.d.ts#abs
@@ -20,7 +21,7 @@ floor: build/index.d.ts#floor
 fromDecimal: build/index.d.ts#fromDecimal
 fromFloat: build/index.d.ts#fromFloat
 fromNumber: build/index.d.ts#fromNumber
-gcd: build/index.d.ts#gcd
+gcd: @mark1russell7/integer#gcd (external)
 integerRoot: build/index.d.ts#integerRoot
 inverse: build/index.d.ts#inverse
 isInteger: build/index.d.ts#isInteger
@@ -38,6 +39,16 @@ toString: build/index.d.ts#toString
 
 ### build/index.d.ts#ONE
 export declare const ONE: Rational;
+
+### build/index.d.ts#RATIONAL_RING
+export declare const RATIONAL_RING: {
+  readonly zero: Rational;
+  readonly one: Rational;
+  readonly add: (a: Rational, b: Rational) => Rational;
+  readonly sub: (a: Rational, b: Rational) => Rational;
+  readonly mul: (a: Rational, b: Rational) => Rational;
+  readonly compare: (a: Rational, b: Rational) => -1 | 0 | 1;
+};
 
 ### build/index.d.ts#Rational
 interface Rational {
@@ -80,9 +91,6 @@ export declare const fromFloat: (value: number) => Rational;
 
 ### build/index.d.ts#fromNumber
 export declare const fromNumber: (value: number) => Rational;
-
-### build/index.d.ts#gcd
-export declare const gcd: (a: bigint, b: bigint) => bigint;
 
 ### build/index.d.ts#integerRoot
 export declare const integerRoot: (n: bigint, k: number) => bigint;

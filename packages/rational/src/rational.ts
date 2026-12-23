@@ -2,31 +2,18 @@
  * Exact rationals over `bigint`. Each value is in lowest terms, so two equal rationals have equal fields.
  * Each operation is exact. Only `toNumber` rounds, and its result is the nearest double.
  */
+import { gcd } from "@mark1russell7/integer";
 
 /**
  * A rational number `n / d` over `bigint`. The denominator `d` is more than 0, and `gcd(n, d)` is 1.
  * Zero is `0 / 1`. The functions of this module make only values of this form.
  */
 export interface Rational {
+  /** The numerator. It has the sign of the value. */
   readonly n: bigint;
+  /** The denominator. It is above 0, and it has no common factor with the numerator. */
   readonly d: bigint;
 }
-
-const abs64 = (x: bigint): bigint => (x < 0n ? -x : x);
-
-/**
- * This function gives the greatest common divisor of `|a|` and `|b|`. The result for `0` and `0` is `0`.
- *
- * @param a - An integer.
- * @param b - An integer.
- * @returns The exact divisor. It is not negative.
- */
-export const gcd = (a: bigint, b: bigint): bigint => {
-  let x = abs64(a);
-  let y = abs64(b);
-  while (y !== 0n) [x, y] = [y, x % y];
-  return x;
-};
 
 /** This function makes a rational from fields that are already in lowest terms, with `d > 0`. It does no check. */
 const make = (n: bigint, d: bigint): Rational => ({ n, d });
@@ -211,6 +198,20 @@ export const compare = (a: Rational, b: Rational): -1 | 0 | 1 => {
 
 /** This function is `compare`, with the name that `@mark1russell7/quantity` uses. */
 export const cmp: (a: Rational, b: Rational) => -1 | 0 | 1 = compare;
+
+/**
+ * The rationals as a ring with an order: `zero`, `one`, `add`, `sub`, `mul` and `compare`. Each operation is exact.
+ * The record fits each interface with these fields, for example `OrderedRing` of `@mark1russell7/collections/graph`.
+ * Then a generic calculation over that ring gives an exact result.
+ */
+export const RATIONAL_RING: {
+  readonly zero: Rational;
+  readonly one: Rational;
+  readonly add: (a: Rational, b: Rational) => Rational;
+  readonly sub: (a: Rational, b: Rational) => Rational;
+  readonly mul: (a: Rational, b: Rational) => Rational;
+  readonly compare: (a: Rational, b: Rational) => -1 | 0 | 1;
+} = Object.freeze({ zero: ZERO, one: ONE, add, sub, mul, compare });
 
 /** This function tells if `a = b`. Each rational is in lowest terms, so the test compares the fields. */
 export const equals = (a: Rational, b: Rational): boolean => a.n === b.n && a.d === b.d;

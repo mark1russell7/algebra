@@ -15,13 +15,14 @@
   "devDependencies": {
     "@mark1russell7/cue": "^2.1.1",
     "@types/node": "^26.6.5",
-    "@vitest/coverage-v8": "^5.0.5",
+    "@vitest/coverage-v8": "^5.0.3",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   },
   "dependencies": {
     "@mark1russell7/predicates": "workspace:*",
-    "@mark1russell7/rigor-bench": "^0.2.30",
+    "@mark1russell7/rigor-bench": "^0.3.34",
+    "@mark1russell7/text": "^0.0.40",
     "robust-predicates": "^3.0.3"
   }
 }

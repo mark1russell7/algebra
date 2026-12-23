@@ -4,7 +4,7 @@
  *
  * @packageDocumentation
  */
-import { type Band, type CaseLimit, type CaseRead, type LimitOutcome, type PairedTime, type TimeVerdict, limitVerdict, timeVerdict } from "@mark1russell7/rigor-bench";
+import { type Band, type CaseLimit, type GateRecordCase, type LimitOutcome, type PairedTime, type TimeVerdict, limitRecordCases, limitVerdict, timeVerdict } from "@mark1russell7/rigor-bench";
 
 /** The report of a run of the bench. */
 export interface Report {
@@ -61,9 +61,9 @@ export function report(ab: readonly PairedTime[], aa: readonly PairedTime[], opt
  * @param r - The report.
  * @returns One read for each case of the claim, and one read for the time verdict.
  */
-export function checkReads(r: Report): CaseRead[] {
+export function checkReads(r: Report): GateRecordCase[] {
   const time = r.verdict.outcome === "cannot decide" ? r.verdict.outcome : "within";
-  return [...r.cases.map((c) => ({ case: c.case, outcome: c.outcome })), { case: "time verdict", outcome: time }];
+  return [...limitRecordCases(r), { case: "time verdict", outcome: time }];
 }
 
 /** This function gives the report as a Markdown table, for the summary of a run. */

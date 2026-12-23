@@ -171,10 +171,10 @@ export declare const sameVector: (a: Vector, b: Vector) => boolean;
 export declare const tryParseUnit: (spelling: string) => Unit | undefined;
 
 ### build/quantity.chunk.d.ts#ATOMS
-declare const ATOMS: readonly Atom[];
+export declare const ATOMS: readonly Atom[];
 
 ### build/quantity.chunk.d.ts#Atom
-interface Atom {
+export interface Atom {
   readonly symbol: string;
   readonly name: string;
   readonly display?: string;
@@ -190,123 +190,123 @@ interface Atom {
 }
 
 ### build/quantity.chunk.d.ts#BASES
-declare const BASES: readonly ["time", "length", "mass", "temperature", "data", "money"];
+export declare const BASES: readonly ["time", "length", "mass", "temperature", "data", "money"];
 
 ### build/quantity.chunk.d.ts#Base
-type Base = (typeof BASES)[number];
+export type Base = (typeof BASES)[number];
 
 ### build/quantity.chunk.d.ts#Extent
-type Extent = Quantity | Unbounded;
+export type Extent = Quantity | Unbounded;
 
 ### build/quantity.chunk.d.ts#KINDS
-declare const KINDS: Readonly<Record<Kind, Vector>>;
+export declare const KINDS: Readonly<Record<Kind, Vector>>;
 
 ### build/quantity.chunk.d.ts#KIND_NAMES
-declare const KIND_NAMES: readonly Kind[];
+export declare const KIND_NAMES: readonly Kind[];
 
 ### build/quantity.chunk.d.ts#Kind
-type Kind = "time" | "length" | "mass" | "temperature" | "data" | "money" | "count" | "ratio" | "level" | "frequency" | "transfer-rate" | "data-rate" | "speed" | "area" | "volume" | "energy" | "power" | "specific-power" | "specific-volume-rate" | "money-rate";
+export type Kind = "time" | "length" | "mass" | "temperature" | "data" | "money" | "count" | "ratio" | "level" | "frequency" | "transfer-rate" | "data-rate" | "speed" | "area" | "volume" | "energy" | "power" | "specific-power" | "specific-volume-rate" | "money-rate";
 
 ### build/quantity.chunk.d.ts#MeasuredOn
-interface MeasuredOn {
+export interface MeasuredOn {
   readonly hz?: number | undefined;
 }
 
 ### build/quantity.chunk.d.ts#Quantity
-interface Quantity {
+export interface Quantity {
   readonly value: number;
   readonly unit: string;
 }
 
 ### build/quantity.chunk.d.ts#SPELLINGS
-declare const SPELLINGS: Readonly<Record<string, string>>;
+export declare const SPELLINGS: Readonly<Record<string, string>>;
 
 ### build/quantity.chunk.d.ts#STATISTICS
-declare const STATISTICS: readonly ["exact", "at-least", "at-most", "mean", "p50", "p90", "p99", "p999", "min", "max"];
+export declare const STATISTICS: readonly ["exact", "at-least", "at-most", "mean", "p50", "p90", "p99", "p999", "min", "max"];
 
 ### build/quantity.chunk.d.ts#Statistic
-type Statistic = (typeof STATISTICS)[number];
+export type Statistic = (typeof STATISTICS)[number];
 
 ### build/quantity.chunk.d.ts#Unbounded
-interface Unbounded {
+export interface Unbounded {
   readonly value: "infinite";
   readonly unit: string;
 }
 
 ### build/quantity.chunk.d.ts#Unknown
-interface Unknown {
+export interface Unknown {
   readonly unknown: string;
   readonly unit?: string | undefined;
 }
 
 ### build/quantity.chunk.d.ts#Vector
-type Vector = Readonly<Partial<Record<Base, number>>>;
+export type Vector = Readonly<Partial<Record<Base, number>>>;
 
 ### build/quantity.chunk.d.ts#add
-declare const add: (a: Quantity, b: Quantity) => Quantity;
+export declare const add: (a: Quantity, b: Quantity) => Quantity;
 
 ### build/quantity.chunk.d.ts#atomBySymbol
-declare const atomBySymbol: ReadonlyMap<string, Atom>;
+export declare const atomBySymbol: ReadonlyMap<string, Atom>;
 
 ### build/quantity.chunk.d.ts#compare
-declare const compare: (a: Extent, b: Extent) => number;
+export declare const compare: (a: Extent, b: Extent) => number;
 
 ### build/quantity.chunk.d.ts#convert
-declare const convert: (amount: Quantity, to: string, on?: MeasuredOn) => Quantity;
+export declare const convert: (amount: Quantity, to: string, on?: MeasuredOn) => Quantity;
 
 ### build/quantity.chunk.d.ts#convertExact
-declare const convertExact: (value: Rational, from: string, to: string, on?: MeasuredOn) => Rational;
+export declare const convertExact: (value: Rational, from: string, to: string, on?: MeasuredOn) => Rational;
 
 ### build/quantity.chunk.d.ts#convertible
-declare const convertible: (from: string, to: string) => boolean;
+export declare const convertible: (from: string, to: string) => boolean;
 
 ### build/quantity.chunk.d.ts#isQuantity
-declare const isQuantity: (value: unknown) => value is Quantity;
+export declare const isQuantity: (value: unknown) => value is Quantity;
 
 ### build/quantity.chunk.d.ts#isUnbounded
-declare const isUnbounded: (extent: Extent) => extent is Unbounded;
+export declare const isUnbounded: (extent: Extent) => extent is Unbounded;
 
 ### build/quantity.chunk.d.ts#kindOfQuantity
-declare const kindOfQuantity: (amount: Quantity | Unbounded) => Kind | "derived";
+export declare const kindOfQuantity: (amount: Quantity | Unbounded) => Kind | "derived";
 
 ### build/quantity.chunk.d.ts#lookupAtom
-declare const lookupAtom: (spelling: string) => Atom | undefined;
+export declare const lookupAtom: (spelling: string) => Atom | undefined;
 
 ### build/quantity.chunk.d.ts#max
-declare const max: <T extends Extent>(a: T, b: T) => T;
+export declare const max: <T extends Extent>(a: T, b: T) => T;
 
 ### build/quantity.chunk.d.ts#mean
-declare const mean: (amounts: readonly Quantity[], unit?: string) => Quantity;
+export declare const mean: (amounts: readonly Quantity[], unit?: string) => Quantity;
 
 ### build/quantity.chunk.d.ts#min
-declare const min: <T extends Extent>(a: T, b: T) => T;
+export declare const min: <T extends Extent>(a: T, b: T) => T;
 
 ### build/quantity.chunk.d.ts#quantity
-declare const quantity: (value: number, unit: string) => Quantity;
+export declare const quantity: (value: number, unit: string) => Quantity;
 
 ### build/quantity.chunk.d.ts#round
-declare const round: (amount: Quantity, decimals?: number) => Quantity;
+export declare const round: (amount: Quantity, decimals?: number) => Quantity;
 
 ### build/quantity.chunk.d.ts#scale
-declare const scale: (amount: Quantity, by: number) => Quantity;
+export declare const scale: (amount: Quantity, by: number) => Quantity;
 
 ### build/quantity.chunk.d.ts#sub
-declare const sub: (a: Quantity, b: Quantity) => Quantity;
+export declare const sub: (a: Quantity, b: Quantity) => Quantity;
 
 ### build/quantity.chunk.d.ts#sum
-declare const sum: (amounts: readonly Quantity[], unit?: string) => Quantity;
+export declare const sum: (amounts: readonly Quantity[], unit?: string) => Quantity;
 
 ### build/quantity.chunk.d.ts#toNanoseconds
-declare const toNanoseconds: (amount: Quantity, on?: MeasuredOn) => number;
+export declare const toNanoseconds: (amount: Quantity, on?: MeasuredOn) => number;
 
 ### build/quantity.chunk.d.ts#unbounded
-declare const unbounded: (unit: string) => Unbounded;
+export declare const unbounded: (unit: string) => Unbounded;
 
 ### build/quantity.chunk.d.ts#valueIn
-declare const valueIn: (amount: Quantity, unit: string, on?: MeasuredOn) => number;
+export declare const valueIn: (amount: Quantity, unit: string, on?: MeasuredOn) => number;
 
 ### build/quantity.chunk.d.ts#whyNotConvertible
-declare const whyNotConvertible: (from: string, to: string) => string | undefined;
+export declare const whyNotConvertible: (from: string, to: string) => string | undefined;
 
 ### build/schema.d.ts#KindOrDerived
 export type KindOrDerived = Kind | "derived";

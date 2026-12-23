@@ -46,10 +46,13 @@ Write all prose of this repository in the style of ASD-STE100 Simplified Technic
 
 ## The monthly study
 
-- The workflow `study-monthly.yml` measures the data of the site again on day 4 of each month. It starts `census.yml` and `bench-select.yml` at one commit.
+- The workflow `study-monthly.yml` measures the data of the site again on days 4 and 18 of each month.
+- It starts `census.yml`, `bench-select.yml` and `bench-bigfloat.yml` at one commit.
 - The data has an age limit of 33 days. After the limit, the freshness gate stops the deploys of the site.
+- When one run fails, the next run comes before the limit. `scripts/rules.test.ts` checks that the schedule has two starts.
 - The run pushes the branch `study/<YYYY-MM>`. It opens or updates one issue with the label `study-refresh` and the compare link.
 - Open the pull request from that branch with your own token, so CI starts on it. Read the change, wait for the checks, and merge it by hand.
+- A second run in the same month replaces the branch. If its pull request is open, close it and open it again, so CI starts.
 - The workflow opens no pull request. A pull request of the Actions token starts no workflow, so its necessary checks do not start.
 - `packages/site/src/study.ts` writes the data files and the kept folders. `data/kept-runs.json` names the run of each kept folder.
 - Each run replaces the kept folders of the last run. Git history keeps each earlier run, and `data/kept-runs.json` names its run.
@@ -57,3 +60,5 @@ Write all prose of this repository in the style of ASD-STE100 Simplified Technic
 - A failing cell of the census is a finding. Write it in `docs/ROADMAP.md`. Do not make the band wider because of it.
 - When a run fails, the job `report` opens an issue. Correct the cause, then start the run again with `workflow_dispatch`.
 - `scripts/rules.test.ts` checks the rules of this file about the npm name, the pull requests and the job `report`.
+- The same file checks that the study takes a highways dump run by the rule `jobs`.
+- It also checks that the study does not read the slow set `dense-board`.

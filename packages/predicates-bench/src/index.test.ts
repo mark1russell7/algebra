@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gateLine, type PairedTime } from "@mark1russell7/rigor-bench";
+import { gateLine, gateRecord, type PairedTime } from "@mark1russell7/rigor-bench";
 import { casesFor, checkReads, GROUPS, markdown, predicates, report, robust, SEEDS } from "./index.ts";
 
 describe("the cases", () => {
@@ -27,7 +27,8 @@ describe("the report", () => {
     expect(r.groups[0]!.verdict.outcome).toBe("slower");
     expect(markdown(r)).toContain("## The group random");
     // No speed claim: a slower group is a read, so the check line has nothing to show.
-    expect(checkReads(r)).toEqual([{ case: "random", outcome: "within" }]);
+    expect(checkReads(r)).toEqual([{ case: "random", outcome: "within", value: r.groups[0]?.verdict.interval?.estimate, low: expect.any(Number), high: expect.any(Number), unit: "ratio" }]);
+    expect(gateRecord({ gate: "bench-predicates", at: "2026-12-22T00:00:00Z", cases: checkReads(r) }).cases[0]?.value).toBeCloseTo(3, 1);
     expect(gateLine(checkReads(r), { title: "bench-predicates" })).toBeUndefined();
     const line = gateLine(checkReads(report(ab, aa.slice(0, 5))), { title: "bench-predicates" });
     expect(line).toMatchObject({ outcome: "no read", noReads: { count: 1, cases: ["random"] } });

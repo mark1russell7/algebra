@@ -11,6 +11,12 @@
  */
 import type { Expression } from "@mark1russell7/expression";
 
+/** The source that reads the variable at a position. */
+export type Read = (position: number) => string;
+
+/** The default reader: the item of the array `v`. */
+const fromArray: Read = (position) => `v[${position}]`;
+
 /** This function gives the source of a float literal. The text of a number gives back the same float. */
 function literal(value: number): string {
   return value < 0 ? `(${value})` : String(value);
@@ -22,9 +28,10 @@ function literal(value: number): string {
  *
  * @param doc - The document. A comparison is not an expression, so it is not a part of the corpus.
  * @param variables - The names of the variables, in the order of the values.
+ * @param read - The source that reads the variable at a position. The default reads the array `v`.
  * @returns The statements of the body. The last statement gives the value.
  */
-export function writtenBody(doc: Expression, variables: readonly string[]): string {
+export function writtenBody(doc: Expression, variables: readonly string[], read: Read = fromArray): string {
   const lines: string[] = [];
   let next = 0;
   const local = (code: string): string => {
@@ -40,7 +47,7 @@ export function writtenBody(doc: Expression, variables: readonly string[]): stri
       case "var": {
         const i = position.get(e.value);
         if (i === undefined) throw new RangeError(`The variable ${e.value} has no position.`);
-        return `v[${i}]`;
+        return read(i);
       }
       case "neg":
         return local(`-${write(e.value)}`);
@@ -100,9 +107,10 @@ interface Bounded {
  *
  * @param doc - The document.
  * @param variables - The names of the variables, in the order of the values.
+ * @param read - The source that reads the variable at a position. The default reads the array `v`.
  * @returns The statements of the body. The last statement gives the value and the bound.
  */
-export function boundBody(doc: Expression, variables: readonly string[]): string {
+export function boundBody(doc: Expression, variables: readonly string[], read: Read = fromArray): string {
   const lines: string[] = [];
   let next = 0;
   const value = (code: string): string => {
@@ -143,7 +151,7 @@ export function boundBody(doc: Expression, variables: readonly string[]): string
         if (known !== undefined) return known;
         const i = position.get(e.value);
         if (i === undefined) throw new RangeError(`The variable ${e.value} has no position.`);
-        const made = node(`v[${i}]`, (t) => `${t} - ${t} === 0 ? 0 : Infinity`);
+        const made = node(read(i), (t) => `${t} - ${t} === 0 ? 0 : Infinity`);
         seen.set(e.value, made);
         return made;
       }
@@ -208,6 +216,17 @@ function sqrtError(v, r, er) {
   return !(er <= r) ? Infinity : close(v, er === 0 ? 0 : Math.min(divUp(er, v), Math.sqrt(er)));
 }`;
 
+/**
+ * This function gives the file name of a module of a case of the family `vex`.
+ *
+ * @param name - The name of the case.
+ * @param of - `vex` for the module that Vex prints, and `shared` for the module of `recordModule`.
+ * @returns The file name, beside `written.mjs`.
+ */
+export function moduleFile(name: string, of: "vex" | "shared"): string {
+  return `${name.replaceAll("/", "-")}-${of}.mjs`;
+}
+
 /** One function of the module of the written functions. */
 export interface Written {
   readonly name: string;
@@ -235,6 +254,49 @@ export function writtenModule(cases: readonly Written[]): string {
     "export const boundedOf = (rootError) => ({",
     ...bounded,
     "});",
+    "",
+  ].join("\n");
+}
+
+/**
+ * This function gives the source of a module that operates one document over records, as a module of Vex does. The
+ * module first checks that each record has a number in each field. It exports `written(records)`, which gives the value
+ * of each record. It also exports `boundOf(rootError)`, which gives a function of the records with the value and the
+ * bound of each record.
+ *
+ * @param c - The name, the document and the variables of the case. Each variable is a field of the records.
+ * @returns The source of the module.
+ */
+export function recordModule(c: Written): string {
+  const read: Read = (position) => `x${position}`;
+  const fields = c.variables.map((name) => JSON.stringify(name));
+  const loads = fields.map((name, i) => `  const x${i} = r[${name}];`).join("\n");
+  const test = ['typeof r !== "object"', "r === null", ...fields.map((name) => `typeof r[${name}] !== "number"`)].join(" || ");
+  return [
+    `// The code of ${c.name} over records. src/source.ts of @algebra/expression-bench writes this file.`,
+    BOUND_RULES,
+    "function check(records) {",
+    "  for (let i = 0; i < records.length; i++) {",
+    "    const r = records[i];",
+    `    if (${test}) throw new TypeError(\`the record \${i} has a field that is not a number\`);`,
+    "  }",
+    "}",
+    `function valueOf(r) {\n${loads}\n${writtenBody(c.document, c.variables, read)}\n}`,
+    "export function written(records) {",
+    "  check(records);",
+    "  const out = new Array(records.length);",
+    "  for (let i = 0; i < records.length; i++) out[i] = valueOf(records[i]);",
+    "  return out;",
+    "}",
+    "export const boundOf = (rootError) => {",
+    `function boundedOf(r) {\n${loads}\n${boundBody(c.document, c.variables, read)}\n}`,
+    "  return (records) => {",
+    "    check(records);",
+    "    const out = new Array(records.length);",
+    "    for (let i = 0; i < records.length; i++) out[i] = boundedOf(records[i]);",
+    "    return out;",
+    "  };",
+    "};",
     "",
   ].join("\n");
 }

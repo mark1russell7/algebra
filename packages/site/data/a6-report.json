@@ -3,202 +3,202 @@
     {
       "stage": "float",
       "outcome": "slower",
-      "reason": "The interval of the candidate median over the A/A median is [1.0005, 6.9528]. The interval is above 1.",
-      "medianRatio": 2.5116431403311505,
+      "reason": "The interval of the candidate median over the A/A median is [1.0048, 7.9961]. The interval is above 1.",
+      "medianRatio": 2.622814265662353,
       "families": [
         {
           "family": "small",
           "outcome": "same",
-          "medianRatio": 0.9979839003767634
+          "medianRatio": 1.003582669825703
         },
         {
           "family": "large",
           "outcome": "slower",
-          "medianRatio": 4.3282509862934795
+          "medianRatio": 4.749668334587519
         },
         {
           "family": "well",
           "outcome": "same",
-          "medianRatio": 0.9982769700445315
+          "medianRatio": 1.0034576179847159
         },
         {
           "family": "ill",
           "outcome": "slower",
-          "medianRatio": 99.51048227004776
+          "medianRatio": 114.74516731267644
         },
         {
           "family": "orient-random",
           "outcome": "same",
-          "medianRatio": 1.0001946044131353
+          "medianRatio": 1.000662305052002
         },
         {
           "family": "orient-near",
           "outcome": "slower",
-          "medianRatio": 15.027622826192127
+          "medianRatio": 17.129923287992014
         },
         {
           "family": "incircle-random",
-          "outcome": "faster",
-          "medianRatio": 0.9989946867538564
+          "outcome": "same",
+          "medianRatio": 1.0018710544581888
         },
         {
           "family": "incircle-near",
           "outcome": "slower",
-          "medianRatio": 107.26719539246909
+          "medianRatio": 217.84236734405266
         }
       ]
     },
     {
       "stage": "ball",
       "outcome": "cannot decide",
-      "reason": "The interval of the candidate median over the A/A median is [0.6792, 4.1696]. The interval holds 1 and crosses the margin of 0.05.",
-      "medianRatio": 2.420267950515684,
+      "reason": "The interval of the candidate median over the A/A median is [0.4975, 3.9373]. The interval holds 1 and crosses the margin of 0.05.",
+      "medianRatio": 2.1908281380553873,
       "families": [
         {
           "family": "small",
           "outcome": "cannot decide",
-          "medianRatio": 0.9731174043441477
+          "medianRatio": 0.9618008047924886
         },
         {
           "family": "large",
           "outcome": "slower",
-          "medianRatio": 3.3645547164259066
+          "medianRatio": 3.2004718241069514
         },
         {
           "family": "well",
           "outcome": "faster",
-          "medianRatio": 0.4477154161586101
+          "medianRatio": 0.24197913206217941
         },
         {
           "family": "ill",
           "outcome": "slower",
-          "medianRatio": 29.774002066575903
+          "medianRatio": 28.00638981030417
         },
         {
           "family": "orient-random",
           "outcome": "faster",
-          "medianRatio": 0.6108968084638573
+          "medianRatio": 0.494080113432656
         },
         {
           "family": "orient-near",
           "outcome": "slower",
-          "medianRatio": 7.402943650207552
+          "medianRatio": 7.110217812709068
         },
         {
           "family": "incircle-random",
           "outcome": "faster",
-          "medianRatio": 0.5060987477400142
+          "medianRatio": 0.22103514202329952
         },
         {
           "family": "incircle-near",
           "outcome": "slower",
-          "medianRatio": 48.90840716864386
+          "medianRatio": 45.38210075683616
         }
       ]
     },
     {
       "stage": "interval",
       "outcome": "cannot decide",
-      "reason": "The interval of the candidate median over the A/A median is [0.2025, 2.7813]. The interval holds 1 and crosses the margin of 0.05.",
-      "medianRatio": 1.6729081354225341,
+      "reason": "The interval of the candidate median over the A/A median is [0.183, 2.6426]. The interval holds 1 and crosses the margin of 0.05.",
+      "medianRatio": 1.6731611593688944,
       "families": [
         {
           "family": "small",
           "outcome": "faster",
-          "medianRatio": 0.720279289938339
+          "medianRatio": 0.7100847115227251
         },
         {
           "family": "large",
           "outcome": "slower",
-          "medianRatio": 2.700175332954867
+          "medianRatio": 2.5270461634003416
         },
         {
           "family": "well",
           "outcome": "faster",
-          "medianRatio": 0.15076112081747614
+          "medianRatio": 0.08683579155756156
         },
         {
           "family": "ill",
           "outcome": "slower",
-          "medianRatio": 9.422497941082906
+          "medianRatio": 8.916117432989827
         },
         {
           "family": "orient-random",
           "outcome": "faster",
-          "medianRatio": 0.20168837421654484
+          "medianRatio": 0.18057506891038408
         },
         {
           "family": "orient-near",
           "outcome": "slower",
-          "medianRatio": 3.336878373648312
+          "medianRatio": 3.2254295195809757
         },
         {
           "family": "incircle-random",
           "outcome": "faster",
-          "medianRatio": 0.1577134094486897
+          "medianRatio": 0.07125696509032989
         },
         {
           "family": "incircle-near",
           "outcome": "slower",
-          "medianRatio": 15.866464538443452
+          "medianRatio": 14.573854584855168
         }
       ]
     },
     {
       "stage": "exact",
       "outcome": "faster",
-      "reason": "The interval of the candidate median over the A/A median is [0.0321, 0.6563]. The interval is below 1.",
-      "medianRatio": 0.2771315317782472,
+      "reason": "The interval of the candidate median over the A/A median is [0.0249, 0.6558]. The interval is below 1.",
+      "medianRatio": 0.2675495664005384,
       "families": [
         {
           "family": "small",
           "outcome": "cannot decide",
-          "medianRatio": 0.06518008812544042
+          "medianRatio": 0.07683092106809322
         },
         {
           "family": "large",
           "outcome": "cannot decide",
-          "medianRatio": 1.0561245125908474
+          "medianRatio": 1.0105670303405543
         },
         {
           "family": "well",
           "outcome": "faster",
-          "medianRatio": 0.0026761403139871553
+          "medianRatio": 0.002043348042797953
         },
         {
           "family": "ill",
           "outcome": "slower",
-          "medianRatio": 1.185277452004305
+          "medianRatio": 1.2059190514384985
         },
         {
           "family": "orient-random",
           "outcome": "faster",
-          "medianRatio": 0.014912305863961245
+          "medianRatio": 0.01443973369492632
         },
         {
           "family": "orient-near",
           "outcome": "faster",
-          "medianRatio": 0.3293545375362037
+          "medianRatio": 0.32159080046700617
         },
         {
           "family": "incircle-random",
           "outcome": "faster",
-          "medianRatio": 0.01364810722501815
+          "medianRatio": 0.006418469691349911
         },
         {
           "family": "incircle-near",
           "outcome": "faster",
-          "medianRatio": 0.7020928166772642
+          "medianRatio": 0.702190436259915
         }
       ]
     }
   ],
   "model": {
     "cost": {
-      "float": 14.576732381185268,
-      "ball": 27.920677842934328,
-      "interval": 76.94297629533598,
-      "exact": 858.8778230042051
+      "float": 9.61180648803711,
+      "ball": 22.76961132231241,
+      "interval": 59.796951228405014,
+      "exact": 651.3292581681169
     },
     "shares": [
       {
@@ -522,7 +522,7 @@
         "interval",
         "exact"
       ],
-      "expectedCost": 293.0470602864325
+      "expectedCost": 221.41284506801838
     },
     {
       "question": "abs 1e-9",
@@ -531,7 +531,7 @@
         "interval",
         "exact"
       ],
-      "expectedCost": 262.4973427752054
+      "expectedCost": 198.1875440862113
     },
     {
       "question": "rel 1e-12",
@@ -540,7 +540,7 @@
         "interval",
         "exact"
       ],
-      "expectedCost": 354.246058925885
+      "expectedCost": 267.9092698251283
     },
     {
       "question": "rel 0",
@@ -548,7 +548,7 @@
         "interval",
         "exact"
       ],
-      "expectedCost": 750.4575191394538
+      "expectedCost": 570.5561253582857
     }
   ]
 }

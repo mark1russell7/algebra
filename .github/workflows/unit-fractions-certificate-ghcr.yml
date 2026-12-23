@@ -1,0 +1,160 @@
+# A stored ledger in the container registry of GitHub (GHCR), addressed by its digest. The push job takes the zip of an
+# artifact of unit-fractions.yml, checks its SHA-256 against the digest that the artifacts API stored at upload, and pushes it
+# as one OCI blob, so the registry address of the certificate is the SHA-256 of its zip. A tag that exists already is not
+# pushed again: each ledger has one version. Then 3 jobs, each on a new runner, pull the blob by its digest, check the digest,
+# and run check-ledger on it as unit-fractions-certificate.yml does. The log gives the time of the push, of each pull and of
+# each check. The package stays private until its owner changes it: each pull here uses the GITHUB_TOKEN of the run.
+# Start it with: gh workflow run unit-fractions-certificate-ghcr.yml -R mark1russell7/algebra -f run=<run id> -f name=unit-fractions-4-840-1000000000
+name: Unit fractions certificate in GHCR
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The id of a run of unit-fractions.yml
+        required: true
+      name:
+        description: The name of its artifact, unit-fractions-<K>-<M>-<last>
+        required: true
+
+permissions:
+  contents: read
+
+# One run for each stored ledger at a time. A second start with the same inputs waits for the first.
+concurrency:
+  group: unit-fractions-certificate-ghcr-${{ inputs.run }}-${{ inputs.name }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUN: ${{ inputs.run }}
+  NAME: ${{ inputs.name }}
+  PACKAGE: unit-fractions-certificates
+
+jobs:
+  push:
+    name: The push of a stored ledger to GHCR
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    outputs:
+      digest: ${{ steps.zip.outputs.digest }}
+      bytes: ${{ steps.zip.outputs.bytes }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: The inputs
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::The input run is not the id of a run."; exit 1; }
+          [[ "$NAME" =~ ^unit-fractions-[0-9]+-[0-9]+-[0-9]+$ ]] || { echo "::error::The input name is not the name of an artifact of unit-fractions.yml."; exit 1; }
+      # The zip of the artifact, as stored: its digest must be the digest that the artifacts API stored at upload.
+      - name: The zip of the artifact
+        id: zip
+        run: |
+          # certificate: the zip
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions"
+          art="$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/$RUN/artifacts?name=$NAME")"
+          id="$(jq -r '.artifacts[0].id // empty' <<<"$art")"
+          digest="$(jq -r '.artifacts[0].digest // empty' <<<"$art")"
+          [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::Run $RUN has no artifact $NAME with a digest."; exit 1; }
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -o certificate.zip "$api/artifacts/$id/zip"
+          got="sha256:$(sha256sum certificate.zip | cut -d' ' -f1)"
+          [[ "$got" == "$digest" ]] || { echo "::error::The zip digest $got is not the stored digest $digest."; exit 1; }
+          bytes="$(wc -c < certificate.zip)"
+          echo "The zip of artifact $id: $digest, $bytes bytes."
+          { echo "digest=$digest"; echo "bytes=$bytes"; echo "artifact=$id"; } >> "$GITHUB_OUTPUT"
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+      - name: The sign-in to GHCR
+        run: printf '%s' "$GH_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: The push of the zip
+        env:
+          DIGEST: ${{ steps.zip.outputs.digest }}
+        run: |
+          # certificate: the push
+          ref="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$PACKAGE:$NAME"
+          if oras manifest fetch "$ref" > manifest.json 2> /dev/null; then
+            echo "The tag $NAME exists: no second version."
+          else
+            oras push "$ref" --artifact-type application/vnd.unit-fractions.ledger.v1+zip \
+              --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --annotation "org.opencontainers.image.description=The ledger of $NAME, from run $RUN" \
+              "certificate.zip:application/zip"
+            oras manifest fetch "$ref" > manifest.json
+          fi
+          layer="$(jq -r '.layers[0].digest' manifest.json)"
+          [[ "$layer" == "$DIGEST" ]] || { echo "::error::The blob of $ref is $layer, not $DIGEST."; exit 1; }
+          echo "The blob of $ref is $layer."
+      - name: The summary
+        env:
+          DIGEST: ${{ steps.zip.outputs.digest }}
+          BYTES: ${{ steps.zip.outputs.bytes }}
+          ARTIFACT: ${{ steps.zip.outputs.artifact }}
+        run: |
+          {
+            echo "## The push of a stored ledger to GHCR: run $RUN, $NAME"
+            echo
+            echo "| Blob | Digest | Bytes | Artifact |"
+            echo "| --- | --- | --- | --- |"
+            echo "| \`ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$PACKAGE:$NAME\` | \`$DIGEST\` | $BYTES | $ARTIFACT |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  pull:
+    name: The check of a ledger pulled from GHCR (${{ matrix.repeat }})
+    needs: push
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        repeat: [1, 2, 3]
+    env:
+      DIGEST: ${{ needs.push.outputs.digest }}
+      BYTES: ${{ needs.push.outputs.bytes }}
+      REPEAT: ${{ matrix.repeat }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+      - name: The sign-in to GHCR
+        run: printf '%s' "$GH_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: The pull of the blob
+        run: |
+          # certificate: the pull
+          oras blob fetch "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$PACKAGE@$DIGEST" --output certificate.zip
+      - name: The digest of the pulled blob
+        run: |
+          got="sha256:$(sha256sum certificate.zip | cut -d' ' -f1)"
+          echo "SHA256 digest of the pulled blob is ${got#sha256:}, $(wc -c < certificate.zip) bytes."
+          [[ "$got" == "$DIGEST" && "$(wc -c < certificate.zip)" == "$BYTES" ]] || { echo "::error::The pulled blob is $got, not $DIGEST."; exit 1; }
+          unzip -q certificate.zip -d out
+      # The same environment as the verify gate of canon: the absolute path of node, and no PATH and no HOME.
+      - name: The check of the ledger
+        run: |
+          NODE="$(command -v node)"
+          env -i TZ=UTC LC_ALL=C "$NODE" packages/integer/scripts/unit-fractions.ts check-ledger "$(cat out/ledger-input.json)" < out/ledger.txt
+      - name: The summary
+        run: |
+          {
+            echo "## The check of a ledger pulled from GHCR: run $RUN, $NAME, repeat $REPEAT"
+            echo
+            echo "Commit: \`$GITHUB_SHA\`. Node: \`$(node --version)\`. Blob: \`$DIGEST\`."
+            echo
+            echo "| Output | sha256 | Bytes |"
+            echo "| --- | --- | --- |"
+            echo "| \`ledger.txt\` | \`$(sha256sum out/ledger.txt | cut -d" " -f1)\` | $(wc -c < out/ledger.txt) |"
+          } >> "$GITHUB_STEP_SUMMARY"

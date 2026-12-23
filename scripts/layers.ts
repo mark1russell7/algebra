@@ -20,12 +20,12 @@ export interface Layer {
  * Their imports from npm obey the same rule.
  */
 export const LAYERS: readonly Layer[] = [
-  { level: 1, name: "numbers", packages: ["@mark1russell7/rational", "@algebra/bigfloat", "@mark1russell7/interval", "@mark1russell7/quantity"] },
+  { level: 1, name: "numbers", packages: ["@mark1russell7/rational", "@mark1russell7/integer", "@algebra/bigfloat", "@mark1russell7/interval", "@mark1russell7/quantity"] },
   { level: 2, name: "random", packages: ["@mark1russell7/rigor-generators"] },
   { level: 3, name: "structures", packages: ["@mark1russell7/structures"] },
   { level: 4, name: "probability", packages: [] },
   { level: 5, name: "statistics", packages: ["@mark1russell7/rigor-statistics"] },
-  { level: 6, name: "expressions", packages: ["@mark1russell7/expression", "@algebra/polynomial", "@algebra/evaluator-select"] },
+  { level: 6, name: "expressions", packages: ["@mark1russell7/expression", "@algebra/polynomial", "@algebra/evaluator-select", "@mark1russell7/linear"] },
   { level: 7, name: "geometry checks", packages: ["@mark1russell7/predicates", "@mark1russell7/predicate-census"] },
   {
     level: 8,
@@ -35,6 +35,7 @@ export const LAYERS: readonly Layer[] = [
       "@algebra/bigfloat-bench",
       "@algebra/evaluator-bench",
       "@algebra/expression-bench",
+      "@algebra/integer-bench",
       "@algebra/polynomial-bench",
       "@algebra/predicates-bench",
       "@algebra/rational-bench",

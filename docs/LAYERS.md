@@ -20,20 +20,20 @@ The lowest layer is first.
 
 | Layer | Contents | Packages on 2026-11-09 | Packages from 2026-11-21 | Later items |
 | --- | --- | --- | --- | --- |
-| 1 numbers | Exact numbers and bounded numbers: rationals, floats with a selected precision, amounts with units. | `@mark1russell7/rational`, `@algebra/bigfloat`, `@mark1russell7/interval` (A21) | `@mark1russell7/quantity`, moved from systems (A18) | none |
+| 1 numbers | Exact numbers and bounded numbers: integers with modular arithmetic, rationals, floats with a selected precision, amounts with units. | `@mark1russell7/rational`, `@algebra/bigfloat`, `@mark1russell7/interval` (A21) | `@mark1russell7/quantity`, moved from systems (A18) | A33: `@mark1russell7/integer` |
 | 2 random | Seeded random numbers, seeds from names, draws and input families. | none | `@mark1russell7/rigor-generators`, from rigor | none |
 | 3 structures | Monoid, group, ring, field, order and lattice as data, with law tests. | `@algebra/structures` | `@mark1russell7/structures`, the home of the structures for each repository | A25: the core interfaces, in the entry `.` with no imports |
 | 4 probability | Distributions as structures, with law tests. | none | none | A23: distributions |
 | 5 statistics | Quantiles, means, tests, bootstrap intervals and calibration. | none | `@mark1russell7/rigor-statistics`, from rigor | A20: summaries as monoids. A22: results with error bounds. |
-| 6 expressions | Expression documents, the evaluators and the cost and error model. | `@mark1russell7/expression`, `@algebra/polynomial`, `@algebra/evaluator-select` | none | none |
+| 6 expressions | Expression documents, the evaluators, the cost and error model, and exact linear algebra. | `@mark1russell7/expression`, `@algebra/polynomial`, `@algebra/evaluator-select` | `@mark1russell7/linear` (A30) | none |
 | 7 geometry checks | Exact geometric predicates and the census of their real inputs. | `@mark1russell7/predicates`, `@mark1russell7/predicate-census` | none | none |
-| 8 tools | The corpus, the benches and the site. These packages are private. | `@algebra/expression-corpus`, the 6 bench packages, `@algebra/site` | none | none |
+| 8 tools | The corpus, the benches and the site. These packages are private. | `@algebra/expression-corpus`, the 7 bench packages, `@algebra/site` | none | none |
 
 ## Why this order
 
-The order of the strategist is numbers, structures, expressions, geometry checks, probability and statistics. This plan changes the order in 3 places. The imports of today are the reason.
+The order of the maintainer is numbers, structures, expressions, geometry checks, probability and statistics. This plan changes the order in 3 places. The imports of today are the reason.
 
-- Random is a layer of its own, below structures. The entries `./laws` and `./catalog` of `@mark1russell7/structures` draw the values of their law tests with `Random` of rigor-generators. The core entry imports no package. `@mark1russell7/expression` draws its random expressions with `mulberry32`. In the order of the strategist, these imports go up.
+- Random is a layer of its own, below structures. The entries `./laws` and `./catalog` of `@mark1russell7/structures` draw the values of their law tests with `Random` of rigor-generators. The core entry imports no package. `@mark1russell7/expression` draws its random expressions with `mulberry32`. In the order of the maintainer, these imports go up.
 - Probability and statistics are below expressions. Then the cost and error model of `@algebra/evaluator-select` can use statistics at run time, for example the median of a cost. Statistics does not use expressions.
 - A21 moves the intervals and the balls from `@mark1russell7/expression` to `@mark1russell7/interval` in the layer numbers. Then statistics with error bounds (A22) can use them.
 
@@ -51,22 +51,24 @@ Each runtime import between the packages goes to the same layer or to a lower la
 
 | Package | Layer | Runtime imports in the repository |
 | --- | --- | --- |
-| `@mark1russell7/rational` | 1 | none |
+| `@mark1russell7/rational` | 1 | integer (1) |
+| `@mark1russell7/integer` | 1 | none |
 | `@algebra/bigfloat` | 1 | rational (1) |
 | `@mark1russell7/quantity` | 1 | rational (1) |
 | `@mark1russell7/interval` | 1 | none |
 | `@mark1russell7/rigor-generators` | 2 | none |
 | `@mark1russell7/structures` | 3 | the core: none. `./laws`: rigor-generators (2). `./catalog`: rational (1), rigor-generators (2) |
 | `@mark1russell7/rigor-statistics` | 5 | rigor-generators (2) |
-| `@mark1russell7/expression` | 6 | rational (1), bigfloat (1), interval (1), rigor-generators (2) |
-| `@algebra/polynomial` | 6 | rational (1), expression (6) |
+| `@mark1russell7/expression` | 6 | rational (1), bigfloat (1), interval (1), rigor-generators (2), structures (3) |
+| `@algebra/polynomial` | 6 | integer (1), rational (1), expression (6) |
 | `@algebra/evaluator-select` | 6 | rational (1), bigfloat (1), expression (6) |
+| `@mark1russell7/linear` | 6 | rational (1) |
 | `@mark1russell7/predicates` | 7 | none |
 | `@mark1russell7/predicate-census` | 7 | expression (6), predicates (7) |
 | `@algebra/expression-corpus` | 8 | rational (1), rigor-generators (2), expression (6), predicates (7) |
-| The 6 bench packages and `@algebra/site` | 8 | packages of the layers 1 to 8 |
+| The 7 bench packages and `@algebra/site` | 8 | packages of the layers 1 to 8 |
 
-Seven test imports go up. `@mark1russell7/rational` and `@algebra/bigfloat` use rigor-generators in their tests. `@mark1russell7/interval` uses rigor-generators and rigor-statistics in its tests. `@algebra/evaluator-select` uses the corpus and the predicates. `@algebra/polynomial` uses the corpus.
+Eight test imports go up. `@mark1russell7/rational` and `@algebra/bigfloat` use rigor-generators in their tests. `@mark1russell7/integer` uses rigor-generators. The second check of its families is a test of `@algebra/polynomial`, because rational imports integer at run time. `@mark1russell7/interval` uses rigor-generators and rigor-statistics in its tests. `@algebra/evaluator-select` uses the corpus and the predicates. `@algebra/polynomial` uses the corpus.
 
 ## The moves of 2026-11-21
 
@@ -91,7 +93,7 @@ The tool of item A17 examines each moved package. The tool is the command `move-
 - The report of a kept bench run, made again from its raw records, is byte-equal. This line is for rigor-statistics.
 - The `repository` field and the provenance of the release name `mark1russell7/math`.
 
-After the gate, the old folder goes, with no copy. The role systems removes quantity. The strategist removes the folders of rigor and changes the npm trust.
+After the gate, the old folder goes, with no copy. The role systems removes quantity. The maintainer removes the folders of rigor and changes the npm trust.
 
 ## The items
 

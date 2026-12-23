@@ -73,18 +73,29 @@ const EQ = 13;
 /** The size of one instruction in the code: the operation, the result register and two operands. */
 const WIDTH = 4;
 
+/** The name of an operation of a tape, or `WIDTH`, the size of one instruction. */
+export type TapeOp = "VAR" | "ADD" | "SUB" | "MUL" | "DIV" | "NEG" | "LEAST" | "MOST" | "ONE" | "SQRT" | "ROOT" | "LT" | "LE" | "EQ" | "WIDTH";
+
+/** The numbers of the float operations of a tape, for a reader of its code. */
+export const TAPE_OPS: Readonly<Record<TapeOp, number>> = { VAR, ADD, SUB, MUL, DIV, NEG, LEAST, MOST, ONE, SQRT, ROOT, LT, LE, EQ, WIDTH };
+
 /** The operations of the kinds with two parts or a list of parts. */
 const BINARY: Partial<Readonly<Record<KindName, number>>> = { add: ADD, sub: SUB, mul: MUL, div: DIV, min: LEAST, max: MOST, lt: LT, le: LE, eq: EQ };
 
 /** A tape: the code, the first values of the registers and the register of the result. */
-interface Tape {
+export interface Tape {
   readonly code: Int32Array;
   readonly values: Float64Array;
   readonly root: number;
 }
 
-/** This function flattens a tree. A literal has a register with its value and no instruction. */
-function flatten(tree: TapeTree): Tape {
+/**
+ * This function flattens a tree. A literal has a register with its value and no instruction.
+ *
+ * @param tree - The tree of the verb `tape`.
+ * @returns The tape of the tree.
+ */
+export function flatten(tree: TapeTree): Tape {
   const code: number[] = [];
   const first: number[] = [];
   const positions = new Map<number, number>();

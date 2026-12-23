@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { type CostModel, select, type Selection } from "@algebra/evaluator-select";
 import { corpusCase } from "@algebra/expression-corpus";
-import { gateLine, type PairedTime } from "@mark1russell7/rigor-bench";
+import { gateLine, gateRecord, type PairedTime } from "@mark1russell7/rigor-bench";
 import { describe, expect, it } from "vitest";
 import { ARMS, checkReads, corpusCaseOf, errorRecords, familyOf, markdown, type Meta, QUESTIONS, questionOf, report, runOf, stitchedFails } from "./index.ts";
 
@@ -45,7 +45,7 @@ describe("the report", () => {
     expect(r.selections.length).toBe(QUESTIONS.length);
     expect(markdown(r)).toContain("| exact | faster |");
     // No speed claim: a slower stage is a read, so the check line has nothing to show.
-    expect(checkReads(r)).toContainEqual({ case: "float", outcome: "within" });
+    expect(checkReads(r)).toContainEqual({ case: "float", outcome: "within", value: r.pairs.find((p) => p.stage === "float")?.medianRatio, unit: "ratio" });
     expect(gateLine(checkReads(r), { title: "bench-select" })).toBeUndefined();
   });
 
@@ -54,9 +54,11 @@ describe("the report", () => {
     const metas: Meta[] = ["exact", "aa"].flatMap((pair) => names.map((n) => ({ case: n, pair, count: 10, nodes: 5, points: 64 })));
     const r = report(records, metas, []);
     expect(checkReads(r)).toEqual([
-      { case: "exact", outcome: "cannot decide" },
-      { case: "exact well", outcome: "cannot decide" },
+      { case: "exact", outcome: "cannot decide", value: r.pairs[0]?.medianRatio, unit: "ratio" },
+      { case: "exact well", outcome: "cannot decide", value: r.pairs[0]?.families[0]?.medianRatio, unit: "ratio" },
     ]);
+    // A no-read keeps its ratio in the gate record.
+    expect(gateRecord({ gate: "bench-select", at: "2026-12-22T00:00:00Z", cases: checkReads(r) })).toMatchObject({ outcome: "no read", cases: [{ value: expect.closeTo(0.1, 1) }, {}] });
     expect(gateLine(checkReads(r), { title: "bench-select" })).toMatchObject({ outcome: "no read", noReads: { count: 2 } });
   });
 });

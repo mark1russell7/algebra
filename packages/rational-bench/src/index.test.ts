@@ -1,5 +1,5 @@
 import * as fresh from "@mark1russell7/rational";
-import { type PairedTime, firstArm, gateLine } from "@mark1russell7/rigor-bench";
+import { type PairedTime, firstArm, gateLine, gateRecord, gateRecordMargin } from "@mark1russell7/rigor-bench";
 import { describe, expect, it } from "vitest";
 import { casesFor, checkReads, markdown, report } from "./index.ts";
 import * as old from "./old-rational.ts";
@@ -59,5 +59,9 @@ describe("the report", () => {
     expect(r.cases.find((c) => c.case === "case-0")?.outcome).toBe("beyond");
     const line = gateLine(checkReads(r), { title: "bench (A2)" });
     expect(line).toMatchObject({ outcome: "block", level: "warning", total: 7, blocks: { count: 1, cases: ["case-0"] } });
+    // The gate record has the ratio, the interval and the limit of each case of the claim. The case above the limit has a negative margin.
+    const record = gateRecord({ gate: "bench-rational", at: "2026-12-22T00:00:00Z", cases: checkReads(r) });
+    expect(record.cases[0]).toMatchObject({ case: "case-0", outcome: "beyond", limit: 2, unit: "ratio", value: r.cases[0]?.ratio });
+    expect(gateRecordMargin(record)).toBeLessThan(0);
   });
 });

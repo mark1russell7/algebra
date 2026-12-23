@@ -15,15 +15,19 @@
   "devDependencies": {
     "@mark1russell7/cue": "^2.1.1",
     "@types/node": "^26.6.5",
-    "@vitest/coverage-v8": "^5.0.5",
+    "@vitest/coverage-v8": "^5.0.3",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   },
   "dependencies": {
     "@algebra/expression-corpus": "workspace:*",
     "@mark1russell7/expression": "workspace:*",
-    "@mark1russell7/rigor-bench": "^0.2.30",
-    "@mark1russell7/rigor-generators": "^0.1.8",
-    "@mark1russell7/rigor-statistics": "^0.1.2"
+    "@mark1russell7/rigor-bench": "^0.3.34",
+    "@mark1russell7/rigor-generators": "^0.2.0",
+    "@mark1russell7/rigor-statistics": "^0.2.1",
+    "@mark1russell7/text": "^0.0.40",
+    "@mark1russell7/vex": "^0.20.5",
+    "@mark1russell7/vex-compiler": "^0.20.5",
+    "@mark1russell7/vex-domains": "^0.20.5"
   }
 }
