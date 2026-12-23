@@ -1,5 +1,11 @@
 # @mark1russell7/rational
 
+## 0.1.7
+
+### Patch Changes
+
+- 6d37cea: The fields of the records `Rational`, `SignResult` and `SegmentIntersection` have a text each. A tool that is made from the types of the package shows these texts to its user. The behaviour does not change.
+
 ## 0.1.6
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @mark1russell7/linear
 
+## 0.1.8
+
+### Patch Changes
+
+- Updated dependencies [6d37cea]
+  - @mark1russell7/rational@0.1.7
+
 ## 0.1.7
 
 ### Patch Changes
