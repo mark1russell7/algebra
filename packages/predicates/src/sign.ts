@@ -16,7 +16,9 @@ export type Stage = "filter" | "exact";
 
 /** The result of a sign predicate: the exact sign and the stage that decided it. */
 export interface SignResult {
+  /** The exact sign: `-1`, `0` or `1`. */
   readonly sign: Sign;
+  /** The stage that decided the sign: `filter` is the float filter, and `exact` is the exact stage. */
   readonly stage: Stage;
 }
 

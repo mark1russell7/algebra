@@ -19,6 +19,7 @@ export type SegmentRelation = "disjoint" | "cross" | "touch" | "overlap";
 
 /** The result of `classifySegments`. */
 export interface SegmentIntersection {
+  /** The relation of the two segments: `disjoint`, `cross`, `touch` or `overlap`. */
   readonly relation: SegmentRelation;
   /**
    * The value is `true` when the four points are on one line. Then the comparisons of the floats give the relation. A

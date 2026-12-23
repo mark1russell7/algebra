@@ -9,7 +9,9 @@ import { gcd } from "@mark1russell7/integer";
  * Zero is `0 / 1`. The functions of this module make only values of this form.
  */
 export interface Rational {
+  /** The numerator. It has the sign of the value. */
   readonly n: bigint;
+  /** The denominator. It is above 0, and it has no common factor with the numerator. */
   readonly d: bigint;
 }
 
