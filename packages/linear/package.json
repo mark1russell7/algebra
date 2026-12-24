@@ -65,7 +65,7 @@
     "@mark1russell7/rational": "workspace:*"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^2.1.1",
+    "@mark1russell7/cue": "^6.0.0",
     "@types/node": "^26.6.5",
     "@vitest/coverage-v8": "^5.0.3",
     "fast-check": "^5.0.0",
