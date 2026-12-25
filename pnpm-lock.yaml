@@ -787,6 +787,37 @@ importers:
         specifier: ^5.0.3
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
 
+  packages/quantity:
+    dependencies:
+      '@mark1russell7/rational':
+        specifier: workspace:^
+        version: link:../rational
+    devDependencies:
+      '@mark1russell7/cue':
+        specifier: ^2.1.1
+        version: 2.1.6
+      '@mark1russell7/rigor-generators':
+        specifier: ^0.1.8
+        version: 0.1.19
+      '@types/node':
+        specifier: ^26.6.4
+        version: 26.6.12
+      '@vitest/coverage-v8':
+        specifier: ^5.0.3
+        version: 5.1.2(vitest@5.1.2)
+      tsdown:
+        specifier: ^0.23.4
+        version: 0.23.11(publint@0.3.25)(tsx@4.23.16)(typescript@7.1.2)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.0.3
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
+      zod:
+        specifier: ^4.6.6
+        version: 4.6.7
+
   packages/rational:
     dependencies:
       '@mark1russell7/integer':
