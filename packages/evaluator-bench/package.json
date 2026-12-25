@@ -26,6 +26,6 @@
     "@mark1russell7/rational": "workspace:*",
     "@mark1russell7/rigor-bench": "^0.3.34",
     "@mark1russell7/rigor-statistics": "^0.2.1",
-    "@mark1russell7/text": "^0.0.40"
+    "@mark1russell7/text": "^0.0.51"
   }
 }
