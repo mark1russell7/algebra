@@ -198,8 +198,8 @@ importers:
         specifier: ^0.70.1
         version: 0.70.1
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@mark1russell7/ste-lint':
         specifier: ^0.12.0
         version: 0.12.1
@@ -235,8 +235,8 @@ importers:
         version: link:../rational
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.13
@@ -284,8 +284,8 @@ importers:
         version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -324,8 +324,8 @@ importers:
         version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -355,8 +355,8 @@ importers:
         specifier: workspace:*
         version: link:../expression-corpus
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@mark1russell7/predicates':
         specifier: workspace:*
         version: link:../predicates
@@ -401,8 +401,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
         version: 0.2.50
@@ -450,8 +450,8 @@ importers:
         version: 0.20.5(zod@4.6.7)
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -481,8 +481,8 @@ importers:
         version: 0.2.13
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
         version: 0.2.50
@@ -502,8 +502,8 @@ importers:
   packages/integer:
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.13
@@ -539,8 +539,8 @@ importers:
         version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -557,8 +557,8 @@ importers:
   packages/interval:
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@mark1russell7/rational':
         specifier: workspace:*
         version: link:../rational
@@ -591,8 +591,8 @@ importers:
         version: link:../rational
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -631,8 +631,8 @@ importers:
         specifier: workspace:*
         version: link:../expression-corpus
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.13
@@ -677,8 +677,8 @@ importers:
         version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -711,8 +711,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -729,8 +729,8 @@ importers:
   packages/predicates:
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@mark1russell7/expression':
         specifier: workspace:*
         version: link:../expression
@@ -772,8 +772,8 @@ importers:
         version: 3.0.3
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -794,8 +794,8 @@ importers:
         version: link:../integer
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.13
@@ -828,8 +828,8 @@ importers:
         version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -868,8 +868,8 @@ importers:
         version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@mark1russell7/site-pages':
         specifier: ^0.9.2
         version: 0.9.9
@@ -899,8 +899,8 @@ importers:
         version: 0.2.13
     devDependencies:
       '@mark1russell7/cue':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^7.0.0
+        version: 7.0.0
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -1245,8 +1245,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/cue@6.0.0':
-    resolution: {integrity: sha512-9G9pzTlK+FQNNrMU+PTS3exkVLnd+VBPyXKgYzRYzmJrn1+RMlaqthfqgFF3TYcZJEs/ITXObP84QV+aEGMzLw==}
+  '@mark1russell7/cue@7.0.0':
+    resolution: {integrity: sha512-p2FkMMj4ca/SYSn3Hlu+o+G9U4JAbDdm2gxtktqXiqqky0xAzpvjw22Pqc3KGE/lNait5KkRBCmSbyf9kMUhxw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1414,10 +1414,6 @@ packages:
 
   '@mark1russell7/text@0.0.40':
     resolution: {integrity: sha512-YwqEX0rKmUx0FZxwn3iXZ1N9VLdpnnix8VTYAaRowHGalpP39bYttUARkUDxWepuI3tN6kmUa2IUwLfz5lXO2g==}
-    engines: {node: '>=22.12'}
-
-  '@mark1russell7/text@0.0.49':
-    resolution: {integrity: sha512-bSJUWM2fm7aY2WY00yisaV1zHezZCTqlHJG6tNooBeQ4AEroqbcrj6nBckpNkTwjCvyKC82pE9iOzb+LBioQDg==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.51':
@@ -2824,9 +2820,9 @@ snapshots:
       acorn: 8.19.2
       yaml: 2.9.1
 
-  '@mark1russell7/cue@6.0.0':
+  '@mark1russell7/cue@7.0.0':
     dependencies:
-      '@mark1russell7/text': 0.0.49
+      '@mark1russell7/text': 0.0.51
 
   '@mark1russell7/files@0.0.13': {}
 
@@ -2897,8 +2893,6 @@ snapshots:
   '@mark1russell7/text@0.0.30': {}
 
   '@mark1russell7/text@0.0.40': {}
-
-  '@mark1russell7/text@0.0.49': {}
 
   '@mark1russell7/text@0.0.51': {}
 
