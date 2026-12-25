@@ -239,7 +239,7 @@ importers:
         version: 6.0.0
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
-        version: 0.2.10
+        version: 0.2.13
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -274,11 +274,11 @@ importers:
         specifier: workspace:*
         version: link:../rational
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.34
-        version: 0.3.38(esbuild@0.28.2)
+        specifier: ^0.5.7
+        version: 0.5.7(esbuild@0.28.2)
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
-        version: 0.2.45
+        version: 0.2.50
       '@mark1russell7/text':
         specifier: ^0.0.51
         version: 0.0.51
@@ -314,11 +314,11 @@ importers:
         specifier: workspace:*
         version: link:../rational
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.34
-        version: 0.3.38(esbuild@0.28.2)
+        specifier: ^0.5.7
+        version: 0.5.7(esbuild@0.28.2)
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
-        version: 0.2.45
+        version: 0.2.50
       '@mark1russell7/text':
         specifier: ^0.0.51
         version: 0.0.51
@@ -392,7 +392,7 @@ importers:
         version: link:../rational
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
-        version: 0.2.10
+        version: 0.2.13
       '@mark1russell7/structures':
         specifier: workspace:*
         version: link:../structures
@@ -405,7 +405,7 @@ importers:
         version: 6.0.0
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
-        version: 0.2.45
+        version: 0.2.50
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -428,14 +428,14 @@ importers:
         specifier: workspace:*
         version: link:../expression
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.34
-        version: 0.3.38(esbuild@0.28.2)
+        specifier: ^0.5.7
+        version: 0.5.7(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
-        version: 0.2.10
+        version: 0.2.13
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
-        version: 0.2.45
+        version: 0.2.50
       '@mark1russell7/text':
         specifier: ^0.0.51
         version: 0.0.51
@@ -478,14 +478,14 @@ importers:
         version: link:../rational
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
-        version: 0.2.10
+        version: 0.2.13
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^6.0.0
         version: 6.0.0
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
-        version: 0.2.45
+        version: 0.2.50
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -506,7 +506,7 @@ importers:
         version: 6.0.0
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
-        version: 0.2.10
+        version: 0.2.13
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -529,11 +529,11 @@ importers:
         specifier: workspace:*
         version: link:../integer
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.34
-        version: 0.3.38(esbuild@0.28.2)
+        specifier: ^0.5.7
+        version: 0.5.7(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
-        version: 0.2.10
+        version: 0.2.13
       '@mark1russell7/text':
         specifier: ^0.0.51
         version: 0.0.51
@@ -564,10 +564,10 @@ importers:
         version: link:../rational
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
-        version: 0.2.10
+        version: 0.2.13
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
-        version: 0.2.45
+        version: 0.2.50
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -635,7 +635,7 @@ importers:
         version: 6.0.0
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
-        version: 0.2.10
+        version: 0.2.13
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -664,14 +664,14 @@ importers:
         specifier: workspace:*
         version: link:../rational
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.34
-        version: 0.3.38(esbuild@0.28.2)
+        specifier: ^0.5.7
+        version: 0.5.7(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
-        version: 0.2.10
+        version: 0.2.13
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.1
-        version: 0.2.45
+        version: 0.2.50
       '@mark1russell7/text':
         specifier: ^0.0.51
         version: 0.0.51
@@ -762,8 +762,8 @@ importers:
         specifier: workspace:*
         version: link:../predicates
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.34
-        version: 0.3.38(esbuild@0.28.2)
+        specifier: ^0.5.7
+        version: 0.5.7(esbuild@0.28.2)
       '@mark1russell7/text':
         specifier: ^0.0.51
         version: 0.0.51
@@ -798,7 +798,7 @@ importers:
         version: 6.0.0
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
-        version: 0.2.10
+        version: 0.2.13
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -821,8 +821,8 @@ importers:
         specifier: workspace:*
         version: link:../rational
       '@mark1russell7/rigor-bench':
-        specifier: ^0.3.34
-        version: 0.3.38(esbuild@0.28.2)
+        specifier: ^0.5.7
+        version: 0.5.7(esbuild@0.28.2)
       '@mark1russell7/text':
         specifier: ^0.0.51
         version: 0.0.51
@@ -896,7 +896,7 @@ importers:
         version: link:../rational
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
-        version: 0.2.10
+        version: 0.2.13
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^6.0.0
@@ -1359,8 +1359,8 @@ packages:
     resolution: {integrity: sha512-xdwXp7y5ZNnBVr2aIMWVgbFCoZo9NS+G3uOEAdZczyYmHk8dVVX8If9Jd1x5sfgr08tMqLWIWOyUUUN/26JiVg==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/rigor-bench@0.3.38':
-    resolution: {integrity: sha512-7M1kI0NAVXRaWTKIykzqiqRKRpShr+BhNKKo56xOWoDO1RhgU72lfqGO/4OhHEeR/DQIFfZkzYcVu4Xr9mgcZw==}
+  '@mark1russell7/rigor-bench@0.5.7':
+    resolution: {integrity: sha512-opwpmv0x7YqO5xT7S5hxBxcta8r6gq7wgkmGupcdOYB/Fz+L9k4Tp6IuP/3P1OL1yCVEtRYNKraU5G5BFo3flw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -1373,16 +1373,16 @@ packages:
     resolution: {integrity: sha512-WIo/zJhj8RRRdNCz8JKEXOMZ4iPSh1h3igFGiWgRoAZGgETPuW7bP2oBgKVbMKEHn66c+hoXuCnwrIjguBaByA==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/rigor-generators@0.2.10':
-    resolution: {integrity: sha512-/exYn3Jxc2+8QyE9e6/ZC4NJt29gnFI/dgg8hrPQ32eleHoye4eDsWNIWEYXPCUisyZC08jhG8uT/s0QMbNrJQ==}
+  '@mark1russell7/rigor-generators@0.2.13':
+    resolution: {integrity: sha512-X6C3JyB5rLbHlFy8rWfAHAqBny2xswvcNf2jtEEgQ5MBads1Wpf/GRxfTkwk+LsvsBaJn6kJD8tOWmNuFhQYYQ==}
     engines: {node: '>=22'}
 
   '@mark1russell7/rigor-statistics@0.1.29':
     resolution: {integrity: sha512-Wh91NJIwxIRN3+a5V2bqUkMhdPcjHI+gVZBCnohf12ZegdSTNqGlpqS2WXYmrRVjasF9EBgm1lC8GQNYpBSg7Q==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/rigor-statistics@0.2.45':
-    resolution: {integrity: sha512-/+NTgOj4YyNsiQwozFfzG+Hv7mzqUW/iiVZu1OmeggK4VzzOwvYzMrHgZGBBLvcyBqLIsOzufaaBoqd4/4fSOw==}
+  '@mark1russell7/rigor-statistics@0.2.50':
+    resolution: {integrity: sha512-5dm3zhuUnByHfSzO5srb3Xf8OgvfSzYAaxZwQDp6hPOYezknqh6kH+WVcKii0gVuqASr/VAbuH6imHuoEviDxw==}
     engines: {node: '>=22'}
 
   '@mark1russell7/site-pages@0.9.9':
@@ -2722,7 +2722,7 @@ snapshots:
   '@mark1russell7/algebra@0.9.19(zod@4.6.7)':
     dependencies:
       '@mark1russell7/quantity': 0.6.0(zod@4.6.7)
-      '@mark1russell7/rigor-statistics': 0.2.45
+      '@mark1russell7/rigor-statistics': 0.2.50
     optionalDependencies:
       zod: 4.6.7
 
@@ -2748,8 +2748,8 @@ snapshots:
     dependencies:
       '@mark1russell7/collections': 0.12.8(zod@4.6.7)
       '@mark1russell7/optional': 1.9.0
-      '@mark1russell7/rigor-generators': 0.2.10
-      '@mark1russell7/rigor-statistics': 0.2.45
+      '@mark1russell7/rigor-generators': 0.2.13
+      '@mark1russell7/rigor-statistics': 0.2.50
       '@opentelemetry/api': 1.10.0
     transitivePeerDependencies:
       - '@grafana/faro-web-sdk'
@@ -2790,7 +2790,7 @@ snapshots:
       '@mark1russell7/algebra': 0.9.19(zod@4.6.7)
       '@mark1russell7/optional': 1.9.0
       '@mark1russell7/otel-ts': 0.16.9
-      '@mark1russell7/rigor-statistics': 0.2.45
+      '@mark1russell7/rigor-statistics': 0.2.50
     transitivePeerDependencies:
       - '@grafana/faro-web-sdk'
       - '@mark1russell7/lag'
@@ -2855,31 +2855,33 @@ snapshots:
     dependencies:
       '@mark1russell7/integer': 0.1.2
 
-  '@mark1russell7/rigor-bench@0.3.38(esbuild@0.28.2)':
+  '@mark1russell7/rigor-bench@0.5.7(esbuild@0.28.2)':
     dependencies:
-      '@mark1russell7/rigor-generators': 0.2.10
-      '@mark1russell7/rigor-statistics': 0.2.45
-      '@mark1russell7/text': 0.0.40
+      '@mark1russell7/optional': 1.9.0
+      '@mark1russell7/rigor-generators': 0.2.13
+      '@mark1russell7/rigor-statistics': 0.2.50
+      '@mark1russell7/text': 0.0.51
     optionalDependencies:
       esbuild: 0.28.2
 
   '@mark1russell7/rigor-generators@0.1.19': {}
 
-  '@mark1russell7/rigor-generators@0.2.10': {}
+  '@mark1russell7/rigor-generators@0.2.13': {}
 
   '@mark1russell7/rigor-statistics@0.1.29':
     dependencies:
       '@mark1russell7/rigor-generators': 0.1.19
 
-  '@mark1russell7/rigor-statistics@0.2.45':
+  '@mark1russell7/rigor-statistics@0.2.50':
     dependencies:
-      '@mark1russell7/rigor-generators': 0.2.10
+      '@mark1russell7/optional': 1.9.0
+      '@mark1russell7/rigor-generators': 0.2.13
 
   '@mark1russell7/site-pages@0.9.9':
     dependencies:
       '@mark1russell7/files': 0.0.13
       '@mark1russell7/optional': 1.9.0
-      '@mark1russell7/rigor-statistics': 0.2.45
+      '@mark1russell7/rigor-statistics': 0.2.50
       '@mark1russell7/text': 0.0.40
 
   '@mark1russell7/ste-lint@0.12.1':
