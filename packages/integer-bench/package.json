@@ -18,7 +18,7 @@
     "@mark1russell7/integer": "workspace:*",
     "@mark1russell7/rigor-bench": "^0.3.34",
     "@mark1russell7/rigor-generators": "^0.2.0",
-    "@mark1russell7/text": "^0.0.40"
+    "@mark1russell7/text": "^0.0.51"
   },
   "devDependencies": {
     "@mark1russell7/cue": "^6.0.0",

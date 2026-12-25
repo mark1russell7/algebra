@@ -280,8 +280,8 @@ importers:
         specifier: ^0.2.1
         version: 0.2.45
       '@mark1russell7/text':
-        specifier: ^0.0.40
-        version: 0.0.40
+        specifier: ^0.0.51
+        version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^6.0.0
@@ -320,8 +320,8 @@ importers:
         specifier: ^0.2.1
         version: 0.2.45
       '@mark1russell7/text':
-        specifier: ^0.0.40
-        version: 0.0.40
+        specifier: ^0.0.51
+        version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^6.0.0
@@ -437,8 +437,8 @@ importers:
         specifier: ^0.2.1
         version: 0.2.45
       '@mark1russell7/text':
-        specifier: ^0.0.40
-        version: 0.0.40
+        specifier: ^0.0.51
+        version: 0.0.51
       '@mark1russell7/vex':
         specifier: ^0.20.5
         version: 0.20.5(zod@4.6.7)
@@ -535,8 +535,8 @@ importers:
         specifier: ^0.2.0
         version: 0.2.10
       '@mark1russell7/text':
-        specifier: ^0.0.40
-        version: 0.0.40
+        specifier: ^0.0.51
+        version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^6.0.0
@@ -673,8 +673,8 @@ importers:
         specifier: ^0.2.1
         version: 0.2.45
       '@mark1russell7/text':
-        specifier: ^0.0.40
-        version: 0.0.40
+        specifier: ^0.0.51
+        version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^6.0.0
@@ -704,8 +704,8 @@ importers:
         specifier: workspace:*
         version: link:../predicates
       '@mark1russell7/text':
-        specifier: ^0.0.40
-        version: 0.0.40
+        specifier: ^0.0.51
+        version: 0.0.51
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -765,8 +765,8 @@ importers:
         specifier: ^0.3.34
         version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/text':
-        specifier: ^0.0.40
-        version: 0.0.40
+        specifier: ^0.0.51
+        version: 0.0.51
       robust-predicates:
         specifier: ^3.0.3
         version: 3.0.3
@@ -824,8 +824,8 @@ importers:
         specifier: ^0.3.34
         version: 0.3.38(esbuild@0.28.2)
       '@mark1russell7/text':
-        specifier: ^0.0.40
-        version: 0.0.40
+        specifier: ^0.0.51
+        version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^6.0.0
@@ -864,8 +864,8 @@ importers:
         specifier: workspace:*
         version: link:../rational
       '@mark1russell7/text':
-        specifier: ^0.0.40
-        version: 0.0.40
+        specifier: ^0.0.51
+        version: 0.0.51
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^6.0.0
@@ -1418,6 +1418,10 @@ packages:
 
   '@mark1russell7/text@0.0.49':
     resolution: {integrity: sha512-bSJUWM2fm7aY2WY00yisaV1zHezZCTqlHJG6tNooBeQ4AEroqbcrj6nBckpNkTwjCvyKC82pE9iOzb+LBioQDg==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/text@0.0.51':
+    resolution: {integrity: sha512-++D+iVZhR4wkU7HT3na1UTWOXu67ClrngOQMOq1WIt914ZMqdYHb9JRye0W6bgKvM/qKCtT/fngf2+QdX8tq7A==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/vex-compiler@0.20.5':
@@ -2893,6 +2897,8 @@ snapshots:
   '@mark1russell7/text@0.0.40': {}
 
   '@mark1russell7/text@0.0.49': {}
+
+  '@mark1russell7/text@0.0.51': {}
 
   '@mark1russell7/vex-compiler@0.20.5(zod@4.6.7)':
     dependencies:
