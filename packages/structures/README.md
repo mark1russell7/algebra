@@ -1,6 +1,12 @@
 # @mark1russell7/structures
 
-This package is the home of the algebraic structures for each repository (roadmap items A9 and A25). It has three entries.
+This package is the home of the algebraic structures for each repository (roadmap items A9 and A25). It has plain interfaces, the structures as data, and the checks of their laws.
+
+```sh
+npm install @mark1russell7/structures
+```
+
+The package has ES modules and their types, and it has no side effects. It needs Node 22 or later, or a browser. It has three entries.
 
 | Entry | Contents | Imports |
 | --- | --- | --- |

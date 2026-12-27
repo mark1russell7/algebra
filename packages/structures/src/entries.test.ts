@@ -59,6 +59,24 @@ describe("the entries of the package", () => {
     expect(Object.keys(manifest.publishConfig.exports)).toEqual(Object.keys(manifest.exports));
   });
 
+  it("a release can publish the package: it is public, its changelog has its version, and a changeset can name it", () => {
+    const manifest = JSON.parse(readFileSync(join(PACKAGE, "package.json"), "utf8")) as {
+      readonly name: string;
+      readonly version: string;
+      readonly private?: boolean;
+      readonly publishConfig: { readonly access: string };
+      readonly dependencies: Readonly<Record<string, string>>;
+    };
+    expect(manifest.private).toBeUndefined();
+    expect(manifest.publishConfig.access).toBe("public");
+    expect(manifest.version).toMatch(/^0\.\d+\.\d+$/u);
+    expect(readFileSync(join(PACKAGE, "CHANGELOG.md"), "utf8")).toContain(`\n## ${manifest.version}\n`);
+
+    const { ignore } = JSON.parse(readFileSync(join(PACKAGE, "../../.changeset/config.json"), "utf8")) as { readonly ignore: readonly string[] };
+    // A package in the list `ignore` gets no version, so a dependency in that list also stops the release.
+    expect([manifest.name, ...Object.keys(manifest.dependencies)].filter((name) => ignore.includes(name))).toEqual([]);
+  });
+
   it("the planted import of a package in the core is found", () => {
     const planted = 'import {\n  random,\n} from "@mark1russell7/rigor-generators";\nimport type { X } from "./x.ts";\nexport { y } from "./y.ts";\nimport "side-effect";\n';
     expect(specifiersIn(planted)).toEqual(["@mark1russell7/rigor-generators", "./x.ts", "./y.ts", "side-effect"]);
