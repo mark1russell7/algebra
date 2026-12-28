@@ -30,6 +30,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./structure": "./src/structure.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -47,6 +48,10 @@
         "types": "./build/index.d.ts",
         "default": "./build/index.js"
       },
+      "./structure": {
+        "types": "./build/structure.d.ts",
+        "default": "./build/structure.js"
+      },
       "./package.json": "./package.json"
     }
   },
@@ -59,9 +64,12 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
+  "dependencies": {
+    "@mark1russell7/integer": "workspace:*",
+    "@mark1russell7/rational": "workspace:*"
+  },
   "devDependencies": {
     "@mark1russell7/cue": "^7.0.0",
-    "@mark1russell7/rational": "workspace:*",
     "@mark1russell7/rigor-generators": "^0.2.0",
     "@mark1russell7/rigor-statistics": "^0.2.1",
     "@types/node": "^26.6.5",

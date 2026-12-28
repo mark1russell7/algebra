@@ -555,13 +555,17 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/interval:
+    dependencies:
+      '@mark1russell7/integer':
+        specifier: workspace:*
+        version: link:../integer
+      '@mark1russell7/rational':
+        specifier: workspace:*
+        version: link:../rational
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^7.0.0
         version: 7.0.0
-      '@mark1russell7/rational':
-        specifier: workspace:*
-        version: link:../rational
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.13
@@ -593,6 +597,9 @@ importers:
       '@mark1russell7/cue':
         specifier: ^7.0.0
         version: 7.0.0
+      '@mark1russell7/structures':
+        specifier: workspace:*
+        version: link:../structures
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -891,6 +898,9 @@ importers:
 
   packages/structures:
     dependencies:
+      '@mark1russell7/integer':
+        specifier: workspace:*
+        version: link:../integer
       '@mark1russell7/rational':
         specifier: workspace:*
         version: link:../rational
@@ -901,6 +911,9 @@ importers:
       '@mark1russell7/cue':
         specifier: ^7.0.0
         version: 7.0.0
+      '@mark1russell7/interval':
+        specifier: workspace:*
+        version: link:../interval
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12

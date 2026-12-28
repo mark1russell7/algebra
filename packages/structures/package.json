@@ -2,7 +2,6 @@
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/structures",
   "version": "0.1.0",
-  "private": true,
   "description": "Plain interfaces of semigroup, monoid, group, order, lattice, functor and monad, with standard instances, helpers and law checks. The catalog has the structures as data with their constructions.",
   "keywords": [
     "algebra",
@@ -40,7 +39,8 @@
   "files": [
     "build",
     "src",
-    "!src/**/*.test.ts"
+    "!src/**/*.test.ts",
+    "!src/**/*.test-helper.ts"
   ],
   "publishConfig": {
     "access": "public",
@@ -72,11 +72,13 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
+    "@mark1russell7/integer": "workspace:*",
     "@mark1russell7/rational": "workspace:*",
     "@mark1russell7/rigor-generators": "^0.2.0"
   },
   "devDependencies": {
     "@mark1russell7/cue": "^7.0.0",
+    "@mark1russell7/interval": "workspace:*",
     "@types/node": "^26.6.5",
     "@vitest/coverage-v8": "^5.0.3",
     "tsdown": "^0.23.4",

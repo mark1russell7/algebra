@@ -1,0 +1,10 @@
+# @mark1russell7/structures
+
+## 0.1.0
+
+### Minor Changes
+
+- The first version for npm.
+  - The core entry has the interfaces `Semigroup`, `Monoid`, `Group`, `Order`, `Lattice`, `BoundedLattice`, `Functor` and `Monad`. It also has standard instances and helpers, and it imports no package.
+  - The entry `/laws` tests the laws of an instance on seeded samples. A wrong instance fails, and the report names the law, the seed and the values.
+  - The entry `/catalog` has the structures as data: their claims, their levels, their refutations and their constructions.

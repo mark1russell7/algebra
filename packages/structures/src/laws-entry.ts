@@ -7,13 +7,15 @@
 import type { Random } from "@mark1russell7/rigor-generators";
 import { orderingOf } from "./core/helpers.ts";
 import type { BoundedLattice, Functor, Group, Kind, KindName, Lattice, Monad, Monoid, Order, Semigroup } from "./core/interfaces.ts";
+import { showValue, structuralEquals } from "./equality.ts";
 import { checkClaims, checkLaw } from "./runner.ts";
-import type { LawReport, LawSource, RunOptions } from "./runner.ts";
+import type { LawReport, RunOptions } from "./runner.ts";
 import type * as Catalog from "./structure.ts";
 
 export type { Random } from "@mark1russell7/rigor-generators";
 export type { LawCheck, LawReport, LawSource, RunOptions } from "./runner.ts";
 export { checkLaw, DEFAULT_SAMPLES, DEFAULT_SEED } from "./runner.ts";
+export { structuralEquals } from "./equality.ts";
 
 /**
  * The values of a law check. The default `equals` compares arrays and plain objects by their parts, and other values
@@ -43,33 +45,6 @@ export interface OperationClaims {
   readonly commutative?: boolean;
   readonly idempotent?: boolean;
 }
-
-/**
- * This function compares two values by their parts. Arrays and plain objects are equal when their parts are equal.
- * Other values are equal by `Object.is`.
- *
- * @param a - The first value.
- * @param b - The second value.
- * @returns `true` when the values are equal.
- */
-export const structuralEquals = (a: unknown, b: unknown): boolean => {
-  if (Object.is(a, b)) return true;
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((value, i) => structuralEquals(value, b[i]));
-  if (isPlain(a) && isPlain(b)) {
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && structuralEquals(a[key], b[key]));
-  }
-  return false;
-};
-
-const isPlain = (value: unknown): value is Readonly<Record<string, unknown>> => {
-  if (typeof value !== "object" || value === null) return false;
-  const prototype: unknown = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-};
-
-const showValue = (value: unknown): string =>
-  typeof value === "string" ? JSON.stringify(value) : (JSON.stringify(value, (_key, part: unknown) => (typeof part === "bigint" ? `${part}n` : part)) ?? String(value));
 
 const carrierOf = <T>(name: string, values: Arbitrary<T>): Catalog.Carrier<T> => ({
   name,
@@ -280,7 +255,7 @@ export interface FunctorArbitrary<F extends KindName, A> {
   readonly equals?: (a: Kind<F, A>, b: Kind<F, A>) => boolean;
   /** This function gives the text of a container. */
   readonly show?: (a: Kind<F, A>) => string;
-  /** The functions of the law of composition. The check draws two of them for each case. Give at least one. */
+  /** The functions of the law tests. The check draws them for each case. Give at least one. */
   readonly functions: readonly ((a: A) => A)[];
 }
 
@@ -295,51 +270,32 @@ export interface MonadArbitrary<F extends KindName, A> extends FunctorArbitrary<
 /** The laws of a functor and of a monad. */
 export type FunctorLaw = "mapIdentity" | "mapComposition" | "leftIdentity" | "rightIdentity" | "flatMapAssociative" | "mapAgrees";
 
-interface Case<F extends KindName, A> {
-  readonly container: Kind<F, A>;
-  readonly value: A | undefined;
-  readonly first: number;
-  readonly second: number;
-}
+/** The names of the catalog for the two laws of `of`. The catalog has the names `leftIdentity` and `rightIdentity` for an operation. */
+const FUNCTOR_LAWS: Readonly<Partial<Record<Catalog.LawName, FunctorLaw>>> = { unitLeft: "leftIdentity", unitRight: "rightIdentity" };
 
-const functorLaws = <F extends KindName, A>(
-  name: string,
-  functor: Functor<F>,
-  values: FunctorArbitrary<NoInfer<F>, A>,
-  draw: (random: Random) => A | undefined,
-  pick: number,
-  options: CheckOptions,
-): {
-  readonly reports: readonly LawReport<FunctorLaw>[];
-  readonly law: (law: FunctorLaw, holds: (c: Case<F, A>) => boolean) => LawReport<FunctorLaw>;
-  readonly same: (a: Kind<F, A>, b: Kind<F, A>) => boolean;
-} => {
+const functorReports = (reports: readonly LawReport[]): readonly LawReport<FunctorLaw>[] =>
+  reports.map((report) => ({ ...report, law: FUNCTOR_LAWS[report.law] ?? (report.law as FunctorLaw) }));
+
+const named = <A, B>(name: string, functions: readonly ((a: A) => B)[]): readonly Catalog.Mapping<A, B>[] =>
+  functions.map((apply, i) => ({ name: `${name} ${i}`, symbol: `${name} ${i}`, arity: 1, apply: (a) => apply(a) }));
+
+const containersOf = <F extends KindName, A>(name: string, values: FunctorArbitrary<F, A>): Catalog.Carrier<Kind<F, A>> =>
+  carrierOf<Kind<F, A>>(name, {
+    sample: values.sample,
+    ...(values.equals === undefined ? {} : { equals: values.equals }),
+    ...(values.show === undefined ? {} : { show: values.show }),
+  });
+
+const asFunctor = <F extends KindName, A>(name: string, functor: Functor<F>, values: FunctorArbitrary<NoInfer<F>, A>): Catalog.Functor<Kind<F, A>, A> => {
   if (values.functions.length === 0) throw new RangeError("a functor check needs at least one function");
-  const same = values.equals ?? structuralEquals;
-  const count = Math.max(values.functions.length, pick);
-  const show = values.show ?? showValue;
-  const source: LawSource<Case<F, A>> = {
-    sample: (random) => ({
-      container: values.sample(random),
-      value: draw(random),
-      first: random.below(count),
-      second: random.below(count),
-    }),
-    show: (c) => `${show(c.container)} (functions ${c.first} and ${c.second}${c.value === undefined ? "" : `, value ${showValue(c.value)}`})`,
+  return {
+    level: "functor",
+    name,
+    carrier: containersOf(name, values),
+    map: { name: "map", symbol: "map", arity: 2, apply: (container, f) => functor.map(container, f) },
+    functions: named("function", values.functions),
+    claims: { mapIdentity: true, mapComposition: true },
   };
-  const law = (law: FunctorLaw, holds: (c: Case<F, A>) => boolean): LawReport<FunctorLaw> =>
-    checkLaw({ path: name, law, arity: 1, source, holds: ([c]) => holds(c as Case<F, A>) }, options);
-  const f = (i: number): ((a: A) => A) => values.functions[i % values.functions.length] as (a: A) => A;
-  const reports = [
-    law("mapIdentity", (c) => same(functor.map(c.container, (a: A) => a), c.container)),
-    law("mapComposition", (c) =>
-      same(
-        functor.map(functor.map(c.container, f(c.first)), f(c.second)),
-        functor.map(c.container, (a: A) => f(c.second)(f(c.first)(a))),
-      ),
-    ),
-  ];
-  return { reports, law, same };
 };
 
 /**
@@ -355,7 +311,7 @@ export const checkFunctor = <F extends KindName, A>(
   functor: Functor<F>,
   values: FunctorArbitrary<NoInfer<F>, A>,
   options: CheckOptions = {},
-): readonly LawReport<FunctorLaw>[] => functorLaws(options.name ?? "functor", functor, values, () => undefined, 0, options).reports;
+): readonly LawReport<FunctorLaw>[] => functorReports(checkClaims(asFunctor(options.name ?? "functor", functor, values), options));
 
 /**
  * This function tests the laws of a monad. These are the laws of a functor, the left and the right identity of `of`
@@ -372,21 +328,17 @@ export const checkMonad = <F extends KindName, A>(
   options: CheckOptions = {},
 ): readonly LawReport<FunctorLaw>[] => {
   if (values.kleisli.length === 0) throw new RangeError("a monad check needs at least one function to a container");
-  const k = (i: number): ((a: A) => Kind<F, A>) => values.kleisli[i % values.kleisli.length] as (a: A) => Kind<F, A>;
-  const f = (i: number): ((a: A) => A) => values.functions[i % values.functions.length] as (a: A) => A;
-  const { reports, law, same } = functorLaws(options.name ?? "monad", monad, values, values.value, values.kleisli.length, options);
-  return [
-    ...reports,
-    law("leftIdentity", (c) => same(monad.flatMap(monad.of(c.value as A), k(c.first)), k(c.first)(c.value as A))),
-    law("rightIdentity", (c) => same(monad.flatMap(c.container, (a: A) => monad.of(a)), c.container)),
-    law("flatMapAssociative", (c) =>
-      same(
-        monad.flatMap(monad.flatMap(c.container, k(c.first)), k(c.second)),
-        monad.flatMap(c.container, (a: A) => monad.flatMap(k(c.first)(a), k(c.second))),
-      ),
-    ),
-    law("mapAgrees", (c) => same(monad.map(c.container, f(c.first)), monad.flatMap(c.container, (a: A) => monad.of(f(c.first)(a))))),
-  ];
+  const name = options.name ?? "monad";
+  const structure: Catalog.Monad<Kind<F, A>, A> = {
+    ...asFunctor(name, monad, values),
+    level: "monad",
+    element: carrierOf<A>(`${name} element`, { sample: values.value }),
+    of: { name: "of", symbol: "of", arity: 1, apply: (a) => monad.of(a) },
+    flatMap: { name: "flatMap", symbol: "flatMap", arity: 2, apply: (container, f) => monad.flatMap(container, f) },
+    arrows: named("arrow", values.kleisli),
+    claims: { mapIdentity: true, mapComposition: true, unitLeft: true, unitRight: true, flatMapAssociative: true, mapAgrees: true },
+  };
+  return functorReports(checkClaims(structure, options));
 };
 
 /**

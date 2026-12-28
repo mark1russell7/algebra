@@ -7,20 +7,39 @@
 ## . (build/index.d.ts): names
 
 type Ball: build/index.d.ts#Ball
-type Interval: build/index.d.ts#Interval
-WHOLE: build/index.d.ts#WHOLE
+type Interval: build/interval.chunk.d.ts#Interval
+WHOLE: build/interval.chunk.d.ts#WHOLE
 addUp: build/index.d.ts#addUp
 ball: build/index.d.ts#ball_d_exports
 divUp: build/index.d.ts#divUp
 floatRoot: build/index.d.ts#floatRoot
-interval: build/index.d.ts#interval_d_exports
+interval: build/interval.chunk.d.ts#interval_d_exports
 mulUp: build/index.d.ts#mulUp
-nextDown: build/index.d.ts#nextDown
-nextUp: build/index.d.ts#nextUp
-productError: build/index.d.ts#productError
-quotientIsExact: build/index.d.ts#quotientIsExact
+nextDown: build/interval.chunk.d.ts#nextDown
+nextUp: build/interval.chunk.d.ts#nextUp
+productError: build/interval.chunk.d.ts#productError
+quotientIsExact: build/interval.chunk.d.ts#quotientIsExact
 subDown: build/index.d.ts#subDown
-sumError: build/index.d.ts#sumError
+sumError: build/interval.chunk.d.ts#sumError
+
+## ./structure (build/structure.d.ts): names
+
+INTERVALS: build/structure.d.ts#INTERVALS
+INTERVAL_ADD: build/structure.d.ts#INTERVAL_ADD
+INTERVAL_INCLUSION: build/structure.d.ts#INTERVAL_INCLUSION
+INTERVAL_JOIN: build/structure.d.ts#INTERVAL_JOIN
+INTERVAL_LATTICE: build/structure.d.ts#INTERVAL_LATTICE
+INTERVAL_MAX: build/structure.d.ts#INTERVAL_MAX
+INTERVAL_MEET: build/structure.d.ts#INTERVAL_MEET
+INTERVAL_MIN: build/structure.d.ts#INTERVAL_MIN
+INTERVAL_MUL: build/structure.d.ts#INTERVAL_MUL
+INTERVAL_TEXT: build/structure.d.ts#INTERVAL_TEXT
+NONEMPTY_INTERVALS: build/structure.d.ts#NONEMPTY_INTERVALS
+RATIONAL_TO_INTERVAL: build/structure.d.ts#RATIONAL_TO_INTERVAL
+RATIONAL_TO_INTERVAL_ADD: build/structure.d.ts#RATIONAL_TO_INTERVAL_ADD
+RATIONAL_TO_INTERVAL_MUL: build/structure.d.ts#RATIONAL_TO_INTERVAL_MUL
+TYPES: build/structure.d.ts#TYPES
+enclose: build/structure.d.ts#enclose
 
 ## Declarations
 
@@ -29,12 +48,6 @@ interface Ball {
   readonly mid: number;
   readonly rad: number;
 }
-
-### build/index.d.ts#Interval
-type Interval = readonly [number, number] | null;
-
-### build/index.d.ts#WHOLE
-export declare const WHOLE: readonly [number, number];
 
 ### build/index.d.ts#addUp
 export declare function addUp(x: number, y: number): number;
@@ -50,28 +63,381 @@ export declare function divUp(x: number, y: number): number;
 ### build/index.d.ts#floatRoot
 export declare function floatRoot(r: number, k: number): number;
 
-### build/index.d.ts#interval_d_exports
-declare namespace interval_d_exports {
-  export { Interval, WHOLE, add$1 as add, div$1 as div, eq$1 as eq, le$1 as le, lt$1 as lt, max$1 as max, min$1 as min, mul$1 as mul, neg$1 as neg, nextDown, nextUp, pow$1 as pow, productError, quotientIsExact, root$1 as root, sub$1 as sub, sumError };
-}
-
 ### build/index.d.ts#mulUp
 export declare function mulUp(x: number, y: number): number;
-
-### build/index.d.ts#nextDown
-export declare function nextDown(x: number): number;
-
-### build/index.d.ts#nextUp
-export declare function nextUp(x: number): number;
-
-### build/index.d.ts#productError
-export declare function productError(a: number, b: number, p: number): number;
-
-### build/index.d.ts#quotientIsExact
-export declare function quotientIsExact(a: number, b: number, q: number): boolean;
 
 ### build/index.d.ts#subDown
 export declare function subDown(x: number, y: number): number;
 
-### build/index.d.ts#sumError
+### build/interval.chunk.d.ts#Interval
+export type Interval = readonly [number, number] | null;
+
+### build/interval.chunk.d.ts#WHOLE
+export declare const WHOLE: readonly [number, number];
+
+### build/interval.chunk.d.ts#interval_d_exports
+declare namespace interval_d_exports {
+  export { Interval, WHOLE, add, div, eq, le, lt, max, min, mul, neg, nextDown, nextUp, pow, productError, quotientIsExact, root, sub, sumError };
+}
+
+### build/interval.chunk.d.ts#nextDown
+export declare function nextDown(x: number): number;
+
+### build/interval.chunk.d.ts#nextUp
+export declare function nextUp(x: number): number;
+
+### build/interval.chunk.d.ts#productError
+export declare function productError(a: number, b: number, p: number): number;
+
+### build/interval.chunk.d.ts#quotientIsExact
+export declare function quotientIsExact(a: number, b: number, q: number): boolean;
+
+### build/interval.chunk.d.ts#sumError
 export declare function sumError(a: number, b: number, s: number): number;
+
+### build/structure.d.ts#INTERVALS
+export declare const INTERVALS: {
+  readonly name: "intervals";
+  readonly description: "the closed intervals of reals with double ends, and the empty interval";
+  readonly exact: true;
+  readonly equals: (x: Interval, y: Interval) => boolean;
+  readonly contains: (x: Interval) => boolean;
+  readonly sample: (random: Draw) => Interval;
+  readonly show: (x: Interval) => string;
+};
+
+### build/structure.d.ts#INTERVAL_ADD
+export declare const INTERVAL_ADD: {
+  readonly level: "unital-magma";
+  readonly name: "intervals (+)";
+  readonly carrier: typeof INTERVALS;
+  readonly op: {
+    readonly name: "add";
+    readonly symbol: "+";
+    readonly arity: 2;
+    readonly apply: typeof add;
+  };
+  readonly identity: {
+    readonly name: "zero";
+    readonly symbol: "[0, 0]";
+    readonly arity: 0;
+    readonly value: Interval;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly commutative: true;
+    readonly leftIdentity: true;
+    readonly rightIdentity: true;
+  };
+  readonly refuted: readonly [{
+    readonly law: "associative";
+    readonly arguments: readonly [readonly [0.1, 0.1], readonly [0.2, 0.2], readonly [0.3, 0.3]];
+    readonly note: "(0.1 + 0.2) + 0.3 is [0.6, 0.6000000000000001], and 0.1 + (0.2 + 0.3) is [0.5999999999999999, 0.6000000000000001]";
+  }];
+};
+
+### build/structure.d.ts#INTERVAL_INCLUSION
+export declare const INTERVAL_INCLUSION: {
+  readonly level: "bounded-lattice";
+  readonly name: "intervals (⊑)";
+  readonly carrier: typeof INTERVALS;
+  readonly leq: {
+    readonly name: "inside";
+    readonly symbol: "⊑";
+    readonly arity: 2;
+    readonly apply: (x: Interval, y: Interval) => boolean;
+  };
+  readonly meet: typeof INTERVAL_MEET;
+  readonly join: typeof INTERVAL_JOIN;
+  readonly claims: {
+    readonly reflexive: true;
+    readonly antisymmetric: true;
+    readonly transitive: true;
+    readonly meetAgrees: true;
+    readonly joinAgrees: true;
+    readonly meetAbsorbs: true;
+    readonly joinAbsorbs: true;
+  };
+  readonly refuted: readonly [{
+    readonly law: "total";
+    readonly arguments: readonly [readonly [1, 2], readonly [3, 4]];
+    readonly note: "neither interval is inside the other interval";
+  }, {
+    readonly law: "distributive";
+    readonly arguments: readonly [readonly [1, 2], readonly [0, 0], readonly [3, 3]];
+    readonly note: "the hull of [0, 0] and [3, 3] contains [1, 2], and each of them has no point of [1, 2]";
+  }];
+};
+
+### build/structure.d.ts#INTERVAL_JOIN
+export declare const INTERVAL_JOIN: {
+  readonly level: "monoid";
+  readonly name: "intervals (hull)";
+  readonly carrier: typeof INTERVALS;
+  readonly op: {
+    readonly name: "hull";
+    readonly symbol: "⊔";
+    readonly arity: 2;
+    readonly apply: (x: Interval, y: Interval) => Interval;
+  };
+  readonly identity: {
+    readonly name: "empty";
+    readonly symbol: "⊥";
+    readonly arity: 0;
+    readonly value: Interval;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly idempotent: true;
+    readonly leftIdentity: true;
+    readonly rightIdentity: true;
+  };
+};
+
+### build/structure.d.ts#INTERVAL_LATTICE
+export declare const INTERVAL_LATTICE: {
+  readonly level: "lattice";
+  readonly name: "intervals (≤)";
+  readonly carrier: typeof NONEMPTY_INTERVALS;
+  readonly leq: {
+    readonly name: "leq";
+    readonly symbol: "≤";
+    readonly arity: 2;
+    readonly apply: (x: Interval, y: Interval) => boolean;
+  };
+  readonly meet: typeof INTERVAL_MIN;
+  readonly join: typeof INTERVAL_MAX;
+  readonly claims: {
+    readonly reflexive: true;
+    readonly antisymmetric: true;
+    readonly transitive: true;
+    readonly meetAgrees: true;
+    readonly joinAgrees: true;
+    readonly meetAbsorbs: true;
+    readonly joinAbsorbs: true;
+    readonly distributive: true;
+  };
+  readonly refuted: readonly [{
+    readonly law: "total";
+    readonly arguments: readonly [readonly [0, 3], readonly [1, 2]];
+    readonly note: "the low end of [0, 3] is less, and its high end is more";
+  }];
+};
+
+### build/structure.d.ts#INTERVAL_MAX
+export declare const INTERVAL_MAX: {
+  readonly level: "semigroup";
+  readonly name: "intervals (max)";
+  readonly carrier: typeof NONEMPTY_INTERVALS;
+  readonly op: {
+    readonly name: "max";
+    readonly symbol: "∨";
+    readonly arity: 2;
+    readonly apply: typeof max;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly idempotent: true;
+  };
+};
+
+### build/structure.d.ts#INTERVAL_MEET
+export declare const INTERVAL_MEET: {
+  readonly level: "monoid";
+  readonly name: "intervals (∩)";
+  readonly carrier: typeof INTERVALS;
+  readonly op: {
+    readonly name: "intersection";
+    readonly symbol: "∩";
+    readonly arity: 2;
+    readonly apply: (x: Interval, y: Interval) => Interval;
+  };
+  readonly identity: {
+    readonly name: "whole line";
+    readonly symbol: "⊤";
+    readonly arity: 0;
+    readonly value: Interval;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly idempotent: true;
+    readonly leftIdentity: true;
+    readonly rightIdentity: true;
+  };
+};
+
+### build/structure.d.ts#INTERVAL_MIN
+export declare const INTERVAL_MIN: {
+  readonly level: "semigroup";
+  readonly name: "intervals (min)";
+  readonly carrier: typeof NONEMPTY_INTERVALS;
+  readonly op: {
+    readonly name: "min";
+    readonly symbol: "∧";
+    readonly arity: 2;
+    readonly apply: typeof min;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly idempotent: true;
+  };
+};
+
+### build/structure.d.ts#INTERVAL_MUL
+export declare const INTERVAL_MUL: {
+  readonly level: "magma";
+  readonly name: "intervals (×)";
+  readonly carrier: typeof INTERVALS;
+  readonly op: {
+    readonly name: "mul";
+    readonly symbol: "×";
+    readonly arity: 2;
+    readonly apply: typeof mul;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly commutative: true;
+  };
+  readonly refuted: readonly [{
+    readonly law: "associative";
+    readonly arguments: readonly [readonly [0.1, 0.1], readonly [0.2, 0.2], readonly [0.3, 0.3]];
+    readonly note: "the two orders of the steps round the ends in different places";
+  }];
+};
+
+### build/structure.d.ts#INTERVAL_TEXT
+export declare const INTERVAL_TEXT: {
+  readonly level: "codec";
+  readonly name: "intervals as text";
+  readonly carrier: typeof INTERVALS;
+  readonly encode: {
+    readonly name: "encode";
+    readonly symbol: "encode";
+    readonly arity: 1;
+    readonly apply: (x: Interval) => string;
+  };
+  readonly decode: {
+    readonly name: "decode";
+    readonly symbol: "decode";
+    readonly arity: 1;
+    readonly apply: (json: unknown) => Decoded<Interval>;
+  };
+  readonly foreign: readonly ["", "[]", "[1]", "[2, 1]", "[1,2]", "[1, 2", "[1.0, 2]", "[-0, 1]", "[0x1, 2]", "[NaN, 1]", "[1, NaN]", "[Infinity, Infinity]", "[-Infinity, -Infinity]", "[0.1, 0.30000000000000001]", " empty", "[1, 2]\n", 1, null];
+  readonly claims: {
+    readonly encodesToJson: true;
+    readonly decodesBack: true;
+    readonly refusesForeign: true;
+  };
+};
+
+### build/structure.d.ts#NONEMPTY_INTERVALS
+export declare const NONEMPTY_INTERVALS: {
+  readonly name: "intervals with a point";
+  readonly description: "the closed intervals of reals with double ends, without the empty interval";
+  readonly exact: true;
+  readonly equals: (x: Interval, y: Interval) => boolean;
+  readonly contains: (x: Interval) => boolean;
+  readonly sample: (random: Draw) => Interval;
+  readonly show: (x: Interval) => string;
+};
+
+### build/structure.d.ts#RATIONAL_TO_INTERVAL
+export declare const RATIONAL_TO_INTERVAL: {
+  readonly level: "homomorphism";
+  readonly name: "Q (≤) → intervals";
+  readonly carrier: typeof RATIONALS;
+  readonly source: typeof RATIONAL_LATTICE;
+  readonly target: typeof INTERVAL_LATTICE;
+  readonly map: {
+    readonly name: "enclose";
+    readonly symbol: "[·]";
+    readonly arity: 1;
+    readonly apply: (value: Rational) => Interval;
+  };
+  readonly claims: {
+    readonly mapClosed: true;
+    readonly keepsOperations: true;
+    readonly keepsOrder: true;
+  };
+};
+
+### build/structure.d.ts#RATIONAL_TO_INTERVAL_ADD
+export declare const RATIONAL_TO_INTERVAL_ADD: {
+  readonly level: "structure-map";
+  readonly name: "Q (+) → intervals";
+  readonly carrier: typeof RATIONALS;
+  readonly source: typeof RATIONAL_ADD;
+  readonly target: typeof INTERVAL_ADD;
+  readonly map: {
+    readonly name: "enclose";
+    readonly symbol: "[·]";
+    readonly arity: 1;
+    readonly apply: (value: Rational) => Interval;
+  };
+  readonly within: {
+    readonly name: "inside";
+    readonly symbol: "⊑";
+    readonly arity: 2;
+    readonly apply: (x: Interval, y: Interval) => boolean;
+  };
+  readonly claims: {
+    readonly mapClosed: true;
+    readonly keepsIdentities: true;
+    readonly keepsOperationsWithin: true;
+  };
+  readonly refuted: readonly [{
+    readonly law: "keepsOperations";
+    readonly arguments: readonly [Rational, Rational];
+    readonly note: "1/3 + 2/3 is the point 1, and the sum of the two intervals is wider";
+  }];
+};
+
+### build/structure.d.ts#RATIONAL_TO_INTERVAL_MUL
+export declare const RATIONAL_TO_INTERVAL_MUL: {
+  readonly level: "structure-map";
+  readonly name: "Q (×) → intervals";
+  readonly carrier: typeof RATIONALS;
+  readonly source: typeof RATIONAL_MUL;
+  readonly target: typeof INTERVAL_MUL;
+  readonly map: {
+    readonly name: "enclose";
+    readonly symbol: "[·]";
+    readonly arity: 1;
+    readonly apply: (value: Rational) => Interval;
+  };
+  readonly within: {
+    readonly name: "inside";
+    readonly symbol: "⊑";
+    readonly arity: 2;
+    readonly apply: (x: Interval, y: Interval) => boolean;
+  };
+  readonly claims: {
+    readonly mapClosed: true;
+    readonly keepsOperationsWithin: true;
+  };
+  readonly refuted: readonly [{
+    readonly law: "keepsOperations";
+    readonly arguments: readonly [Rational, Rational];
+    readonly note: "1/3 × 3 is the point 1, and the product of the two intervals is wider";
+  }];
+};
+
+### build/structure.d.ts#TYPES
+export declare const TYPES: readonly [{
+  readonly name: "Interval";
+  readonly domain: typeof INTERVALS;
+  readonly codecs: readonly [typeof INTERVAL_TEXT];
+  readonly structures: readonly [typeof INTERVAL_ADD, typeof INTERVAL_MUL, typeof INTERVAL_INCLUSION, typeof INTERVAL_LATTICE];
+  readonly maps: readonly [typeof RATIONAL_TO_INTERVAL, typeof RATIONAL_TO_INTERVAL_ADD, typeof RATIONAL_TO_INTERVAL_MUL];
+}];
+
+### build/structure.d.ts#enclose
+export declare const enclose: (value: Rational) => Interval;

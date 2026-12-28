@@ -4,18 +4,20 @@
  *
  * @packageDocumentation
  */
-import { LAWS } from "./laws.ts";
 import type { AnyStructure, LawName, Level } from "./structure.ts";
 
-/** A part of a structure: a field that holds a structure with one operation, at a level, with extra laws. */
+/** A part of a structure: a field that holds a structure, at a level, with extra laws. */
 export interface PartSpecification {
   /** The name of the field. */
   readonly field: string;
-  readonly level: Level;
+  /** The lowest level of the part. The value `any` accepts each level. */
+  readonly level: Level | "any";
   /** The laws that the part claims in addition to the laws of its level. */
   readonly laws: readonly LawName[];
-  /** `true` when the part has a smaller carrier than its structure. The units of a field have this. */
+  /** `true` when the part has another carrier than its structure, for example the units of a field. */
   readonly ownCarrier?: true;
+  /** `true` when a structure of the level can have no such part. */
+  readonly optional?: true;
 }
 
 /** What one level adds to the levels below it. */
@@ -27,6 +29,8 @@ export interface LevelSpecification {
   /** The parts. A part with the field of a part below replaces it: the field must then be stronger. */
   readonly parts: readonly PartSpecification[];
   readonly laws: readonly LawName[];
+  /** The names of the fields that hold the data of the laws. Each field must have at least one entry. */
+  readonly data?: readonly string[];
 }
 
 const semilattice: readonly LawName[] = ["commutative", "idempotent"];
@@ -114,6 +118,60 @@ export const LEVELS: Readonly<Record<Level, LevelSpecification>> = {
     ],
     laws: ["absorbsLeft", "absorbsRight"],
   },
+  "structure-map": {
+    level: "structure-map",
+    below: [],
+    operations: ["map"],
+    parts: [
+      { field: "source", level: "any", laws: [] },
+      { field: "target", level: "any", laws: [], ownCarrier: true },
+    ],
+    laws: ["mapClosed"],
+  },
+  // The laws of a homomorphism follow from its two structures. The function `conforms` finds them.
+  homomorphism: { level: "homomorphism", below: ["structure-map"], operations: [], parts: [], laws: [] },
+  codec: {
+    level: "codec",
+    below: [],
+    operations: ["encode", "decode"],
+    parts: [],
+    laws: ["encodesToJson", "decodesBack", "refusesForeign"],
+    data: ["foreign"],
+  },
+  action: {
+    level: "action",
+    below: [],
+    operations: ["act"],
+    parts: [
+      { field: "actor", level: "monoid", laws: [], ownCarrier: true },
+      { field: "over", level: "magma", laws: [], optional: true },
+    ],
+    laws: ["actionClosed", "actionIdentity", "actionAssociative"],
+  },
+  sum: {
+    level: "sum",
+    below: [],
+    operations: ["tagOf"],
+    parts: [],
+    laws: ["injectClosed", "tagReads", "projectInjects", "injectProjects"],
+    data: ["cases"],
+  },
+  functor: {
+    level: "functor",
+    below: [],
+    operations: ["map"],
+    parts: [],
+    laws: ["mapIdentity", "mapComposition"],
+    data: ["functions"],
+  },
+  monad: {
+    level: "monad",
+    below: ["functor"],
+    operations: ["of", "flatMap"],
+    parts: [],
+    laws: ["unitLeft", "unitRight", "flatMapAssociative", "mapAgrees"],
+    data: ["element", "arrows"],
+  },
 };
 
 /** This function gives the level and each level below it, with no repeats. */
@@ -146,53 +204,12 @@ export const partSpecifications = (level: Level): readonly PartSpecification[] =
 /** This function reads a field of a structure by the name that the table gives. */
 export const fieldOf = (structure: AnyStructure, field: string): unknown => (structure as unknown as Record<string, unknown>)[field];
 
-/** This function gives the parts of a structure, with their field names. */
+/** This function gives the parts of a structure, with their field names. An optional part that is absent is not in the list. */
 export const partsOf = (structure: AnyStructure): readonly (readonly [string, AnyStructure])[] =>
-  partSpecifications(structure.level).map((part) => [part.field, fieldOf(structure, part.field) as AnyStructure]);
+  partSpecifications(structure.level)
+    .filter((part) => part.optional !== true || fieldOf(structure, part.field) !== undefined)
+    .map((part) => [part.field, fieldOf(structure, part.field) as AnyStructure]);
 
 /** This function gives the input structures of a construction, with their roles. A plain structure has none. */
 export const inputsOf = (structure: AnyStructure): readonly (readonly [string, AnyStructure])[] =>
   Object.entries(structure.construction?.inputs ?? {});
-
-/**
- * This function gives each way in which a structure does not agree with the table. It does not start an operation.
- * A problem is a missing operation, part or law, a part at a low level, or a part with another carrier. A law that
- * is both claimed and refuted is a problem too. This function examines the inputs of a construction as well.
- *
- * @returns The problems as text. An empty list means that the structure conforms, with its parts.
- */
-export const conforms = (structure: AnyStructure): readonly string[] => {
-  const problems: string[] = [];
-  const claims = structure.claims as Readonly<Partial<Record<LawName, true>>>;
-  const report = (text: string): void => {
-    problems.push(`${structure.name}: ${text}`);
-  };
-  for (const field of operationFields(structure.level)) {
-    if (fieldOf(structure, field) === undefined) report(`no operation ${field}`);
-  }
-  for (const name of requiredLaws(structure.level)) {
-    if (claims[name] !== true) report(`no claim of ${name}`);
-  }
-  for (const name of Object.keys(claims) as LawName[]) {
-    if (!levelsBelow(structure.level).includes(LAWS[name].level)) report(`the level does not have the law ${name}`);
-  }
-  for (const refuted of structure.refuted ?? []) {
-    if (claims[refuted.law] === true) report(`the law ${refuted.law} is both claimed and refuted`);
-  }
-  for (const specification of partSpecifications(structure.level)) {
-    const part = fieldOf(structure, specification.field) as AnyStructure | undefined;
-    if (part === undefined) {
-      report(`no part ${specification.field}`);
-      continue;
-    }
-    if (!levelsBelow(part.level).includes(specification.level)) report(`the part ${specification.field} is below ${specification.level}`);
-    const partClaims = part.claims as Readonly<Partial<Record<LawName, true>>>;
-    for (const name of specification.laws) {
-      if (partClaims[name] !== true) report(`the part ${specification.field} has no claim of ${name}`);
-    }
-    if (specification.ownCarrier !== true && part.carrier !== structure.carrier) report(`the part ${specification.field} has another carrier`);
-    problems.push(...conforms(part));
-  }
-  for (const [, input] of inputsOf(structure)) problems.push(...conforms(input));
-  return problems;
-};

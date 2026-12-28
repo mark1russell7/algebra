@@ -1,23 +1,35 @@
 // @mark1russell7/structures/catalog: monoid, group, ring, field, order and lattice as data instances with law tests, and their constructions.
 export type {
+  Action,
+  ActionLaw,
   AnyStructure,
   Binary,
   BoundedLattice,
   Carrier,
   Claims,
+  Codec,
+  CodecLaw,
   Commutative,
   CommutativeIdeal,
   CommutativeRing,
   Constant,
   Construction,
+  ContainerLaw,
+  Decoded,
   Evidence,
   Field,
+  Functor,
   Group,
+  Homomorphism,
   Ideal,
+  Json,
   Lattice,
   LawName,
   Level,
   Magma,
+  MapLaw,
+  Mapping,
+  Monad,
   Monoid,
   NormalSubgroup,
   Order,
@@ -28,6 +40,10 @@ export type {
   Semigroup,
   Semilattice,
   Structure,
+  StructureMap,
+  SumCase,
+  SumLaw,
+  TaggedSum,
   Unary,
   UnitalMagma,
 } from "./structure.ts";
@@ -35,7 +51,10 @@ export { requireExact, withoutZero } from "./structure.ts";
 export type { AnyLaw, Arity, Law, LawArguments, LevelShapes } from "./laws.ts";
 export { LAW_NAMES, LAWS } from "./laws.ts";
 export type { LevelSpecification, PartSpecification } from "./levels.ts";
-export { conforms, inputsOf, levelsBelow, LEVELS, operationFields, partsOf, partSpecifications, requiredLaws } from "./levels.ts";
+export { conforms } from "./conforms.ts";
+export type { SharedOperations } from "./shared.ts";
+export { sharedLaws, sharedOperations } from "./shared.ts";
+export { inputsOf, levelsBelow, LEVELS, operationFields, partsOf, partSpecifications, requiredLaws } from "./levels.ts";
 export type { LawCheck, LawReport, LawSource, RunOptions } from "./runner.ts";
 export { checkClaims, checkLaw, DEFAULT_SAMPLES, DEFAULT_SEED, holdsAt } from "./runner.ts";
 export {
@@ -46,13 +65,14 @@ export {
   RATIONAL_MIN,
   RATIONAL_MUL,
   RATIONAL_ORDER,
+  RATIONAL_TEXT,
   RATIONAL_UNITS,
   RATIONALS,
 } from "./rationals.ts";
 export { integersMod, isPrime, MAX_MODULUS, primeField } from "./integers-mod.ts";
 export { BOOLEAN_AND, BOOLEAN_LATTICE, BOOLEAN_OR, BOOLEAN_RING, BOOLEAN_XOR, BOOLEANS } from "./booleans.ts";
 export { DOUBLE_ADD, DOUBLE_LATTICE, DOUBLE_MAX, DOUBLE_MIN, DOUBLES, ORDERED_DOUBLES } from "./doubles.ts";
-export { INTEGER_ADD, INTEGER_MUL, INTEGER_RING, INTEGERS } from "./integers.ts";
+export { INTEGER_ADD, INTEGER_LATTICE, INTEGER_MUL, INTEGER_RING, INTEGER_TEXT, INTEGERS } from "./integers.ts";
 export type { Permutation } from "./permutations.ts";
 export { alternatingSubgroup, isEven, MAX_POINTS, symmetricGroup } from "./permutations.ts";
 export type { Pair } from "./product.ts";
@@ -83,5 +103,11 @@ export {
 } from "./polynomial-ring.ts";
 export type { RootExtension } from "./extension.ts";
 export { extendFinite, extendRationals, ROOT_TEST_LIMIT, SEARCH_LIMIT } from "./extension.ts";
+export type { HomomorphismDefinition } from "./maps.ts";
+export { homomorphism, INTEGER_SCALING, residueMap } from "./maps.ts";
+export type { Cases, Tagged } from "./containers.ts";
+export { INTEGER_LISTS, listMonad, listsOf, match, OPTIONAL_INTEGER, sum, UNIT } from "./containers.ts";
+export type { DomainLaw, PackageManifest, PackageReport, StructureEntry, TypeForm } from "./package-check.ts";
+export { assertPackage, checkPackage, STRUCTURE_ENTRY } from "./package-check.ts";
 export type { LawDescription, OperationDescription, StructureDescription } from "./catalog.ts";
 export { CATALOG, describe, describeCatalog, describeLaw, describeLaws } from "./catalog.ts";

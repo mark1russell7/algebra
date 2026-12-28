@@ -41,6 +41,19 @@ const inch = fromDecimal("0.0254");
 - `fromNumber(0.1)` gives 1/10. It reads the decimal that JavaScript prints. Quantity uses it, so a decimal input of a person stays exact.
 - `fromFloat(0.1)` gives 3602879701896397/2^55. It reads the bits of the double. The exact evaluators use it.
 
+## The entry `/structure`
+
+This entry gives the rationals as data, in [the form of a type library](https://github.com/mark1russell7/algebra/blob/main/docs/TYPE-LIBRARIES.md). The types and the law checks are in `@mark1russell7/structures/catalog`.
+
+| Export | Contents |
+| --- | --- |
+| `RATIONALS`, `NONZERO_RATIONALS` | The domains: the equality, the text and a sampler with a seed |
+| `RATIONAL_TEXT` | The text of `toString`. The decoder refuses each other text, for example `"2/4"` and `"0.5"` |
+| `RATIONAL_ADD`, `RATIONAL_MUL`, `RATIONAL_UNITS`, `RATIONAL_FIELD` | The two groups, the product monoid and the field |
+| `RATIONAL_MIN`, `RATIONAL_MAX`, `RATIONAL_ORDER`, `RATIONAL_LATTICE` | The two semilattices, the total order and the lattice |
+| `INTEGER_TO_RATIONAL`, `INTEGER_TO_RATIONAL_ORDER` | The map from the integers. It keeps the add, the product and the order, and it has no loss |
+| `TYPES` | The list for the check of the library |
+
 ## The changes from quantity
 
 - The names of quantity stay. `cmp` is the same function as the new `compare`.

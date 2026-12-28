@@ -8,7 +8,9 @@ import { deriveSeed, random } from "@mark1russell7/rigor-generators";
 import type { Random } from "@mark1russell7/rigor-generators";
 import { LAWS } from "./laws.ts";
 import { inputsOf, partsOf } from "./levels.ts";
-import type { AnyStructure, Carrier, LawName } from "./structure.ts";
+import type { AnyStructure, LawName, LawSource } from "./structure.ts";
+
+export type { LawSource } from "./structure.ts";
 
 /** The default count of samples of a law. */
 export const DEFAULT_SAMPLES = 500;
@@ -40,20 +42,21 @@ export interface LawReport<Name extends string = LawName> {
   readonly failure: readonly string[] | null;
 }
 
-/** This function gives all tuples of `count` values of `elements`, in lexicographic order. */
-function* allTuples<T>(elements: readonly T[], count: number): Generator<readonly T[]> {
-  if (count === 0) {
+/** This function gives all tuples with one value of each list, in lexicographic order. */
+function* allTuples<T>(lists: readonly (readonly T[])[]): Generator<readonly T[]> {
+  const [first, ...rest] = lists;
+  if (first === undefined) {
     yield [];
     return;
   }
-  for (const head of elements) {
-    for (const tail of allTuples(elements, count - 1)) yield [head, ...tail];
+  for (const head of first) {
+    for (const tail of allTuples(rest)) yield [head, ...tail];
   }
 }
 
-/** This function gives `samples` seeded tuples of `count` values. */
-function* sampledTuples<T>(source: Pick<Carrier<T>, "sample">, count: number, samples: number, draw: Random): Generator<readonly T[]> {
-  for (let i = 0; i < samples; i += 1) yield Array.from({ length: count }, () => source.sample(draw));
+/** This function gives `samples` seeded tuples with one value of each source. */
+function* sampledTuples<T>(sources: readonly LawSource<T>[], samples: number, draw: Random): Generator<readonly T[]> {
+  for (let i = 0; i < samples; i += 1) yield sources.map((source) => source.sample(draw));
 }
 
 /**
@@ -73,22 +76,20 @@ export const holdsAt = (structure: AnyStructure, name: LawName, values: readonly
   }
 };
 
-/** The values that a law draws: a seeded sample, a text for a failure, and a list of the members of a small set. */
-export type LawSource<T> = Pick<Carrier<T>, "sample" | "show" | "elements">;
-
 /** One law to test on tuples of values. */
 export interface LawCheck<T, Name extends string> {
   /** The name of the structure, then the field of each part, separated by `/`. */
   readonly path: string;
   readonly law: Name;
   readonly arity: number;
-  readonly source: LawSource<T>;
+  /** The source of each argument. One source is the source of all arguments, and a list has one source for each argument. */
+  readonly source: LawSource<T> | readonly LawSource<T>[];
   /** This function tells if the law holds at one tuple. A throw is a failure. */
   readonly holds: (values: readonly T[]) => boolean;
 }
 
 /**
- * This function tests one law on tuples of values. A small finite source gets each tuple, and another source gets
+ * This function tests one law on tuples of values. Small finite sources get each tuple, and other sources get
  * seeded samples. The seed of the law comes from the seed of the run, the path and the name of the law.
  *
  * @param check - The law.
@@ -96,12 +97,13 @@ export interface LawCheck<T, Name extends string> {
  * @returns The report of the law.
  */
 export const checkLaw = <T, Name extends string>(check: LawCheck<T, Name>, options: RunOptions = {}): LawReport<Name> => {
-  const { path, law, arity, source } = check;
+  const { path, law, arity } = check;
+  const sources = "sample" in check.source ? Array.from({ length: arity }, () => check.source as LawSource<T>) : check.source;
   const samples = options.samples ?? DEFAULT_SAMPLES;
   const seed = deriveSeed(options.seed ?? DEFAULT_SEED, `${path}/${law}`);
-  const count = source.elements?.length ?? 0;
-  const exhaustive = arity === 0 || (source.elements !== undefined && count ** arity <= samples);
-  const tuples = exhaustive ? allTuples(source.elements ?? [], arity) : sampledTuples(source, arity, samples, random(seed));
+  const lists = sources.flatMap((source) => (source.elements === undefined ? [] : [source.elements]));
+  const exhaustive = arity === 0 || (lists.length === sources.length && lists.reduce((count, list) => count * list.length, 1) <= samples);
+  const tuples = exhaustive ? allTuples(lists) : sampledTuples(sources, samples, random(seed));
   let cases = 0;
   for (const values of tuples) {
     cases += 1;
@@ -111,13 +113,16 @@ export const checkLaw = <T, Name extends string>(check: LawCheck<T, Name>, optio
     } catch {
       holds = false;
     }
-    if (!holds) return { path, law, arity, seed, cases, exhaustive, failure: values.map((value) => source.show(value)) };
+    if (!holds) return { path, law, arity, seed, cases, exhaustive, failure: values.map((value, i) => (sources[i] as LawSource<T>).show(value)) };
   }
   return { path, law, arity, seed, cases, exhaustive, failure: null };
 };
 
-const checkOne = (structure: AnyStructure, path: string, name: LawName, options: Required<RunOptions>): LawReport =>
-  checkLaw({ path, law: name, arity: LAWS[name].arity, source: structure.carrier, holds: (values) => holdsAt(structure, name, values) }, options);
+const checkOne = (structure: AnyStructure, path: string, name: LawName, options: Required<RunOptions>): LawReport => {
+  const { arity, sources } = LAWS[name];
+  const source = sources === undefined ? structure.carrier : (sources as (structure: AnyStructure) => readonly LawSource<unknown>[])(structure);
+  return checkLaw({ path, law: name, arity, source, holds: (values) => holdsAt(structure, name, values) }, options);
+};
 
 /**
  * This function tests each law that a structure claims, and each law that its parts and its inputs claim. A quotient

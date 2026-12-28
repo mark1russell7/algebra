@@ -41,8 +41,8 @@ describe("the entries of the package", () => {
     expect(graphOf("laws-entry.ts").bare).toEqual(["@mark1russell7/rigor-generators"]);
   });
 
-  it("the catalog entry imports only rational and rigor-generators", () => {
-    expect(graphOf("catalog-entry.ts").bare).toEqual(["@mark1russell7/rational", "@mark1russell7/rigor-generators"]);
+  it("the catalog entry imports only integer, rational and rigor-generators", () => {
+    expect(graphOf("catalog-entry.ts").bare).toEqual(["@mark1russell7/integer/structure", "@mark1russell7/rational", "@mark1russell7/rational/structure", "@mark1russell7/rigor-generators"]);
   });
 
   it("the exports field names the three entries, for the source and for the build", () => {
@@ -57,6 +57,24 @@ describe("the entries of the package", () => {
       "./package.json": "./package.json",
     });
     expect(Object.keys(manifest.publishConfig.exports)).toEqual(Object.keys(manifest.exports));
+  });
+
+  it("a release can publish the package: it is public, its changelog has its version, and a changeset can name it", () => {
+    const manifest = JSON.parse(readFileSync(join(PACKAGE, "package.json"), "utf8")) as {
+      readonly name: string;
+      readonly version: string;
+      readonly private?: boolean;
+      readonly publishConfig: { readonly access: string };
+      readonly dependencies: Readonly<Record<string, string>>;
+    };
+    expect(manifest.private).toBeUndefined();
+    expect(manifest.publishConfig.access).toBe("public");
+    expect(manifest.version).toMatch(/^0\.\d+\.\d+$/u);
+    expect(readFileSync(join(PACKAGE, "CHANGELOG.md"), "utf8")).toContain(`\n## ${manifest.version}\n`);
+
+    const { ignore } = JSON.parse(readFileSync(join(PACKAGE, "../../.changeset/config.json"), "utf8")) as { readonly ignore: readonly string[] };
+    // A package in the list `ignore` gets no version, so a dependency in that list also stops the release.
+    expect([manifest.name, ...Object.keys(manifest.dependencies)].filter((name) => ignore.includes(name))).toEqual([]);
   });
 
   it("the planted import of a package in the core is found", () => {
