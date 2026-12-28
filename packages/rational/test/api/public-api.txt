@@ -6,41 +6,56 @@
 
 ## . (build/index.d.ts): names
 
-ONE: build/index.d.ts#ONE
-RATIONAL_RING: build/index.d.ts#RATIONAL_RING
-type Rational: build/index.d.ts#Rational
-ZERO: build/index.d.ts#ZERO
-abs: build/index.d.ts#abs
-add: build/index.d.ts#add
-ceil: build/index.d.ts#ceil
-cmp: build/index.d.ts#cmp
-compare: build/index.d.ts#compare
-div: build/index.d.ts#div
-equals: build/index.d.ts#equals
-floor: build/index.d.ts#floor
-fromDecimal: build/index.d.ts#fromDecimal
-fromFloat: build/index.d.ts#fromFloat
-fromNumber: build/index.d.ts#fromNumber
+ONE: build/rational.chunk.d.ts#ONE
+RATIONAL_RING: build/rational.chunk.d.ts#RATIONAL_RING
+type Rational: build/rational.chunk.d.ts#Rational
+ZERO: build/rational.chunk.d.ts#ZERO
+abs: build/rational.chunk.d.ts#abs
+add: build/rational.chunk.d.ts#add
+ceil: build/rational.chunk.d.ts#ceil
+cmp: build/rational.chunk.d.ts#cmp
+compare: build/rational.chunk.d.ts#compare
+div: build/rational.chunk.d.ts#div
+equals: build/rational.chunk.d.ts#equals
+floor: build/rational.chunk.d.ts#floor
+fromDecimal: build/rational.chunk.d.ts#fromDecimal
+fromFloat: build/rational.chunk.d.ts#fromFloat
+fromNumber: build/rational.chunk.d.ts#fromNumber
 gcd: @mark1russell7/integer#gcd (external)
-integerRoot: build/index.d.ts#integerRoot
-inverse: build/index.d.ts#inverse
-isInteger: build/index.d.ts#isInteger
-mul: build/index.d.ts#mul
-neg: build/index.d.ts#neg
-pow: build/index.d.ts#pow
-rational: build/index.d.ts#rational
-root: build/index.d.ts#root
-sign: build/index.d.ts#sign
-sub: build/index.d.ts#sub
-toNumber: build/index.d.ts#toNumber
-toString: build/index.d.ts#toString
+integerRoot: build/rational.chunk.d.ts#integerRoot
+inverse: build/rational.chunk.d.ts#inverse
+isInteger: build/rational.chunk.d.ts#isInteger
+mul: build/rational.chunk.d.ts#mul
+neg: build/rational.chunk.d.ts#neg
+pow: build/rational.chunk.d.ts#pow
+rational: build/rational.chunk.d.ts#rational
+root: build/rational.chunk.d.ts#root
+sign: build/rational.chunk.d.ts#sign
+sub: build/rational.chunk.d.ts#sub
+toNumber: build/rational.chunk.d.ts#toNumber
+toString: build/rational.chunk.d.ts#toString
+
+## ./structure (build/structure.d.ts): names
+
+NONZERO_RATIONALS: build/structure.d.ts#NONZERO_RATIONALS
+RATIONALS: build/structure.d.ts#RATIONALS
+RATIONAL_ADD: build/structure.d.ts#RATIONAL_ADD
+RATIONAL_FIELD: build/structure.d.ts#RATIONAL_FIELD
+RATIONAL_LATTICE: build/structure.d.ts#RATIONAL_LATTICE
+RATIONAL_MAX: build/structure.d.ts#RATIONAL_MAX
+RATIONAL_MIN: build/structure.d.ts#RATIONAL_MIN
+RATIONAL_MUL: build/structure.d.ts#RATIONAL_MUL
+RATIONAL_ORDER: build/structure.d.ts#RATIONAL_ORDER
+RATIONAL_TEXT: build/structure.d.ts#RATIONAL_TEXT
+RATIONAL_UNITS: build/structure.d.ts#RATIONAL_UNITS
+TYPES: build/structure.d.ts#TYPES
 
 ## Declarations
 
-### build/index.d.ts#ONE
+### build/rational.chunk.d.ts#ONE
 export declare const ONE: Rational;
 
-### build/index.d.ts#RATIONAL_RING
+### build/rational.chunk.d.ts#RATIONAL_RING
 export declare const RATIONAL_RING: {
   readonly zero: Rational;
   readonly one: Rational;
@@ -50,80 +65,332 @@ export declare const RATIONAL_RING: {
   readonly compare: (a: Rational, b: Rational) => -1 | 0 | 1;
 };
 
-### build/index.d.ts#Rational
-interface Rational {
+### build/rational.chunk.d.ts#Rational
+export interface Rational {
   readonly n: bigint;
   readonly d: bigint;
 }
 
-### build/index.d.ts#ZERO
+### build/rational.chunk.d.ts#ZERO
 export declare const ZERO: Rational;
 
-### build/index.d.ts#abs
+### build/rational.chunk.d.ts#abs
 export declare const abs: (a: Rational) => Rational;
 
-### build/index.d.ts#add
+### build/rational.chunk.d.ts#add
 export declare const add: (a: Rational, b: Rational) => Rational;
 
-### build/index.d.ts#ceil
+### build/rational.chunk.d.ts#ceil
 export declare const ceil: (a: Rational) => Rational;
 
-### build/index.d.ts#cmp
+### build/rational.chunk.d.ts#cmp
 export declare const cmp: (a: Rational, b: Rational) => -1 | 0 | 1;
 
-### build/index.d.ts#compare
+### build/rational.chunk.d.ts#compare
 export declare const compare: (a: Rational, b: Rational) => -1 | 0 | 1;
 
-### build/index.d.ts#div
+### build/rational.chunk.d.ts#div
 export declare const div: (a: Rational, b: Rational) => Rational;
 
-### build/index.d.ts#equals
+### build/rational.chunk.d.ts#equals
 export declare const equals: (a: Rational, b: Rational) => boolean;
 
-### build/index.d.ts#floor
+### build/rational.chunk.d.ts#floor
 export declare const floor: (a: Rational) => Rational;
 
-### build/index.d.ts#fromDecimal
+### build/rational.chunk.d.ts#fromDecimal
 export declare const fromDecimal: (text: string) => Rational;
 
-### build/index.d.ts#fromFloat
+### build/rational.chunk.d.ts#fromFloat
 export declare const fromFloat: (value: number) => Rational;
 
-### build/index.d.ts#fromNumber
+### build/rational.chunk.d.ts#fromNumber
 export declare const fromNumber: (value: number) => Rational;
 
-### build/index.d.ts#integerRoot
+### build/rational.chunk.d.ts#integerRoot
 export declare const integerRoot: (n: bigint, k: number) => bigint;
 
-### build/index.d.ts#inverse
+### build/rational.chunk.d.ts#inverse
 export declare const inverse: (a: Rational) => Rational;
 
-### build/index.d.ts#isInteger
+### build/rational.chunk.d.ts#isInteger
 export declare const isInteger: (a: Rational) => boolean;
 
-### build/index.d.ts#mul
+### build/rational.chunk.d.ts#mul
 export declare const mul: (a: Rational, b: Rational) => Rational;
 
-### build/index.d.ts#neg
+### build/rational.chunk.d.ts#neg
 export declare const neg: (a: Rational) => Rational;
 
-### build/index.d.ts#pow
+### build/rational.chunk.d.ts#pow
 export declare const pow: (a: Rational, exponent: number) => Rational;
 
-### build/index.d.ts#rational
+### build/rational.chunk.d.ts#rational
 export declare const rational: (n: bigint, d?: bigint) => Rational;
 
-### build/index.d.ts#root
+### build/rational.chunk.d.ts#root
 export declare const root: (a: Rational, k: number) => Rational | null;
 
-### build/index.d.ts#sign
+### build/rational.chunk.d.ts#sign
 export declare const sign: (a: Rational) => -1 | 0 | 1;
 
-### build/index.d.ts#sub
+### build/rational.chunk.d.ts#sub
 export declare const sub: (a: Rational, b: Rational) => Rational;
 
-### build/index.d.ts#toNumber
+### build/rational.chunk.d.ts#toNumber
 export declare const toNumber: (a: Rational) => number;
 
-### build/index.d.ts#toString
+### build/rational.chunk.d.ts#toString
 export declare const toString: (a: Rational) => string;
+
+### build/structure.d.ts#NONZERO_RATIONALS
+export declare const NONZERO_RATIONALS: {
+  readonly name: "Q*";
+  readonly description: "the values of Q without 0";
+  readonly exact: true;
+  readonly equals: typeof equals;
+  readonly contains: (a: Rational) => boolean;
+  readonly sample: (random: Draw) => Rational;
+  readonly show: typeof toString;
+};
+
+### build/structure.d.ts#RATIONALS
+export declare const RATIONALS: {
+  readonly name: "Q";
+  readonly description: "the rationals over bigint, in lowest terms";
+  readonly exact: true;
+  readonly equals: typeof equals;
+  readonly contains: (a: Rational) => boolean;
+  readonly sample: (random: Draw) => Rational;
+  readonly show: typeof toString;
+};
+
+### build/structure.d.ts#RATIONAL_ADD
+export declare const RATIONAL_ADD: {
+  readonly level: "group";
+  readonly name: "Q (+)";
+  readonly carrier: typeof RATIONALS;
+  readonly op: {
+    readonly name: "add";
+    readonly symbol: "+";
+    readonly arity: 2;
+    readonly apply: typeof add;
+  };
+  readonly identity: {
+    readonly name: "zero";
+    readonly symbol: "0";
+    readonly arity: 0;
+    readonly value: Rational;
+  };
+  readonly inverse: {
+    readonly name: "neg";
+    readonly symbol: "-";
+    readonly arity: 1;
+    readonly apply: typeof neg;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly leftIdentity: true;
+    readonly rightIdentity: true;
+    readonly inverseClosed: true;
+    readonly leftInverse: true;
+    readonly rightInverse: true;
+  };
+};
+
+### build/structure.d.ts#RATIONAL_FIELD
+export declare const RATIONAL_FIELD: {
+  readonly level: "field";
+  readonly name: "Q";
+  readonly carrier: typeof RATIONALS;
+  readonly additive: typeof RATIONAL_ADD;
+  readonly multiplicative: typeof RATIONAL_MUL;
+  readonly units: typeof RATIONAL_UNITS;
+  readonly claims: {
+    readonly leftDistributive: true;
+    readonly rightDistributive: true;
+    readonly nontrivial: true;
+    readonly unitsAreNonzero: true;
+    readonly unitsAgree: true;
+  };
+};
+
+### build/structure.d.ts#RATIONAL_LATTICE
+export declare const RATIONAL_LATTICE: {
+  readonly level: "lattice";
+  readonly name: "Q (min, max)";
+  readonly carrier: typeof RATIONALS;
+  readonly leq: {
+    readonly name: "leq";
+    readonly symbol: "≤";
+    readonly arity: 2;
+    readonly apply: (a: Rational, b: Rational) => boolean;
+  };
+  readonly meet: typeof RATIONAL_MIN;
+  readonly join: typeof RATIONAL_MAX;
+  readonly claims: {
+    readonly reflexive: true;
+    readonly antisymmetric: true;
+    readonly transitive: true;
+    readonly total: true;
+    readonly meetAgrees: true;
+    readonly joinAgrees: true;
+    readonly meetAbsorbs: true;
+    readonly joinAbsorbs: true;
+    readonly distributive: true;
+  };
+};
+
+### build/structure.d.ts#RATIONAL_MAX
+export declare const RATIONAL_MAX: {
+  readonly level: "semigroup";
+  readonly name: "Q (max)";
+  readonly carrier: typeof RATIONALS;
+  readonly op: {
+    readonly name: "max";
+    readonly symbol: "∨";
+    readonly arity: 2;
+    readonly apply: (a: Rational, b: Rational) => Rational;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly idempotent: true;
+  };
+};
+
+### build/structure.d.ts#RATIONAL_MIN
+export declare const RATIONAL_MIN: {
+  readonly level: "semigroup";
+  readonly name: "Q (min)";
+  readonly carrier: typeof RATIONALS;
+  readonly op: {
+    readonly name: "min";
+    readonly symbol: "∧";
+    readonly arity: 2;
+    readonly apply: (a: Rational, b: Rational) => Rational;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly idempotent: true;
+  };
+};
+
+### build/structure.d.ts#RATIONAL_MUL
+export declare const RATIONAL_MUL: {
+  readonly level: "monoid";
+  readonly name: "Q (×)";
+  readonly carrier: typeof RATIONALS;
+  readonly op: {
+    readonly name: "mul";
+    readonly symbol: "×";
+    readonly arity: 2;
+    readonly apply: typeof mul;
+  };
+  readonly identity: {
+    readonly name: "one";
+    readonly symbol: "1";
+    readonly arity: 0;
+    readonly value: Rational;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly leftIdentity: true;
+    readonly rightIdentity: true;
+  };
+};
+
+### build/structure.d.ts#RATIONAL_ORDER
+export declare const RATIONAL_ORDER: {
+  readonly level: "order";
+  readonly name: "Q (≤)";
+  readonly carrier: typeof RATIONALS;
+  readonly leq: {
+    readonly name: "leq";
+    readonly symbol: "≤";
+    readonly arity: 2;
+    readonly apply: (a: Rational, b: Rational) => boolean;
+  };
+  readonly claims: {
+    readonly reflexive: true;
+    readonly antisymmetric: true;
+    readonly transitive: true;
+    readonly total: true;
+  };
+};
+
+### build/structure.d.ts#RATIONAL_TEXT
+export declare const RATIONAL_TEXT: {
+  readonly level: "codec";
+  readonly name: "Q as text";
+  readonly carrier: typeof RATIONALS;
+  readonly encode: {
+    readonly name: "encode";
+    readonly symbol: "encode";
+    readonly arity: 1;
+    readonly apply: typeof toString;
+  };
+  readonly decode: {
+    readonly name: "decode";
+    readonly symbol: "decode";
+    readonly arity: 1;
+    readonly apply: (json: unknown) => Decoded<Rational>;
+  };
+  readonly foreign: readonly ["", "/", "1/", "/2", "2/4", "3/1", "0/5", "1/0", "1/-2", "-0", "+1/2", "01/2", "1/02", " 1/2", "1/2\n", "1 / 2", "0.5", "1/2/3", 0.5, null];
+  readonly claims: {
+    readonly encodesToJson: true;
+    readonly decodesBack: true;
+    readonly refusesForeign: true;
+  };
+};
+
+### build/structure.d.ts#RATIONAL_UNITS
+export declare const RATIONAL_UNITS: {
+  readonly level: "group";
+  readonly name: "Q* (×)";
+  readonly carrier: typeof NONZERO_RATIONALS;
+  readonly op: {
+    readonly name: "mul";
+    readonly symbol: "×";
+    readonly arity: 2;
+    readonly apply: typeof mul;
+  };
+  readonly identity: {
+    readonly name: "one";
+    readonly symbol: "1";
+    readonly arity: 0;
+    readonly value: Rational;
+  };
+  readonly inverse: {
+    readonly name: "inverse";
+    readonly symbol: "⁻¹";
+    readonly arity: 1;
+    readonly apply: typeof inverse;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly leftIdentity: true;
+    readonly rightIdentity: true;
+    readonly inverseClosed: true;
+    readonly leftInverse: true;
+    readonly rightInverse: true;
+  };
+};
+
+### build/structure.d.ts#TYPES
+export declare const TYPES: readonly [{
+  readonly name: "Rational";
+  readonly domain: typeof RATIONALS;
+  readonly codecs: readonly [typeof RATIONAL_TEXT];
+  readonly structures: readonly [typeof RATIONAL_FIELD, typeof RATIONAL_LATTICE];
+  readonly maps: readonly [];
+}];

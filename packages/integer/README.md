@@ -1,6 +1,6 @@
 # @mark1russell7/integer
 
-This package holds the exact integer arithmetic of algebra (roadmap item A33). Each function works on `bigint`. The core entry imports no package. The entry `/unit-fractions` is an add-on.
+This package holds the exact integer arithmetic of algebra (roadmap item A33). Each function works on `bigint`. The core entry imports no package. The entries `/unit-fractions` and `/structure` are add-ons.
 
 ## The core
 
@@ -38,6 +38,17 @@ The add-on examines the equation K/n = 1/x + 1/y + 1/z in positive integers. A p
 - A line longer than `LEDGER_LINE_LIMIT` (65,536 characters) stops the check. The result keeps the first `LEDGER_FAILURE_LIMIT` (100) failures and counts the others. The options `lineLimit` and `failureLimit` change the two limits.
 
 These are known results, checked again by machine. They are not new mathematics. Mordell found the families of the types I and II of 4/n. For M = 840, the open classes of 4/n are 1, 121, 169, 289, 361 and 529, the classes of Mordell. For 5/n, these families leave 9 open classes modulo 840. This is a computed fact of the families, not a known bound.
+
+## The entry `/structure`
+
+This entry gives the integers as data, in [the form of a type library](https://github.com/mark1russell7/algebra/blob/main/docs/TYPE-LIBRARIES.md). It imports no package. The types and the law checks are in `@mark1russell7/structures/catalog`.
+
+| Export | Contents |
+| --- | --- |
+| `INTEGERS` | The domain: the equality, the text and a sampler with a seed |
+| `INTEGER_TEXT` | The canonical decimal text. The decoder refuses each other text, for example `"01"` and `"-0"` |
+| `INTEGER_ADD`, `INTEGER_MUL`, `INTEGER_RING` | The add group, the product monoid and the ring |
+| `TYPES` | The list for the check of the library |
 
 ## The command line
 

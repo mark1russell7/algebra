@@ -8,6 +8,7 @@
     "RELEASING.md",
     "CI.md",
     "docs/LAYERS.md",
+    "docs/TYPE-LIBRARIES.md",
     "packages/*/README.md",
     "packages/*/src/**/*.{ts,tsx}",
     "packages/*/*.config.{ts,mts}"

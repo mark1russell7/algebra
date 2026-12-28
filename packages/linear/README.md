@@ -18,6 +18,21 @@ A `Vector` is a list of rationals. A `Matrix` is a list of rows, and each row ha
 
 The matrix of `solve` can be square or not, and its rank can be below its size. Each function that reads a matrix with no rows takes the count of columns as an argument.
 
+## The entry `/structure`
+
+This entry gives the vectors as data, in [the form of a type library](https://github.com/mark1russell7/algebra/blob/main/docs/TYPE-LIBRARIES.md). It builds each structure from the structures of the rationals.
+
+- `vectorSpace(dimension)` gives the domain, the codec `text`, the group `add` and the action `scaling` of the rationals.
+- `matrixMap(m, source, target)` gives the map of a matrix. It keeps the add, so it is a homomorphism.
+- `PLANE` and `SPACE` are the spaces of the dimensions 2 and 3. `TYPES` is the list for the check of the library.
+
+```ts
+import { vector } from "@mark1russell7/linear";
+import { PLANE } from "@mark1russell7/linear/structure";
+
+PLANE.text.encode.apply(vector(["1/2", -3])); // ["1/2", "-3"]
+```
+
 ## Linear programs
 
 A `LinearProgram` has a sense (`"max"` or `"min"`), an objective vector `c` and a list of constraint rows. Each row has coefficients, a relation (`"<="`, `">="` or `"="`) and a right side. Each variable has the lower bound 0.

@@ -12,7 +12,7 @@ The package has ES modules and their types, and it has no side effects. It needs
 | --- | --- | --- |
 | `@mark1russell7/structures` | The core: plain interfaces, standard instances and helpers | none |
 | `@mark1russell7/structures/laws` | The law checks of the interfaces of the core | `@mark1russell7/rigor-generators` |
-| `@mark1russell7/structures/catalog` | The structures as data, with their claims, their levels and their constructions | `@mark1russell7/rational`, `@mark1russell7/rigor-generators` |
+| `@mark1russell7/structures/catalog` | The structures as data, with their claims, their levels, their constructions and the check of a type library | `@mark1russell7/integer`, `@mark1russell7/rational`, `@mark1russell7/rigor-generators` |
 
 ## The core
 
@@ -112,15 +112,32 @@ Each level adds to the level below. The types state this, so a `Group<T>` is ass
 | `order` | a relation that is reflexive, antisymmetric and transitive |
 | `lattice` | a meet and a join: semigroups that agree with the order |
 | `bounded-lattice` | an identity for the meet and for the join |
+| `structure-map` | a source, a target and a map between their carriers. It claims or refutes each law of a homomorphism |
+| `homomorphism` | the map keeps each operation, identity, inverse and order that the source and the target share |
+| `codec` | the way to JSON and back, with the values that the decoder refuses |
+| `action` | a monoid that acts on a carrier, and the add that it keeps |
+| `sum` | one of some cases, each with a tag |
+| `functor` | `map`, with the identity and the composition |
+| `monad` | `of` and `flatMap`, with the two unit laws and the associative law |
+
+## The check of a type library
+
+A type library gives its type as data in an entry `/structure`: the domain, the codecs, the structures and the maps. `checkPackage(manifest, entry)` examines the form and tests each claimed law. `assertPackage` throws when there is a problem.
+
+The document [The form of a type library](https://github.com/mark1russell7/algebra/blob/main/docs/TYPE-LIBRARIES.md) has the form and one complete example.
 
 ## The instances
 
 | Carrier | Instances | Equality |
 | --- | --- | --- |
-| The rationals | `RATIONAL_FIELD`, `RATIONAL_LATTICE` (no top, no bottom) | exact |
+| The rationals | `RATIONAL_FIELD`, `RATIONAL_LATTICE` (no top, no bottom), `RATIONAL_TEXT` (a codec) | exact |
 | The integers modulo `n` | `integersMod(n)` (a ring), `primeField(p)` (a field) | exact |
 | The booleans | `BOOLEAN_RING`, `BOOLEAN_LATTICE` | exact |
+| The integers | `INTEGER_RING`, `INTEGER_ADD`, `INTEGER_MUL`, `INTEGER_TEXT` (a codec) | exact |
 | The doubles | `DOUBLE_ADD`, `DOUBLE_MIN`, `DOUBLE_MAX`, `DOUBLE_LATTICE` | `Object.is` |
+| Maps, an action, a sum and a monad | `residueMap(n)`, `INTEGER_SCALING`, `OPTIONAL_INTEGER`, `INTEGER_LISTS` | exact |
+
+The functions `homomorphism`, `sum` and `listMonad` make your own instances. `match` applies the function of the case of a sum. The data of the integers and the rationals is in the entries `/structure` of their packages.
 
 An instance claims only the laws that hold. The doubles show this:
 

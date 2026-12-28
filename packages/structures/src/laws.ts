@@ -4,20 +4,31 @@
  *
  * @packageDocumentation
  */
+import { structuralEquals, showValue, throughJson } from "./equality.ts";
+import { sharedOperations } from "./shared.ts";
 import type {
+  Action,
   BoundedLattice,
+  Codec,
   Field,
+  Functor,
   Group,
+  Homomorphism,
   Ideal,
   Lattice,
   LawName,
+  LawSource,
   Level,
   Magma,
+  Mapping,
+  Monad,
   Monoid,
   NormalSubgroup,
   Order,
   Ring,
   Semigroup,
+  StructureMap,
+  TaggedSum,
   UnitalMagma,
 } from "./structure.ts";
 
@@ -47,6 +58,13 @@ export interface LevelShapes<T> {
   readonly "bounded-lattice": BoundedLattice<T>;
   readonly "normal-subgroup": NormalSubgroup<T>;
   readonly ideal: Ideal<T>;
+  readonly "structure-map": StructureMap<T, any>;
+  readonly homomorphism: Homomorphism<T, any>;
+  readonly codec: Codec<T>;
+  readonly action: Action<any, T>;
+  readonly sum: TaggedSum<T>;
+  readonly functor: Functor<T, any>;
+  readonly monad: Monad<T, any>;
 }
 
 /** A law of the structures of level `L` and above, over `N` values of the carrier. */
@@ -78,10 +96,75 @@ export interface AnyLaw {
   readonly statement: string;
   readonly preservedByProduct: boolean;
   readonly preservedByQuotient: boolean;
+  /** The optional fields of the level that a claim of this law needs. */
+  readonly needs?: readonly string[];
+  /** The source of each argument, in order. A law with no such field draws each argument from the carrier. */
+  readonly sources?: (structure: never) => readonly LawSource<any>[];
   readonly check: (structure: never, values: never) => boolean;
 }
 
+/** A law whose arguments come from their own sources, for example an actor and a point. */
+interface LawOver<S, A extends readonly unknown[]> {
+  readonly name: LawName;
+  readonly level: Level;
+  readonly arity: A["length"] & Arity;
+  readonly statement: string;
+  readonly needs?: readonly string[];
+  readonly sources: (structure: S) => readonly LawSource<any>[];
+  readonly check: (structure: S, values: A) => boolean;
+}
+
 const law = <L extends Level, N extends Arity>(definition: Law<L, N>): AnyLaw => definition;
+
+/** A product or a quotient does not keep these laws, because the two constructions have no map and no container. */
+const lawOver = <S, A extends readonly unknown[]>(definition: LawOver<S, A>): AnyLaw => ({
+  ...definition,
+  preservedByProduct: false,
+  preservedByQuotient: false,
+});
+
+type AnyMap = StructureMap<any, any>;
+type AnyAction = Action<any, any>;
+type AnyFunctor = Functor<any, any>;
+type AnyMonad = Monad<any, any>;
+
+/** This function gives the source of a list of named functions. A test of a small carrier gets each of them. */
+const listed = <F extends { readonly name: string }>(functions: readonly F[]): LawSource<F> => ({
+  elements: functions,
+  sample: (random) => random.pick(functions),
+  show: (f) => f.name,
+});
+
+const foreignValues = (codec: Codec<any>): LawSource<unknown> => ({
+  elements: codec.foreign,
+  sample: (random) => random.pick(codec.foreign),
+  show: showValue,
+});
+
+/** The value of one case of a sum, with its tag. */
+interface CaseValue {
+  readonly tag: string;
+  readonly value: unknown;
+}
+
+const caseValues = (sum: TaggedSum<any>): LawSource<CaseValue> => {
+  const cases = Object.entries(sum.cases);
+  const lists = cases.map(([tag, { carrier }]) => carrier.elements?.map((value): CaseValue => ({ tag, value })));
+  return {
+    sample: (random) => {
+      const [tag, { carrier }] = random.pick(cases);
+      return { tag, value: carrier.sample(random) };
+    },
+    show: ({ tag, value }) => `${tag}: ${sum.cases[tag]?.carrier.show(value)}`,
+    ...(lists.every((list) => list !== undefined) ? { elements: lists.flat() } : {}),
+  };
+};
+
+const caseOf = (sum: TaggedSum<any>, tag: string): TaggedSum<any>["cases"][string] => {
+  const found = Object.hasOwn(sum.cases, tag) ? sum.cases[tag] : undefined;
+  if (found === undefined) throw new RangeError(`${sum.name} has no case ${tag}`);
+  return found;
+};
 
 const same = <T>(structure: { readonly carrier: { readonly equals: (a: T, b: T) => boolean } }, a: T, b: T): boolean =>
   structure.carrier.equals(a, b);
@@ -389,6 +472,234 @@ export const LAWS: Readonly<Record<LawName, AnyLaw>> = {
       const mul = s.ring.multiplicative.op.apply;
       return same(s, reduce.apply(mul(a, b)), reduce.apply(mul(a, reduce.apply(b))));
     },
+  }),
+  mapClosed: lawOver<AnyMap, readonly [unknown]>({
+    name: "mapClosed",
+    level: "structure-map",
+    arity: 1,
+    statement: "f(a) is in the carrier of the target",
+    sources: (s) => [s.source.carrier],
+    check: (s, [a]) => s.target.carrier.contains(s.map.apply(a)),
+  }),
+  keepsOperations: lawOver<AnyMap, readonly [unknown, unknown]>({
+    name: "keepsOperations",
+    level: "structure-map",
+    arity: 2,
+    statement: "f(a · b) = f(a) · f(b), for each shared operation",
+    sources: (s) => [s.source.carrier, s.source.carrier],
+    check: (s, [a, b]) => {
+      const f = s.map.apply;
+      return sharedOperations(s.source, s.target).operations.every(([from, to]) => same(s.target, f(from.apply(a, b)), to.apply(f(a), f(b))));
+    },
+  }),
+  keepsIdentities: lawOver<AnyMap, readonly []>({
+    name: "keepsIdentities",
+    level: "structure-map",
+    arity: 0,
+    statement: "f(e) = e, for each shared identity",
+    sources: () => [],
+    check: (s) => sharedOperations(s.source, s.target).identities.every(([from, to]) => same(s.target, s.map.apply(from.value), to.value)),
+  }),
+  keepsInverses: lawOver<AnyMap, readonly [unknown]>({
+    name: "keepsInverses",
+    level: "structure-map",
+    arity: 1,
+    statement: "f(a⁻¹) = f(a)⁻¹, for each shared inverse",
+    sources: (s) => [s.source.carrier],
+    check: (s, [a]) =>
+      sharedOperations(s.source, s.target).inverses.every(([from, to]) => same(s.target, s.map.apply(from.apply(a)), to.apply(s.map.apply(a)))),
+  }),
+  keepsOrder: lawOver<AnyMap, readonly [unknown, unknown]>({
+    name: "keepsOrder",
+    level: "structure-map",
+    arity: 2,
+    statement: "a ≤ b gives f(a) ≤ f(b), for each shared order",
+    sources: (s) => [s.source.carrier, s.source.carrier],
+    check: (s, [a, b]) =>
+      sharedOperations(s.source, s.target).orders.every(([from, to]) => !from.apply(a, b) || to.apply(s.map.apply(a), s.map.apply(b))),
+  }),
+  keepsOperationsWithin: lawOver<AnyMap, readonly [unknown, unknown]>({
+    name: "keepsOperationsWithin",
+    level: "structure-map",
+    arity: 2,
+    statement: "f(a · b) ⊑ f(a) · f(b), for each shared operation and the order ⊑ of the field within",
+    needs: ["within"],
+    sources: (s) => [s.source.carrier, s.source.carrier],
+    check: (s, [a, b]) => {
+      const f = s.map.apply;
+      return sharedOperations(s.source, s.target).operations.every(([from, to]) => s.within?.apply(f(from.apply(a, b)), to.apply(f(a), f(b))) === true);
+    },
+  }),
+  injective: lawOver<AnyMap, readonly [unknown, unknown]>({
+    name: "injective",
+    level: "structure-map",
+    arity: 2,
+    statement: "f(a) = f(b) gives a = b, and the way back of f(a) gives a",
+    needs: ["back"],
+    sources: (s) => [s.source.carrier, s.source.carrier],
+    check: (s, [a, b]) => {
+      const image = s.map.apply(a);
+      if (same(s.target, image, s.map.apply(b)) && !same(s.source, a, b)) return false;
+      // Two samples with one image are rare. The way back makes the test sharp: it must give each sample again.
+      const back = s.back?.apply(image);
+      return back !== undefined && same(s.source, back, a);
+    },
+  }),
+  encodesToJson: lawOver<Codec<any>, readonly [unknown]>({
+    name: "encodesToJson",
+    level: "codec",
+    arity: 1,
+    statement: "encode(a) is plain JSON: its text gives it back",
+    sources: (s) => [s.carrier],
+    check: (s, [a]) => {
+      const json = s.encode.apply(a);
+      return json !== undefined && structuralEquals(throughJson(json), json);
+    },
+  }),
+  decodesBack: lawOver<Codec<any>, readonly [unknown]>({
+    name: "decodesBack",
+    level: "codec",
+    arity: 1,
+    statement: "decode(encode(a)) = a, through the text of JSON",
+    sources: (s) => [s.carrier],
+    check: (s, [a]) => {
+      const back = s.decode.apply(throughJson(s.encode.apply(a)));
+      return back.tag === "ok" && same(s, back.value, a);
+    },
+  }),
+  refusesForeign: lawOver<Codec<any>, readonly [unknown]>({
+    name: "refusesForeign",
+    level: "codec",
+    arity: 1,
+    statement: "decode(x) is an error for each foreign value x",
+    sources: (s) => [foreignValues(s)],
+    check: (s, [x]) => s.decode.apply(x).tag === "err",
+  }),
+  actionClosed: lawOver<AnyAction, readonly [unknown, unknown]>({
+    name: "actionClosed",
+    level: "action",
+    arity: 2,
+    statement: "g • p is in the carrier",
+    sources: (s) => [s.actor.carrier, s.carrier],
+    check: (s, [g, p]) => s.carrier.contains(s.act.apply(g, p)),
+  }),
+  actionIdentity: lawOver<AnyAction, readonly [unknown]>({
+    name: "actionIdentity",
+    level: "action",
+    arity: 1,
+    statement: "e • p = p",
+    sources: (s) => [s.carrier],
+    check: (s, [p]) => same(s, s.act.apply(s.actor.identity.value, p), p),
+  }),
+  actionAssociative: lawOver<AnyAction, readonly [unknown, unknown, unknown]>({
+    name: "actionAssociative",
+    level: "action",
+    arity: 3,
+    statement: "(g · h) • p = g • (h • p)",
+    sources: (s) => [s.actor.carrier, s.actor.carrier, s.carrier],
+    check: (s, [g, h, p]) => same(s, s.act.apply(s.actor.op.apply(g, h), p), s.act.apply(g, s.act.apply(h, p))),
+  }),
+  actionDistributive: lawOver<AnyAction, readonly [unknown, unknown, unknown]>({
+    name: "actionDistributive",
+    level: "action",
+    arity: 3,
+    statement: "g • (p + q) = (g • p) + (g • q), for the operation of the field over",
+    needs: ["over"],
+    sources: (s) => [s.actor.carrier, s.carrier, s.carrier],
+    check: (s, [g, p, q]) => {
+      const act = s.act.apply;
+      const add = s.over?.op.apply;
+      return add !== undefined && same(s, act(g, add(p, q)), add(act(g, p), act(g, q)));
+    },
+  }),
+  injectClosed: lawOver<TaggedSum<any>, readonly [CaseValue]>({
+    name: "injectClosed",
+    level: "sum",
+    arity: 1,
+    statement: "the way in of each case gives a member",
+    sources: (s) => [caseValues(s)],
+    check: (s, [{ tag, value }]) => s.carrier.contains(caseOf(s, tag).inject(value)),
+  }),
+  tagReads: lawOver<TaggedSum<any>, readonly [CaseValue]>({
+    name: "tagReads",
+    level: "sum",
+    arity: 1,
+    statement: "the tag of a member is the case that made it",
+    sources: (s) => [caseValues(s)],
+    check: (s, [{ tag, value }]) => s.tagOf.apply(caseOf(s, tag).inject(value)) === tag,
+  }),
+  projectInjects: lawOver<TaggedSum<any>, readonly [CaseValue]>({
+    name: "projectInjects",
+    level: "sum",
+    arity: 1,
+    statement: "out(in(p)) = p, for each case",
+    sources: (s) => [caseValues(s)],
+    check: (s, [{ tag, value }]) => {
+      const { carrier, inject, project } = caseOf(s, tag);
+      return carrier.equals(project(inject(value)), value);
+    },
+  }),
+  injectProjects: lawOver<TaggedSum<any>, readonly [unknown]>({
+    name: "injectProjects",
+    level: "sum",
+    arity: 1,
+    statement: "in(out(a)) = a, for the case of the tag of a",
+    sources: (s) => [s.carrier],
+    check: (s, [a]) => {
+      const { inject, project } = caseOf(s, s.tagOf.apply(a));
+      return same(s, inject(project(a)), a);
+    },
+  }),
+  mapIdentity: lawOver<AnyFunctor, readonly [unknown]>({
+    name: "mapIdentity",
+    level: "functor",
+    arity: 1,
+    statement: "map(c, id) = c",
+    sources: (s) => [s.carrier],
+    check: (s, [c]) => same(s, s.map.apply(c, (a: unknown) => a), c),
+  }),
+  mapComposition: lawOver<AnyFunctor, readonly [unknown, Mapping<any, any>, Mapping<any, any>]>({
+    name: "mapComposition",
+    level: "functor",
+    arity: 3,
+    statement: "map(map(c, f), g) = map(c, a ↦ g(f(a)))",
+    sources: (s) => [s.carrier, listed(s.functions), listed(s.functions)],
+    check: (s, [c, f, g]) => same(s, s.map.apply(s.map.apply(c, f.apply), g.apply), s.map.apply(c, (a: unknown) => g.apply(f.apply(a)))),
+  }),
+  unitLeft: lawOver<AnyMonad, readonly [unknown, Mapping<any, any>]>({
+    name: "unitLeft",
+    level: "monad",
+    arity: 2,
+    statement: "flatMap(of(a), k) = k(a)",
+    sources: (s) => [s.element, listed(s.arrows)],
+    check: (s, [a, k]) => same(s, s.flatMap.apply(s.of.apply(a), k.apply), k.apply(a)),
+  }),
+  unitRight: lawOver<AnyMonad, readonly [unknown]>({
+    name: "unitRight",
+    level: "monad",
+    arity: 1,
+    statement: "flatMap(c, of) = c",
+    sources: (s) => [s.carrier],
+    check: (s, [c]) => same(s, s.flatMap.apply(c, (a: unknown) => s.of.apply(a)), c),
+  }),
+  flatMapAssociative: lawOver<AnyMonad, readonly [unknown, Mapping<any, any>, Mapping<any, any>]>({
+    name: "flatMapAssociative",
+    level: "monad",
+    arity: 3,
+    statement: "flatMap(flatMap(c, k), h) = flatMap(c, a ↦ flatMap(k(a), h))",
+    sources: (s) => [s.carrier, listed(s.arrows), listed(s.arrows)],
+    check: (s, [c, k, h]) => {
+      const bind = s.flatMap.apply;
+      return same(s, bind(bind(c, k.apply), h.apply), bind(c, (a: unknown) => bind(k.apply(a), h.apply)));
+    },
+  }),
+  mapAgrees: lawOver<AnyMonad, readonly [unknown, Mapping<any, any>]>({
+    name: "mapAgrees",
+    level: "monad",
+    arity: 2,
+    statement: "map(c, f) = flatMap(c, a ↦ of(f(a)))",
+    sources: (s) => [s.carrier, listed(s.functions)],
+    check: (s, [c, f]) => same(s, s.map.apply(c, f.apply), s.flatMap.apply(c, (a: unknown) => s.of.apply(f.apply(a)))),
   }),
 };
 

@@ -593,6 +593,9 @@ importers:
       '@mark1russell7/cue':
         specifier: ^7.0.0
         version: 7.0.0
+      '@mark1russell7/structures':
+        specifier: workspace:*
+        version: link:../structures
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -891,6 +894,9 @@ importers:
 
   packages/structures:
     dependencies:
+      '@mark1russell7/integer':
+        specifier: workspace:*
+        version: link:../integer
       '@mark1russell7/rational':
         specifier: workspace:*
         version: link:../rational

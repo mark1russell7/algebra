@@ -32,6 +32,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./structure": "./src/structure.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -48,6 +49,10 @@
       ".": {
         "types": "./build/index.d.ts",
         "default": "./build/index.js"
+      },
+      "./structure": {
+        "types": "./build/structure.d.ts",
+        "default": "./build/structure.js"
       },
       "./package.json": "./package.json"
     }
@@ -66,6 +71,7 @@
   },
   "devDependencies": {
     "@mark1russell7/cue": "^7.0.0",
+    "@mark1russell7/structures": "workspace:*",
     "@types/node": "^26.6.5",
     "@vitest/coverage-v8": "^5.0.3",
     "fast-check": "^5.0.0",

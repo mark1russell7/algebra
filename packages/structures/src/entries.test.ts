@@ -41,8 +41,8 @@ describe("the entries of the package", () => {
     expect(graphOf("laws-entry.ts").bare).toEqual(["@mark1russell7/rigor-generators"]);
   });
 
-  it("the catalog entry imports only rational and rigor-generators", () => {
-    expect(graphOf("catalog-entry.ts").bare).toEqual(["@mark1russell7/rational", "@mark1russell7/rigor-generators"]);
+  it("the catalog entry imports only integer, rational and rigor-generators", () => {
+    expect(graphOf("catalog-entry.ts").bare).toEqual(["@mark1russell7/integer/structure", "@mark1russell7/rational", "@mark1russell7/rational/structure", "@mark1russell7/rigor-generators"]);
   });
 
   it("the exports field names the three entries, for the source and for the build", () => {

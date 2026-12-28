@@ -63,6 +63,17 @@ readProblem: build/unit-fractions.d.ts#readProblem
 readScope: build/unit-fractions.d.ts#readScope
 shift: build/unit-fractions.d.ts#shift
 
+## ./structure (build/structure.d.ts): names
+
+Decoded: build/structure.d.ts#Decoded
+Draw: build/structure.d.ts#Draw
+INTEGERS: build/structure.d.ts#INTEGERS
+INTEGER_ADD: build/structure.d.ts#INTEGER_ADD
+INTEGER_MUL: build/structure.d.ts#INTEGER_MUL
+INTEGER_RING: build/structure.d.ts#INTEGER_RING
+INTEGER_TEXT: build/structure.d.ts#INTEGER_TEXT
+TYPES: build/structure.d.ts#TYPES
+
 ## Declarations
 
 ### build/index.d.ts#Bezout
@@ -112,6 +123,142 @@ export declare function modInverse(a: bigint, m: bigint): bigint | undefined;
 
 ### build/index.d.ts#modPow
 export declare function modPow(base: bigint, exponent: bigint, modulus: bigint): bigint;
+
+### build/structure.d.ts#Decoded
+export type Decoded<T> = {
+  readonly tag: "ok";
+  readonly value: T;
+} | {
+  readonly tag: "err";
+  readonly error: string;
+};
+
+### build/structure.d.ts#Draw
+export interface Draw {
+  chance(p: number): boolean;
+  pick<T>(values: readonly T[]): T;
+  int(min: number, max: number): number;
+}
+
+### build/structure.d.ts#INTEGERS
+export declare const INTEGERS: {
+  readonly name: "Z";
+  readonly description: "the integers over bigint";
+  readonly exact: true;
+  readonly equals: (a: bigint, b: bigint) => boolean;
+  readonly contains: (a: bigint) => boolean;
+  readonly sample: (random: Draw) => bigint;
+  readonly show: (a: bigint) => string;
+};
+
+### build/structure.d.ts#INTEGER_ADD
+export declare const INTEGER_ADD: {
+  readonly level: "group";
+  readonly name: "Z (+)";
+  readonly carrier: typeof INTEGERS;
+  readonly op: {
+    readonly name: "add";
+    readonly symbol: "+";
+    readonly arity: 2;
+    readonly apply: (a: bigint, b: bigint) => bigint;
+  };
+  readonly identity: {
+    readonly name: "zero";
+    readonly symbol: "0";
+    readonly arity: 0;
+    readonly value: 0n;
+  };
+  readonly inverse: {
+    readonly name: "neg";
+    readonly symbol: "-";
+    readonly arity: 1;
+    readonly apply: (a: bigint) => bigint;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly leftIdentity: true;
+    readonly rightIdentity: true;
+    readonly inverseClosed: true;
+    readonly leftInverse: true;
+    readonly rightInverse: true;
+  };
+};
+
+### build/structure.d.ts#INTEGER_MUL
+export declare const INTEGER_MUL: {
+  readonly level: "monoid";
+  readonly name: "Z (×)";
+  readonly carrier: typeof INTEGERS;
+  readonly op: {
+    readonly name: "mul";
+    readonly symbol: "×";
+    readonly arity: 2;
+    readonly apply: (a: bigint, b: bigint) => bigint;
+  };
+  readonly identity: {
+    readonly name: "one";
+    readonly symbol: "1";
+    readonly arity: 0;
+    readonly value: 1n;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly leftIdentity: true;
+    readonly rightIdentity: true;
+  };
+};
+
+### build/structure.d.ts#INTEGER_RING
+export declare const INTEGER_RING: {
+  readonly level: "ring";
+  readonly name: "Z";
+  readonly carrier: typeof INTEGERS;
+  readonly additive: typeof INTEGER_ADD;
+  readonly multiplicative: typeof INTEGER_MUL;
+  readonly claims: {
+    readonly leftDistributive: true;
+    readonly rightDistributive: true;
+    readonly noZeroDivisors: true;
+  };
+};
+
+### build/structure.d.ts#INTEGER_TEXT
+export declare const INTEGER_TEXT: {
+  readonly level: "codec";
+  readonly name: "Z as text";
+  readonly carrier: typeof INTEGERS;
+  readonly encode: {
+    readonly name: "encode";
+    readonly symbol: "encode";
+    readonly arity: 1;
+    readonly apply: (a: bigint) => string;
+  };
+  readonly decode: {
+    readonly name: "decode";
+    readonly symbol: "decode";
+    readonly arity: 1;
+    readonly apply: (json: unknown) => Decoded<bigint>;
+  };
+  readonly foreign: readonly ["", "-", "-0", "+1", "01", " 1", "1\n", "1n", "1.0", "1e3", "0x10", 1, null];
+  readonly claims: {
+    readonly encodesToJson: true;
+    readonly decodesBack: true;
+    readonly refusesForeign: true;
+  };
+};
+
+### build/structure.d.ts#TYPES
+export declare const TYPES: readonly [{
+  readonly name: "bigint";
+  readonly domain: typeof INTEGERS;
+  readonly codecs: readonly [typeof INTEGER_TEXT];
+  readonly structures: readonly [typeof INTEGER_RING];
+  readonly maps: readonly [];
+}];
 
 ### build/unit-fractions.d.ts#COVER_FORMAT
 export declare const COVER_FORMAT = "unit-fractions-cover/1";

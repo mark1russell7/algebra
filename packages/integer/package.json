@@ -32,6 +32,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./unit-fractions": "./src/unit-fractions/index.ts",
+    "./structure": "./src/structure.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -52,6 +53,10 @@
       "./unit-fractions": {
         "types": "./build/unit-fractions.d.ts",
         "default": "./build/unit-fractions.js"
+      },
+      "./structure": {
+        "types": "./build/structure.d.ts",
+        "default": "./build/structure.js"
       },
       "./package.json": "./package.json"
     }

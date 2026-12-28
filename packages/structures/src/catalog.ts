@@ -12,12 +12,14 @@ import { LAW_NAMES, LAWS } from "./laws.ts";
 import { fieldOf, inputsOf, operationFields, partsOf } from "./levels.ts";
 import { extendFinite, extendRationals } from "./extension.ts";
 import type { RootExtension } from "./extension.ts";
+import { INTEGER_LISTS, OPTIONAL_INTEGER } from "./containers.ts";
 import { INTEGER_RING } from "./integers.ts";
+import { INTEGER_SCALING, residueMap } from "./maps.ts";
 import { alternatingSubgroup, symmetricGroup } from "./permutations.ts";
 import { polynomial, polynomialRing } from "./polynomial-ring.ts";
 import { integerIdeal, quotientGroup, quotientRing, RATIONALS_MOD_INTEGERS } from "./quotient.ts";
 import { RATIONAL_FIELD, RATIONAL_LATTICE } from "./rationals.ts";
-import type { AnyStructure, Constant, Construction, Evidence, LawName, Level, Unary } from "./structure.ts";
+import type { AnyStructure, Constant, Construction, Evidence, LawName, Level, TaggedSum, Unary } from "./structure.ts";
 
 /** One operation, as text. */
 export interface OperationDescription {
@@ -53,6 +55,8 @@ export interface StructureDescription {
   readonly claims: readonly LawName[];
   readonly refuted: readonly { readonly law: LawName; readonly note: string }[];
   readonly parts: Readonly<Record<string, StructureDescription>>;
+  /** The name of the carrier of each case. Only a sum has this field. */
+  readonly cases?: Readonly<Record<string, string>>;
   /** How the structure came from its inputs. A plain instance has no such field. */
   readonly construction?: {
     readonly name: Construction["name"];
@@ -86,6 +90,10 @@ export const CATALOG: readonly AnyStructure[] = [
   fieldOrRing(extendRationals(polynomial(RATIONAL_FIELD, [fromNumber(-2), ZERO, ONE]))),
   extendRationals(polynomial(RATIONAL_FIELD, [fromNumber(-1), ZERO, ONE])).ring,
   fieldOrRing(extendFinite(primeField(2n), [1n, 1n, 1n])),
+  residueMap(6n),
+  INTEGER_SCALING,
+  OPTIONAL_INTEGER,
+  INTEGER_LISTS,
 ];
 
 /** This function gives the description of a law. */
@@ -118,6 +126,9 @@ export const describe = (structure: AnyStructure): StructureDescription => {
     claims: LAW_NAMES.filter((law) => claimed.has(law)),
     refuted: (structure.refuted ?? []).map(({ law, note }) => ({ law, note })),
     parts: Object.fromEntries(partsOf(structure).map(([field, part]) => [field, describe(part)])),
+    ...(structure.level === "sum"
+      ? { cases: Object.fromEntries(Object.entries((structure as TaggedSum<unknown>).cases).map(([tag, { carrier }]) => [tag, carrier.name])) }
+      : {}),
     ...(construction === undefined
       ? {}
       : {

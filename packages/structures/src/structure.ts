@@ -97,8 +97,23 @@ export type OrderLaw =
   | "joinAbsorbs"
   | "distributive";
 
+/** The names of the laws of a map between two structures. */
+export type MapLaw = "mapClosed" | "keepsOperations" | "keepsIdentities" | "keepsInverses" | "keepsOrder" | "keepsOperationsWithin" | "injective";
+
+/** The names of the laws of a codec. */
+export type CodecLaw = "encodesToJson" | "decodesBack" | "refusesForeign";
+
+/** The names of the laws of an action. */
+export type ActionLaw = "actionClosed" | "actionIdentity" | "actionAssociative" | "actionDistributive";
+
+/** The names of the laws of a sum with a tag. */
+export type SumLaw = "injectClosed" | "tagReads" | "projectInjects" | "injectProjects";
+
+/** The names of the laws of a functor and a monad. */
+export type ContainerLaw = "mapIdentity" | "mapComposition" | "unitLeft" | "unitRight" | "flatMapAssociative" | "mapAgrees";
+
 /** The name of a law. The catalog `LAWS` has one law for each name. */
-export type LawName = MagmaLaw | RingLaw | OrderLaw | CongruenceLaw;
+export type LawName = MagmaLaw | RingLaw | OrderLaw | CongruenceLaw | MapLaw | CodecLaw | ActionLaw | SumLaw | ContainerLaw;
 
 /** The laws that a structure claims. The names of `Required` are necessary, and the names of `Optional` are permitted. */
 export type Claims<Required extends LawName, Optional extends LawName = never> = { readonly [K in Required]: true } & {
@@ -117,6 +132,12 @@ export interface Refutation<T> {
   readonly note: string;
 }
 
+/**
+ * A source of values for a law: a seeded sample, a text for a failure, and a list of the members of a small set. A
+ * carrier is a source.
+ */
+export type LawSource<T> = Pick<Carrier<T>, "sample" | "show" | "elements">;
+
 /** The names of the levels. The table `LEVELS` tells what each level adds. */
 export type Level =
   | "magma"
@@ -130,7 +151,14 @@ export type Level =
   | "lattice"
   | "bounded-lattice"
   | "normal-subgroup"
-  | "ideal";
+  | "ideal"
+  | "structure-map"
+  | "homomorphism"
+  | "codec"
+  | "action"
+  | "sum"
+  | "functor"
+  | "monad";
 
 /**
  * This record tells how a root extension knows if its polynomial is irreducible. The verdict `unknown` gives no claim
@@ -285,8 +313,136 @@ export interface Ideal<T> extends NormalSubgroup<T> {
 /** An ideal of a ring with a commutative multiplication. */
 export type CommutativeIdeal<T> = Ideal<T> & { readonly ring: CommutativeRing<T> };
 
+/** A function from the values of one set to the values of another set. */
+export interface Mapping<A, B> {
+  readonly name: string;
+  readonly symbol: string;
+  readonly arity: 1;
+  readonly apply: (a: A) => B;
+}
+
+/**
+ * A map from the carrier of one structure to the carrier of another structure. The two structures share an operation
+ * when both have it in the same field, for example `additive/op`. The function `conforms` wants a claim or a refutation
+ * of each law of the shared operations. Thus a map with a loss states its loss.
+ */
+export interface StructureMap<A, B> {
+  readonly level: "structure-map" | "homomorphism";
+  readonly name: string;
+  /** The carrier of the source. */
+  readonly carrier: Carrier<A>;
+  readonly source: Structure<A>;
+  readonly target: Structure<B>;
+  readonly map: Mapping<A, B>;
+  /** The way back. It gives the value of an image, and `undefined` for a value that is not an image. */
+  readonly back?: Mapping<B, A | undefined>;
+  /** The order of the target for the law `keepsOperationsWithin`, for example the inclusion of intervals. */
+  readonly within?: Relation<B>;
+  readonly claims: Claims<"mapClosed", Exclude<MapLaw, "mapClosed">>;
+  readonly refuted?: readonly Refutation<A>[];
+  readonly construction?: Construction;
+}
+
+/** A map that keeps each operation, each identity, each inverse and each order that its two structures share. */
+export interface Homomorphism<A, B> extends StructureMap<A, B> {
+  readonly level: "homomorphism";
+}
+
+/** A value of JSON. */
+export type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json };
+
+/** The result of a decoder. It has the form of `Result` of `@mark1russell7/optional`. */
+export type Decoded<T> = { readonly tag: "ok"; readonly value: T } | { readonly tag: "err"; readonly error: string };
+
+/** A way to JSON and back, with no loss. A text is JSON too, so a pair of `parse` and `toString` is a codec. */
+export interface Codec<T> {
+  readonly level: "codec";
+  readonly name: string;
+  readonly carrier: Carrier<T>;
+  readonly encode: Mapping<T, Json>;
+  readonly decode: Mapping<unknown, Decoded<T>>;
+  /** Values that the decoder must refuse. Include near misses, for example a fraction that is not in lowest terms. */
+  readonly foreign: readonly unknown[];
+  readonly claims: Claims<CodecLaw>;
+  readonly refuted?: readonly Refutation<unknown>[];
+  readonly construction?: Construction;
+}
+
+/** A monoid of actors that acts on a set of points, for example the scalars on the vectors. */
+export interface Action<A, P> {
+  readonly level: "action";
+  readonly name: string;
+  /** The carrier of the points. */
+  readonly carrier: Carrier<P>;
+  readonly actor: Monoid<A>;
+  readonly act: { readonly name: string; readonly symbol: string; readonly arity: 2; readonly apply: (a: A, p: P) => P };
+  /** The operation of the points that each actor keeps, for the law `actionDistributive`. */
+  readonly over?: Magma<P>;
+  readonly claims: Claims<"actionClosed" | "actionIdentity" | "actionAssociative", "actionDistributive">;
+  readonly refuted?: readonly Refutation<unknown>[];
+  readonly construction?: Construction;
+}
+
+/** One case of a sum: the values of the case, the way into the sum and the way out of it. */
+export interface SumCase<T, P> {
+  readonly carrier: Carrier<P>;
+  readonly inject: (value: P) => T;
+  /** This function gives the value of the case. The sum gives it only a member with the tag of the case. */
+  readonly project: (member: T) => P;
+}
+
+/** A sum with a tag: each member has exactly one case, and its tag names the case. */
+export interface TaggedSum<T> {
+  readonly level: "sum";
+  readonly name: string;
+  readonly carrier: Carrier<T>;
+  /** The cases, by their tags. */
+  readonly cases: Readonly<Record<string, SumCase<T, any>>>;
+  readonly tagOf: Mapping<T, string>;
+  readonly claims: Claims<SumLaw>;
+  readonly refuted?: readonly Refutation<unknown>[];
+  readonly construction?: Construction;
+}
+
+/**
+ * A container with a `map`, for one type of elements. TypeScript has no type parameter of a higher kind, so `C` is the
+ * type of the containers of the elements `A`. The carrier has the containers.
+ */
+export interface Functor<C, A> {
+  readonly level: "functor" | "monad";
+  readonly name: string;
+  readonly carrier: Carrier<C>;
+  readonly map: { readonly name: string; readonly symbol: string; readonly arity: 2; readonly apply: (container: C, f: (a: A) => A) => C };
+  /** The functions of the law tests. */
+  readonly functions: readonly Mapping<A, A>[];
+  readonly claims: Claims<"mapIdentity" | "mapComposition", "unitLeft" | "unitRight" | "flatMapAssociative" | "mapAgrees">;
+  readonly refuted?: readonly Refutation<unknown>[];
+  readonly construction?: Construction;
+}
+
+/** A functor with a container of one value, and a `flatMap`. */
+export interface Monad<C, A> extends Functor<C, A> {
+  readonly level: "monad";
+  /** The carrier of the elements. */
+  readonly element: Carrier<A>;
+  readonly of: Mapping<A, C>;
+  readonly flatMap: { readonly name: string; readonly symbol: string; readonly arity: 2; readonly apply: (container: C, f: (a: A) => C) => C };
+  /** The functions to containers of the law tests. */
+  readonly arrows: readonly Mapping<A, C>[];
+  readonly claims: Claims<ContainerLaw>;
+}
+
 /** A structure of any level. */
-export type Structure<T> = Magma<T> | Ring<T> | Order<T> | NormalSubgroup<T>;
+export type Structure<T> =
+  | Magma<T>
+  | Ring<T>
+  | Order<T>
+  | NormalSubgroup<T>
+  | StructureMap<T, any>
+  | Codec<T>
+  | Action<any, T>
+  | TaggedSum<T>
+  | Functor<T, any>;
 
 /** A structure of any carrier, for a list of mixed structures. The type of each structure ties its values together. */
 export type AnyStructure = Structure<any>;
