@@ -8,3 +8,5 @@
   - The core entry has the interfaces `Semigroup`, `Monoid`, `Group`, `Order`, `Lattice`, `BoundedLattice`, `Functor` and `Monad`. It also has standard instances and helpers, and it imports no package.
   - The entry `/laws` tests the laws of an instance on seeded samples. A wrong instance fails, and the report names the law, the seed and the values.
   - The entry `/catalog` has the structures as data: their claims, their levels, their refutations and their constructions.
+  - The catalog has groups, rings, fields and lattices, and also homomorphisms, codecs, actions, sums with a tag, functors and monads. Each has its laws.
+  - The functions `checkPackage` and `assertPackage` of `/catalog` check the entry `/structure` of a package. The entry gives a type as data: its domain, its codecs, its structures and its maps.

@@ -88,6 +88,15 @@ describe("a library that does not have the form fails the check", () => {
     expect(problems({ codecs: [example.HOUR_JSON, example.HOUR_ADD] })).toContain("Hour: hours (+) is not a codec");
   });
 
+  it("a field with a wrong kind of value gives a problem as text, and the check does not throw", () => {
+    expect(problems({ codecs: {}, maps: null })).toBe("the type Hour has no maps");
+    expect(problems({ codecs: {}, maps: "none" })).toBe("Hour: codecs is an object, not a list\nHour: maps is a string, not a list");
+    expect(problems({ codecs: [null], structures: [example.HOUR_ADD, 1] })).toBe("Hour: codecs[0] is null, not an object\nHour: structures[1] is a number, not an object");
+    expect(problems({ domain: "hours" })).toBe("Hour: domain is a string, not an object");
+    expect(problems({ name: 12 })).toBe("the name of a type is a number, not a string");
+    expect(checkPackage(manifest, { TYPES: [null] } as never).problems).toEqual(["an entry of TYPES is null, not an object"]);
+  });
+
   it("a missing entry in the manifest or in the module", () => {
     expect(checkPackage({ name: "hours", exports: { ".": "./src/index.ts" } }, example).problems).toEqual(["the field exports has no ./structure"]);
     expect(checkPackage({ ...manifest, publishConfig: { exports: {} } }, example).problems).toEqual(["the field publishConfig.exports has no ./structure"]);

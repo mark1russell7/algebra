@@ -44,7 +44,7 @@ const hasPoints = (x: Interval): boolean =>
   Array.isArray(x) && x.length === 2 && isNumber(x[0]) && isNumber(x[1]) && x[0] <= x[1] && x[0] !== Infinity && x[1] !== -Infinity;
 
 /** This function gives the text of an interval. The two zeros have one text, because they are one real. */
-const textOf = (x: Interval): string => (x === null ? "empty" : `[${x[0]}, ${x[1]}]`);
+const intervalText = (x: Interval): string => (x === null ? "empty" : `[${x[0]}, ${x[1]}]`);
 
 /** The domain of the intervals, with the empty interval `null`. The ends `0` and `-0` are equal. */
 export const INTERVALS = {
@@ -54,7 +54,7 @@ export const INTERVALS = {
   equals: sameInterval as (x: Interval, y: Interval) => boolean,
   contains: (x: Interval): boolean => x === null || hasPoints(x),
   sample: sampleInterval as (random: Draw) => Interval,
-  show: textOf as (x: Interval) => string,
+  show: intervalText as (x: Interval) => string,
 } as const;
 
 /** The domain of the intervals without the empty interval. */
@@ -65,18 +65,18 @@ export const NONEMPTY_INTERVALS = {
   equals: sameInterval as (x: Interval, y: Interval) => boolean,
   contains: hasPoints as (x: Interval) => boolean,
   sample: samplePoints as (random: Draw) => Interval,
-  show: textOf as (x: Interval) => string,
+  show: intervalText as (x: Interval) => string,
 } as const;
 
 const TWO_ENDS = /^\[(\S+), (\S+)\]$/u;
 
-/** This function reads the text that `textOf` gives. It accepts a text only when `textOf` gives the same text again. */
+/** This function reads the text that `intervalText` gives. It accepts a text only when `intervalText` gives the same text again. */
 const read = (text: string): Interval | undefined => {
   if (text === "empty") return null;
   const [, low, high] = TWO_ENDS.exec(text) ?? [];
   if (low === undefined || high === undefined) return undefined;
   const value: Interval = [Number(low), Number(high)];
-  return hasPoints(value) && textOf(value) === text ? value : undefined;
+  return hasPoints(value) && intervalText(value) === text ? value : undefined;
 };
 
 /** The intervals as texts: `"[low, high]"`, or `"empty"`. JavaScript prints each double with a text that reads back as the same double. */
@@ -84,7 +84,7 @@ export const INTERVAL_TEXT = {
   level: "codec",
   name: "intervals as text",
   carrier: INTERVALS as typeof INTERVALS,
-  encode: { name: "encode", symbol: "encode", arity: 1, apply: textOf as (x: Interval) => string },
+  encode: { name: "encode", symbol: "encode", arity: 1, apply: intervalText as (x: Interval) => string },
   decode: {
     name: "decode",
     symbol: "decode",
@@ -159,7 +159,7 @@ export const INTERVAL_MUL = {
 } as const;
 
 /** This function tells if each point of `x` is a point of `y`. */
-const isInside = (x: Interval, y: Interval): boolean => x === null || (y !== null && y[0] <= x[0] && x[1] <= y[1]);
+const isSubinterval = (x: Interval, y: Interval): boolean => x === null || (y !== null && y[0] <= x[0] && x[1] <= y[1]);
 
 /** The intersection of two intervals. It is exact. */
 export const INTERVAL_MEET = {
@@ -200,7 +200,7 @@ export const INTERVAL_INCLUSION = {
   level: "bounded-lattice",
   name: "intervals (⊑)",
   carrier: INTERVALS as typeof INTERVALS,
-  leq: { name: "inside", symbol: "⊑", arity: 2, apply: isInside as (x: Interval, y: Interval) => boolean },
+  leq: { name: "inside", symbol: "⊑", arity: 2, apply: isSubinterval as (x: Interval, y: Interval) => boolean },
   meet: INTERVAL_MEET as typeof INTERVAL_MEET,
   join: INTERVAL_JOIN as typeof INTERVAL_JOIN,
   claims: {
@@ -320,7 +320,7 @@ export const RATIONAL_TO_INTERVAL_ADD = {
   source: RATIONAL_ADD as typeof RATIONAL_ADD,
   target: INTERVAL_ADD as typeof INTERVAL_ADD,
   map: { name: "enclose", symbol: "[·]", arity: 1, apply: enclose as (value: Rational) => Interval },
-  within: { name: "inside", symbol: "⊑", arity: 2, apply: isInside as (x: Interval, y: Interval) => boolean },
+  within: { name: "inside", symbol: "⊑", arity: 2, apply: isSubinterval as (x: Interval, y: Interval) => boolean },
   claims: { mapClosed: true, keepsIdentities: true, keepsOperationsWithin: true },
   refuted: [{ law: "keepsOperations", arguments: [rational(1n, 3n) as Rational, rational(2n, 3n) as Rational], note: "1/3 + 2/3 is the point 1, and the sum of the two intervals is wider" }],
 } as const;
@@ -333,7 +333,7 @@ export const RATIONAL_TO_INTERVAL_MUL = {
   source: RATIONAL_MUL as typeof RATIONAL_MUL,
   target: INTERVAL_MUL as typeof INTERVAL_MUL,
   map: { name: "enclose", symbol: "[·]", arity: 1, apply: enclose as (value: Rational) => Interval },
-  within: { name: "inside", symbol: "⊑", arity: 2, apply: isInside as (x: Interval, y: Interval) => boolean },
+  within: { name: "inside", symbol: "⊑", arity: 2, apply: isSubinterval as (x: Interval, y: Interval) => boolean },
   claims: { mapClosed: true, keepsOperationsWithin: true },
   refuted: [{ law: "keepsOperations", arguments: [rational(1n, 3n) as Rational, rational(3n) as Rational], note: "1/3 × 3 is the point 1, and the product of the two intervals is wider" }],
 } as const;

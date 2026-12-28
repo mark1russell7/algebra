@@ -77,9 +77,30 @@ const refutationProblems = (structure: AnyStructure, path: string): readonly str
   ...partsOf(structure).flatMap(([field, part]) => refutationProblems(part, `${path}/${field}`)),
 ];
 
-const formProblems = (type: TypeForm<unknown>): readonly string[] => {
-  const missing = (["name", "domain", "codecs", "structures", "maps"] as const).filter((field) => (type[field] as unknown) === undefined);
+const LISTS = ["codecs", "structures", "maps"] as const;
+
+/** This function gives the kind of a value for the text of a problem: `null` and a list are not an object. */
+const kindOf = (value: unknown): string => (value === null ? "null" : Array.isArray(value) ? "a list" : typeof value === "object" ? "an object" : `a ${typeof value}`);
+
+/** This function gives each field with a wrong kind of value. An entry can come from JavaScript, so a type is no proof. */
+const kindProblems = (type: TypeForm<unknown>): readonly string[] => {
+  if (kindOf(type) !== "an object") return [`an entry of TYPES is ${kindOf(type)}, not an object`];
+  const missing = (["name", "domain", ...LISTS] as const).filter((field) => ((type[field] as unknown) ?? null) === null);
   if (missing.length > 0) return [`the type ${type.name ?? "with no name"} has no ${missing.join(", no ")}`];
+  const wrong = (path: string, value: unknown, kind: string): readonly string[] => (kindOf(value) === kind ? [] : [`${path} is ${kindOf(value)}, not ${kind}`]);
+  return [
+    ...wrong("the name of a type", type.name, "a string"),
+    ...wrong(`${type.name}: domain`, type.domain, "an object"),
+    ...LISTS.flatMap((field) => {
+      const list: unknown = type[field];
+      return Array.isArray(list) ? list.flatMap((entry: unknown, at) => wrong(`${type.name}: ${field}[${at}]`, entry, "an object")) : wrong(`${type.name}: ${field}`, list, "a list");
+    }),
+  ];
+};
+
+const formProblems = (type: TypeForm<unknown>): readonly string[] => {
+  const kinds = kindProblems(type);
+  if (kinds.length > 0) return kinds;
   const isMap = ({ level }: AnyStructure): boolean => level === "structure-map" || level === "homomorphism";
   return [
     ...(type.codecs.some((codec) => codec.level === "codec" && codec.carrier === type.domain) ? [] : [`${type.name}: no codec has the domain as its carrier`]),
