@@ -6,96 +6,86 @@
 
 ## . (build/index.d.ts): names
 
-type Ball: build/index.d.ts#Ball
-type Interval: build/interval.chunk.d.ts#Interval
-WHOLE: build/interval.chunk.d.ts#WHOLE
-addUp: build/index.d.ts#addUp
-ball: build/index.d.ts#ball_d_exports
-divUp: build/index.d.ts#divUp
-floatRoot: build/index.d.ts#floatRoot
-interval: build/interval.chunk.d.ts#interval_d_exports
-mulUp: build/index.d.ts#mulUp
-nextDown: build/interval.chunk.d.ts#nextDown
-nextUp: build/interval.chunk.d.ts#nextUp
-productError: build/interval.chunk.d.ts#productError
-quotientIsExact: build/interval.chunk.d.ts#quotientIsExact
-subDown: build/index.d.ts#subDown
-sumError: build/interval.chunk.d.ts#sumError
+type Ball: .#Ball
+type Interval: .#Interval
+WHOLE: .#WHOLE
+addUp: .#addUp
+ball: .:ball#ball_d_exports
+divUp: .#divUp
+floatRoot: .#floatRoot
+interval: .:interval#interval_d_exports
+mulUp: .#mulUp
+nextDown: .#nextDown
+nextUp: .#nextUp
+productError: .#productError
+quotientIsExact: .#quotientIsExact
+subDown: .#subDown
+sumError: .#sumError
 
 ## ./structure (build/structure.d.ts): names
 
-INTERVALS: build/structure.d.ts#INTERVALS
-INTERVAL_ADD: build/structure.d.ts#INTERVAL_ADD
-INTERVAL_INCLUSION: build/structure.d.ts#INTERVAL_INCLUSION
-INTERVAL_JOIN: build/structure.d.ts#INTERVAL_JOIN
-INTERVAL_LATTICE: build/structure.d.ts#INTERVAL_LATTICE
-INTERVAL_MAX: build/structure.d.ts#INTERVAL_MAX
-INTERVAL_MEET: build/structure.d.ts#INTERVAL_MEET
-INTERVAL_MIN: build/structure.d.ts#INTERVAL_MIN
-INTERVAL_MUL: build/structure.d.ts#INTERVAL_MUL
-INTERVAL_TEXT: build/structure.d.ts#INTERVAL_TEXT
-NONEMPTY_INTERVALS: build/structure.d.ts#NONEMPTY_INTERVALS
-RATIONAL_TO_INTERVAL: build/structure.d.ts#RATIONAL_TO_INTERVAL
-RATIONAL_TO_INTERVAL_ADD: build/structure.d.ts#RATIONAL_TO_INTERVAL_ADD
-RATIONAL_TO_INTERVAL_MUL: build/structure.d.ts#RATIONAL_TO_INTERVAL_MUL
-TYPES: build/structure.d.ts#TYPES
-enclose: build/structure.d.ts#enclose
+INTERVALS: ./structure#INTERVALS
+INTERVAL_ADD: ./structure#INTERVAL_ADD
+INTERVAL_INCLUSION: ./structure#INTERVAL_INCLUSION
+INTERVAL_JOIN: ./structure#INTERVAL_JOIN
+INTERVAL_LATTICE: ./structure#INTERVAL_LATTICE
+INTERVAL_MAX: ./structure#INTERVAL_MAX
+INTERVAL_MEET: ./structure#INTERVAL_MEET
+INTERVAL_MIN: ./structure#INTERVAL_MIN
+INTERVAL_MUL: ./structure#INTERVAL_MUL
+INTERVAL_TEXT: ./structure#INTERVAL_TEXT
+NONEMPTY_INTERVALS: ./structure#NONEMPTY_INTERVALS
+RATIONAL_TO_INTERVAL: ./structure#RATIONAL_TO_INTERVAL
+RATIONAL_TO_INTERVAL_ADD: ./structure#RATIONAL_TO_INTERVAL_ADD
+RATIONAL_TO_INTERVAL_MUL: ./structure#RATIONAL_TO_INTERVAL_MUL
+TYPES: ./structure#TYPES
+enclose: ./structure#enclose
 
 ## Declarations
 
-### build/index.d.ts#Ball
+### .#Ball
 interface Ball {
   readonly mid: number;
   readonly rad: number;
 }
 
-### build/index.d.ts#addUp
-export declare function addUp(x: number, y: number): number;
-
-### build/index.d.ts#ball_d_exports
-declare namespace ball_d_exports {
-  export { Ball, NO_CLAIM, add, ball, claim, div, eq, extremeRadius, fromInterval, le, lt, max, min, mul, neg, pow, productRadius, quotientRadius, root, rootRadius, roundingBound, sub, sumRadius, toInterval };
-}
-
-### build/index.d.ts#divUp
-export declare function divUp(x: number, y: number): number;
-
-### build/index.d.ts#floatRoot
-export declare function floatRoot(r: number, k: number): number;
-
-### build/index.d.ts#mulUp
-export declare function mulUp(x: number, y: number): number;
-
-### build/index.d.ts#subDown
-export declare function subDown(x: number, y: number): number;
-
-### build/interval.chunk.d.ts#Interval
+### .#Interval
 export type Interval = readonly [number, number] | null;
 
-### build/interval.chunk.d.ts#WHOLE
+### .#WHOLE
 export declare const WHOLE: readonly [number, number];
 
-### build/interval.chunk.d.ts#interval_d_exports
-declare namespace interval_d_exports {
-  export { Interval, WHOLE, add, div, eq, le, lt, max, min, mul, neg, nextDown, nextUp, pow, productError, quotientIsExact, root, sub, sumError };
-}
+### .#addUp
+export declare function addUp(x: number, y: number): number;
 
-### build/interval.chunk.d.ts#nextDown
+### .#divUp
+export declare function divUp(x: number, y: number): number;
+
+### .#floatRoot
+export declare function floatRoot(r: number, k: number): number;
+
+### .#mulUp
+export declare function mulUp(x: number, y: number): number;
+
+### .#nextDown
 export declare function nextDown(x: number): number;
 
-### build/interval.chunk.d.ts#nextUp
+### .#nextUp
 export declare function nextUp(x: number): number;
 
-### build/interval.chunk.d.ts#productError
+### .#productError
 export declare function productError(a: number, b: number, p: number): number;
 
-### build/interval.chunk.d.ts#quotientIsExact
+### .#quotientIsExact
 export declare function quotientIsExact(a: number, b: number, q: number): boolean;
 
-### build/interval.chunk.d.ts#sumError
+### .#subDown
+export declare function subDown(x: number, y: number): number;
+
+### .#sumError
 export declare function sumError(a: number, b: number, s: number): number;
 
-### build/structure.d.ts#INTERVALS
+### ./structure#INTERVALS
 export declare const INTERVALS: {
   readonly name: "intervals";
   readonly description: "the closed intervals of reals with double ends, and the empty interval";
@@ -106,7 +96,7 @@ export declare const INTERVALS: {
   readonly show: (x: Interval) => string;
 };
 
-### build/structure.d.ts#INTERVAL_ADD
+### ./structure#INTERVAL_ADD
 export declare const INTERVAL_ADD: {
   readonly level: "unital-magma";
   readonly name: "intervals (+)";
@@ -136,7 +126,7 @@ export declare const INTERVAL_ADD: {
   }];
 };
 
-### build/structure.d.ts#INTERVAL_INCLUSION
+### ./structure#INTERVAL_INCLUSION
 export declare const INTERVAL_INCLUSION: {
   readonly level: "bounded-lattice";
   readonly name: "intervals (⊑)";
@@ -169,7 +159,7 @@ export declare const INTERVAL_INCLUSION: {
   }];
 };
 
-### build/structure.d.ts#INTERVAL_JOIN
+### ./structure#INTERVAL_JOIN
 export declare const INTERVAL_JOIN: {
   readonly level: "monoid";
   readonly name: "intervals (hull)";
@@ -196,7 +186,7 @@ export declare const INTERVAL_JOIN: {
   };
 };
 
-### build/structure.d.ts#INTERVAL_LATTICE
+### ./structure#INTERVAL_LATTICE
 export declare const INTERVAL_LATTICE: {
   readonly level: "lattice";
   readonly name: "intervals (≤)";
@@ -226,7 +216,7 @@ export declare const INTERVAL_LATTICE: {
   }];
 };
 
-### build/structure.d.ts#INTERVAL_MAX
+### ./structure#INTERVAL_MAX
 export declare const INTERVAL_MAX: {
   readonly level: "semigroup";
   readonly name: "intervals (max)";
@@ -245,7 +235,7 @@ export declare const INTERVAL_MAX: {
   };
 };
 
-### build/structure.d.ts#INTERVAL_MEET
+### ./structure#INTERVAL_MEET
 export declare const INTERVAL_MEET: {
   readonly level: "monoid";
   readonly name: "intervals (∩)";
@@ -272,7 +262,7 @@ export declare const INTERVAL_MEET: {
   };
 };
 
-### build/structure.d.ts#INTERVAL_MIN
+### ./structure#INTERVAL_MIN
 export declare const INTERVAL_MIN: {
   readonly level: "semigroup";
   readonly name: "intervals (min)";
@@ -291,7 +281,7 @@ export declare const INTERVAL_MIN: {
   };
 };
 
-### build/structure.d.ts#INTERVAL_MUL
+### ./structure#INTERVAL_MUL
 export declare const INTERVAL_MUL: {
   readonly level: "magma";
   readonly name: "intervals (×)";
@@ -313,7 +303,7 @@ export declare const INTERVAL_MUL: {
   }];
 };
 
-### build/structure.d.ts#INTERVAL_TEXT
+### ./structure#INTERVAL_TEXT
 export declare const INTERVAL_TEXT: {
   readonly level: "codec";
   readonly name: "intervals as text";
@@ -338,7 +328,7 @@ export declare const INTERVAL_TEXT: {
   };
 };
 
-### build/structure.d.ts#NONEMPTY_INTERVALS
+### ./structure#NONEMPTY_INTERVALS
 export declare const NONEMPTY_INTERVALS: {
   readonly name: "intervals with a point";
   readonly description: "the closed intervals of reals with double ends, without the empty interval";
@@ -349,7 +339,7 @@ export declare const NONEMPTY_INTERVALS: {
   readonly show: (x: Interval) => string;
 };
 
-### build/structure.d.ts#RATIONAL_TO_INTERVAL
+### ./structure#RATIONAL_TO_INTERVAL
 export declare const RATIONAL_TO_INTERVAL: {
   readonly level: "homomorphism";
   readonly name: "Q (≤) → intervals";
@@ -369,7 +359,7 @@ export declare const RATIONAL_TO_INTERVAL: {
   };
 };
 
-### build/structure.d.ts#RATIONAL_TO_INTERVAL_ADD
+### ./structure#RATIONAL_TO_INTERVAL_ADD
 export declare const RATIONAL_TO_INTERVAL_ADD: {
   readonly level: "structure-map";
   readonly name: "Q (+) → intervals";
@@ -400,7 +390,7 @@ export declare const RATIONAL_TO_INTERVAL_ADD: {
   }];
 };
 
-### build/structure.d.ts#RATIONAL_TO_INTERVAL_MUL
+### ./structure#RATIONAL_TO_INTERVAL_MUL
 export declare const RATIONAL_TO_INTERVAL_MUL: {
   readonly level: "structure-map";
   readonly name: "Q (×) → intervals";
@@ -430,7 +420,7 @@ export declare const RATIONAL_TO_INTERVAL_MUL: {
   }];
 };
 
-### build/structure.d.ts#TYPES
+### ./structure#TYPES
 export declare const TYPES: readonly [{
   readonly name: "Interval";
   readonly domain: typeof INTERVALS;
@@ -439,5 +429,15 @@ export declare const TYPES: readonly [{
   readonly maps: readonly [typeof RATIONAL_TO_INTERVAL, typeof RATIONAL_TO_INTERVAL_ADD, typeof RATIONAL_TO_INTERVAL_MUL];
 }];
 
-### build/structure.d.ts#enclose
+### ./structure#enclose
 export declare const enclose: (value: Rational) => Interval;
+
+### .:ball#ball_d_exports
+declare namespace ball_d_exports {
+  export { Ball, NO_CLAIM, add, ball, claim, div, eq, extremeRadius, fromInterval, le, lt, max, min, mul, neg, pow, productRadius, quotientRadius, root, rootRadius, roundingBound, sub, sumRadius, toInterval };
+}
+
+### .:interval#interval_d_exports
+declare namespace interval_d_exports {
+  export { Interval, WHOLE, add, div, eq, le, lt, max, min, mul, neg, nextDown, nextUp, pow, productError, quotientIsExact, root, sub, sumError };
+}

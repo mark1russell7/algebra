@@ -6,260 +6,447 @@
 
 ## . (build/index.d.ts): names
 
-type BoundedLattice: build/interfaces.chunk.d.ts#BoundedLattice
-type Functor: build/interfaces.chunk.d.ts#Functor
-type Group: build/interfaces.chunk.d.ts#Group
-type Kind: build/interfaces.chunk.d.ts#Kind
-type KindName: build/interfaces.chunk.d.ts#KindName
-type Kinds: build/interfaces.chunk.d.ts#Kinds
-type Lattice: build/interfaces.chunk.d.ts#Lattice
-type Monad: build/interfaces.chunk.d.ts#Monad
-type Monoid: build/interfaces.chunk.d.ts#Monoid
-type Order: build/interfaces.chunk.d.ts#Order
-type Ordering: build/interfaces.chunk.d.ts#Ordering
-type Semigroup: build/interfaces.chunk.d.ts#Semigroup
-allMonoid: build/index.d.ts#allMonoid
-anyMonoid: build/index.d.ts#anyMonoid
-arrayMonad: build/index.d.ts#arrayMonad
-arrayMonoid: build/index.d.ts#arrayMonoid
-bigintOrder: build/index.d.ts#bigintOrder
-bigintProduct: build/index.d.ts#bigintProduct
-bigintSum: build/index.d.ts#bigintSum
-booleanLattice: build/index.d.ts#booleanLattice
-booleanOrder: build/index.d.ts#booleanOrder
-dualMonoid: build/index.d.ts#dualMonoid
-dualSemigroup: build/index.d.ts#dualSemigroup
-firstSemigroup: build/index.d.ts#firstSemigroup
-fold: build/index.d.ts#fold
-foldMap: build/index.d.ts#foldMap
-lastSemigroup: build/index.d.ts#lastSemigroup
-latticeOfOrder: build/index.d.ts#latticeOfOrder
-maxMonoid: build/index.d.ts#maxMonoid
-maxSemigroup: build/index.d.ts#maxSemigroup
-minMonoid: build/index.d.ts#minMonoid
-minSemigroup: build/index.d.ts#minSemigroup
-numberLattice: build/index.d.ts#numberLattice
-numberOrder: build/index.d.ts#numberOrder
-orderBy: build/index.d.ts#orderBy
-orderingOf: build/index.d.ts#orderingOf
-pairMonoid: build/index.d.ts#pairMonoid
-productMonoid: build/index.d.ts#productMonoid
-recordMonoid: build/index.d.ts#recordMonoid
-reverseOrder: build/index.d.ts#reverseOrder
-sortedSetLattice: build/index.d.ts#sortedSetLattice
-sortedUnionMonoid: build/index.d.ts#sortedUnionMonoid
-stringMonoid: build/index.d.ts#stringMonoid
-stringOrder: build/index.d.ts#stringOrder
-structMonoid: build/index.d.ts#structMonoid
-sumMonoid: build/index.d.ts#sumMonoid
-thenOrder: build/index.d.ts#thenOrder
-xorGroup: build/index.d.ts#xorGroup
+type BoundedLattice: .#BoundedLattice
+type Functor: .#Functor
+type Group: .#Group
+type Kind: .#Kind
+type KindName: .#KindName
+type Kinds: .#Kinds
+type Lattice: .#Lattice
+type Monad: .#Monad
+type Monoid: .#Monoid
+type Order: .#Order
+type Ordering: .#Ordering
+type Semigroup: .#Semigroup
+allMonoid: .#allMonoid
+anyMonoid: .#anyMonoid
+arrayMonad: .#arrayMonad
+arrayMonoid: .#arrayMonoid
+bigintOrder: .#bigintOrder
+bigintProduct: .#bigintProduct
+bigintSum: .#bigintSum
+booleanLattice: .#booleanLattice
+booleanOrder: .#booleanOrder
+dualMonoid: .#dualMonoid
+dualSemigroup: .#dualSemigroup
+firstSemigroup: .#firstSemigroup
+fold: .#fold
+foldMap: .#foldMap
+lastSemigroup: .#lastSemigroup
+latticeOfOrder: .#latticeOfOrder
+maxMonoid: .#maxMonoid
+maxSemigroup: .#maxSemigroup
+minMonoid: .#minMonoid
+minSemigroup: .#minSemigroup
+numberLattice: .#numberLattice
+numberOrder: .#numberOrder
+orderBy: .#orderBy
+orderingOf: .#orderingOf
+pairMonoid: .#pairMonoid
+productMonoid: .#productMonoid
+recordMonoid: .#recordMonoid
+reverseOrder: .#reverseOrder
+sortedSetLattice: .#sortedSetLattice
+sortedUnionMonoid: .#sortedUnionMonoid
+stringMonoid: .#stringMonoid
+stringOrder: .#stringOrder
+structMonoid: .#structMonoid
+sumMonoid: .#sumMonoid
+thenOrder: .#thenOrder
+xorGroup: .#xorGroup
 
 ## ./laws (build/laws.d.ts): names
 
-Arbitrary: build/laws.d.ts#Arbitrary
-CheckOptions: build/laws.d.ts#CheckOptions
-CompareLaw: build/laws.d.ts#CompareLaw
-DEFAULT_SAMPLES: build/runner.chunk.d.ts#DEFAULT_SAMPLES
-DEFAULT_SEED: build/runner.chunk.d.ts#DEFAULT_SEED
-FunctorArbitrary: build/laws.d.ts#FunctorArbitrary
-FunctorLaw: build/laws.d.ts#FunctorLaw
-type LawCheck: build/runner.chunk.d.ts#LawCheck
-type LawReport: build/runner.chunk.d.ts#LawReport
-type LawSource: build/runner.chunk.d.ts#LawSource
-MonadArbitrary: build/laws.d.ts#MonadArbitrary
-OperationClaims: build/laws.d.ts#OperationClaims
+Arbitrary: ./laws#Arbitrary
+CheckOptions: ./laws#CheckOptions
+CompareLaw: ./laws#CompareLaw
+DEFAULT_SAMPLES: ./laws#DEFAULT_SAMPLES
+DEFAULT_SEED: ./laws#DEFAULT_SEED
+FunctorArbitrary: ./laws#FunctorArbitrary
+FunctorLaw: ./laws#FunctorLaw
+type LawCheck: ./laws#LawCheck
+type LawReport: ./laws#LawReport
+type LawSource: ./laws#LawSource
+MonadArbitrary: ./laws#MonadArbitrary
+OperationClaims: ./laws#OperationClaims
 type Random: @mark1russell7/rigor-generators#Random (external)
-type RunOptions: build/runner.chunk.d.ts#RunOptions
-assertLaws: build/laws.d.ts#assertLaws
-checkBoundedLattice: build/laws.d.ts#checkBoundedLattice
-checkFunctor: build/laws.d.ts#checkFunctor
-checkGroup: build/laws.d.ts#checkGroup
-checkLattice: build/laws.d.ts#checkLattice
-checkLaw: build/runner.chunk.d.ts#checkLaw
-checkMonad: build/laws.d.ts#checkMonad
-checkMonoid: build/laws.d.ts#checkMonoid
-checkOrder: build/laws.d.ts#checkOrder
-checkSemigroup: build/laws.d.ts#checkSemigroup
-lawFailures: build/laws.d.ts#lawFailures
-structuralEquals: build/laws.d.ts#structuralEquals
+type RunOptions: ./laws#RunOptions
+assertLaws: ./laws#assertLaws
+checkBoundedLattice: ./laws#checkBoundedLattice
+checkFunctor: ./laws#checkFunctor
+checkGroup: ./laws#checkGroup
+checkLattice: ./laws#checkLattice
+checkLaw: ./laws#checkLaw
+checkMonad: ./laws#checkMonad
+checkMonoid: ./laws#checkMonoid
+checkOrder: ./laws#checkOrder
+checkSemigroup: ./laws#checkSemigroup
+lawFailures: ./laws#lawFailures
+structuralEquals: ./laws#structuralEquals
 
 ## ./catalog (build/catalog.d.ts): names
 
-type Action: build/runner.chunk.d.ts#Action
-type ActionLaw: build/runner.chunk.d.ts#ActionLaw
-type AnyLaw: build/catalog.d.ts#AnyLaw
-type AnyStructure: build/runner.chunk.d.ts#AnyStructure
-type Arity: build/catalog.d.ts#Arity
-BOOLEANS: build/catalog.d.ts#BOOLEANS
-BOOLEAN_AND: build/catalog.d.ts#BOOLEAN_AND
-BOOLEAN_LATTICE: build/catalog.d.ts#BOOLEAN_LATTICE
-BOOLEAN_OR: build/catalog.d.ts#BOOLEAN_OR
-BOOLEAN_RING: build/catalog.d.ts#BOOLEAN_RING
-BOOLEAN_XOR: build/catalog.d.ts#BOOLEAN_XOR
-type Binary: build/runner.chunk.d.ts#Binary
-type BoundedLattice: build/runner.chunk.d.ts#BoundedLattice
-CATALOG: build/catalog.d.ts#CATALOG
-type Carrier: build/runner.chunk.d.ts#Carrier
-type Cases: build/catalog.d.ts#Cases
-type Claims: build/runner.chunk.d.ts#Claims
-type Codec: build/runner.chunk.d.ts#Codec
-type CodecLaw: build/runner.chunk.d.ts#CodecLaw
-type Commutative: build/runner.chunk.d.ts#Commutative
-type CommutativeIdeal: build/runner.chunk.d.ts#CommutativeIdeal
-type CommutativeRing: build/runner.chunk.d.ts#CommutativeRing
-type Constant: build/runner.chunk.d.ts#Constant
-type Construction: build/runner.chunk.d.ts#Construction
-type ContainerLaw: build/runner.chunk.d.ts#ContainerLaw
-DEFAULT_SAMPLES: build/runner.chunk.d.ts#DEFAULT_SAMPLES
-DEFAULT_SEED: build/runner.chunk.d.ts#DEFAULT_SEED
-DOUBLES: build/catalog.d.ts#DOUBLES
-DOUBLE_ADD: build/catalog.d.ts#DOUBLE_ADD
-DOUBLE_LATTICE: build/catalog.d.ts#DOUBLE_LATTICE
-DOUBLE_MAX: build/catalog.d.ts#DOUBLE_MAX
-DOUBLE_MIN: build/catalog.d.ts#DOUBLE_MIN
-type Decoded: build/runner.chunk.d.ts#Decoded
-type DomainLaw: build/catalog.d.ts#DomainLaw
-type Evidence: build/runner.chunk.d.ts#Evidence
-type Field: build/runner.chunk.d.ts#Field
-type Functor: build/runner.chunk.d.ts#Functor
-type Group: build/runner.chunk.d.ts#Group
-type Homomorphism: build/runner.chunk.d.ts#Homomorphism
-type HomomorphismDefinition: build/catalog.d.ts#HomomorphismDefinition
-INTEGERS: build/catalog.d.ts#INTEGERS
-INTEGER_ADD: build/catalog.d.ts#INTEGER_ADD
-INTEGER_COSETS: build/catalog.d.ts#INTEGER_COSETS
-INTEGER_LATTICE: build/catalog.d.ts#INTEGER_LATTICE
-INTEGER_LISTS: build/catalog.d.ts#INTEGER_LISTS
-INTEGER_MUL: build/catalog.d.ts#INTEGER_MUL
-INTEGER_RING: build/catalog.d.ts#INTEGER_RING
-INTEGER_SCALING: build/catalog.d.ts#INTEGER_SCALING
-INTEGER_TEXT: build/catalog.d.ts#INTEGER_TEXT
-type Ideal: build/runner.chunk.d.ts#Ideal
-type Json: build/runner.chunk.d.ts#Json
-LAWS: build/catalog.d.ts#LAWS
-LAW_NAMES: build/catalog.d.ts#LAW_NAMES
-LEVELS: build/catalog.d.ts#LEVELS
-type Lattice: build/runner.chunk.d.ts#Lattice
-type Law: build/catalog.d.ts#Law
-type LawArguments: build/catalog.d.ts#LawArguments
-type LawCheck: build/runner.chunk.d.ts#LawCheck
-type LawDescription: build/catalog.d.ts#LawDescription
-type LawName: build/runner.chunk.d.ts#LawName
-type LawReport: build/runner.chunk.d.ts#LawReport
-type LawSource: build/runner.chunk.d.ts#LawSource
-type Level: build/runner.chunk.d.ts#Level
-type LevelShapes: build/catalog.d.ts#LevelShapes
-type LevelSpecification: build/catalog.d.ts#LevelSpecification
-MAX_MODULUS: build/catalog.d.ts#MAX_MODULUS
-MAX_POINTS: build/catalog.d.ts#MAX_POINTS
-type Magma: build/runner.chunk.d.ts#Magma
-type MapLaw: build/runner.chunk.d.ts#MapLaw
-type Mapping: build/runner.chunk.d.ts#Mapping
-type Monad: build/runner.chunk.d.ts#Monad
-type Monoid: build/runner.chunk.d.ts#Monoid
-type NormalSubgroup: build/runner.chunk.d.ts#NormalSubgroup
-OPTIONAL_INTEGER: build/catalog.d.ts#OPTIONAL_INTEGER
-ORDERED_DOUBLES: build/catalog.d.ts#ORDERED_DOUBLES
-type OperationDescription: build/catalog.d.ts#OperationDescription
-type Order: build/runner.chunk.d.ts#Order
-type PackageManifest: build/catalog.d.ts#PackageManifest
-type PackageReport: build/catalog.d.ts#PackageReport
-type Pair: build/catalog.d.ts#Pair
-type PartSpecification: build/catalog.d.ts#PartSpecification
-type Permutation: build/catalog.d.ts#Permutation
-type Polynomial: build/catalog.d.ts#Polynomial
-type Predicate: build/runner.chunk.d.ts#Predicate
-RATIONALS: build/catalog.d.ts#RATIONALS
-RATIONALS_MOD_INTEGERS: build/catalog.d.ts#RATIONALS_MOD_INTEGERS
-RATIONAL_ADD: build/catalog.d.ts#RATIONAL_ADD
-RATIONAL_FIELD: build/catalog.d.ts#RATIONAL_FIELD
-RATIONAL_LATTICE: build/catalog.d.ts#RATIONAL_LATTICE
-RATIONAL_MAX: build/catalog.d.ts#RATIONAL_MAX
-RATIONAL_MIN: build/catalog.d.ts#RATIONAL_MIN
-RATIONAL_MUL: build/catalog.d.ts#RATIONAL_MUL
-RATIONAL_ORDER: build/catalog.d.ts#RATIONAL_ORDER
-RATIONAL_TEXT: build/catalog.d.ts#RATIONAL_TEXT
-RATIONAL_UNITS: build/catalog.d.ts#RATIONAL_UNITS
-ROOT_TEST_LIMIT: build/catalog.d.ts#ROOT_TEST_LIMIT
-type Refutation: build/runner.chunk.d.ts#Refutation
-type Relation: build/runner.chunk.d.ts#Relation
-type Ring: build/runner.chunk.d.ts#Ring
-type RootExtension: build/catalog.d.ts#RootExtension
-type RunOptions: build/runner.chunk.d.ts#RunOptions
-SAMPLE_DEGREE: build/catalog.d.ts#SAMPLE_DEGREE
-SEARCH_LIMIT: build/catalog.d.ts#SEARCH_LIMIT
-STRUCTURE_ENTRY: build/catalog.d.ts#STRUCTURE_ENTRY
-type Semigroup: build/runner.chunk.d.ts#Semigroup
-type Semilattice: build/runner.chunk.d.ts#Semilattice
-type SharedOperations: build/catalog.d.ts#SharedOperations
-type Structure: build/runner.chunk.d.ts#Structure
-type StructureDescription: build/catalog.d.ts#StructureDescription
-type StructureEntry: build/catalog.d.ts#StructureEntry
-type StructureMap: build/runner.chunk.d.ts#StructureMap
-type SubsetDefinition: build/catalog.d.ts#SubsetDefinition
-type SumCase: build/runner.chunk.d.ts#SumCase
-type SumLaw: build/runner.chunk.d.ts#SumLaw
-type Tagged: build/catalog.d.ts#Tagged
-type TaggedSum: build/runner.chunk.d.ts#TaggedSum
-type TypeForm: build/catalog.d.ts#TypeForm
-UNIT: build/catalog.d.ts#UNIT
-type Unary: build/runner.chunk.d.ts#Unary
-type UnitalMagma: build/runner.chunk.d.ts#UnitalMagma
-alternatingSubgroup: build/catalog.d.ts#alternatingSubgroup
-assertPackage: build/catalog.d.ts#assertPackage
-checkClaims: build/runner.chunk.d.ts#checkClaims
-checkLaw: build/runner.chunk.d.ts#checkLaw
-checkPackage: build/catalog.d.ts#checkPackage
-coefficientLists: build/catalog.d.ts#coefficientLists
-conforms: build/catalog.d.ts#conforms
-degree: build/catalog.d.ts#degree
-describe: build/catalog.d.ts#describe
-describeCatalog: build/catalog.d.ts#describeCatalog
-describeLaw: build/catalog.d.ts#describeLaw
-describeLaws: build/catalog.d.ts#describeLaws
-divideMonic: build/catalog.d.ts#divideMonic
-evaluate: build/catalog.d.ts#evaluate
-extendFinite: build/catalog.d.ts#extendFinite
-extendRationals: build/catalog.d.ts#extendRationals
-holdsAt: build/runner.chunk.d.ts#holdsAt
-homomorphism: build/catalog.d.ts#homomorphism
-idealOf: build/catalog.d.ts#idealOf
-inputsOf: build/catalog.d.ts#inputsOf
-integerIdeal: build/catalog.d.ts#integerIdeal
-integersMod: build/catalog.d.ts#integersMod
-isEven: build/catalog.d.ts#isEven
-isPrime: build/catalog.d.ts#isPrime
-levelsBelow: build/catalog.d.ts#levelsBelow
-listMonad: build/catalog.d.ts#listMonad
-listedIdeal: build/catalog.d.ts#listedIdeal
-listedNormalSubgroup: build/catalog.d.ts#listedNormalSubgroup
-listsOf: build/catalog.d.ts#listsOf
-match: build/catalog.d.ts#match
-normalSubgroupOf: build/catalog.d.ts#normalSubgroupOf
-operationFields: build/catalog.d.ts#operationFields
-partSpecifications: build/catalog.d.ts#partSpecifications
-partsOf: build/catalog.d.ts#partsOf
-polynomial: build/catalog.d.ts#polynomial
-polynomialIdeal: build/catalog.d.ts#polynomialIdeal
-polynomialRing: build/catalog.d.ts#polynomialRing
-primeField: build/catalog.d.ts#primeField
-product: build/catalog.d.ts#product
-quotientGroup: build/catalog.d.ts#quotientGroup
-quotientRing: build/catalog.d.ts#quotientRing
-requireExact: build/runner.chunk.d.ts#requireExact
-requiredLaws: build/catalog.d.ts#requiredLaws
-residueMap: build/catalog.d.ts#residueMap
-sharedLaws: build/catalog.d.ts#sharedLaws
-sharedOperations: build/catalog.d.ts#sharedOperations
-showPolynomial: build/catalog.d.ts#showPolynomial
-sum: build/catalog.d.ts#sum
-symmetricGroup: build/catalog.d.ts#symmetricGroup
-withoutZero: build/runner.chunk.d.ts#withoutZero
+type Action: ./catalog#Action
+type ActionLaw: ./catalog#ActionLaw
+type AnyLaw: ./catalog#AnyLaw
+type AnyStructure: ./catalog#AnyStructure
+type Arity: ./catalog#Arity
+BOOLEANS: ./catalog#BOOLEANS
+BOOLEAN_AND: ./catalog#BOOLEAN_AND
+BOOLEAN_LATTICE: ./catalog#BOOLEAN_LATTICE
+BOOLEAN_OR: ./catalog#BOOLEAN_OR
+BOOLEAN_RING: ./catalog#BOOLEAN_RING
+BOOLEAN_XOR: ./catalog#BOOLEAN_XOR
+type Binary: ./catalog#Binary
+type BoundedLattice: ./catalog#BoundedLattice
+CATALOG: ./catalog#CATALOG
+type Carrier: ./catalog#Carrier
+type Cases: ./catalog#Cases
+type Claims: ./catalog#Claims
+type Codec: ./catalog#Codec
+type CodecLaw: ./catalog#CodecLaw
+type Commutative: ./catalog#Commutative
+type CommutativeIdeal: ./catalog#CommutativeIdeal
+type CommutativeRing: ./catalog#CommutativeRing
+type Constant: ./catalog#Constant
+type Construction: ./catalog#Construction
+type ContainerLaw: ./catalog#ContainerLaw
+DEFAULT_SAMPLES: ./laws#DEFAULT_SAMPLES
+DEFAULT_SEED: ./laws#DEFAULT_SEED
+DOUBLES: ./catalog#DOUBLES
+DOUBLE_ADD: ./catalog#DOUBLE_ADD
+DOUBLE_LATTICE: ./catalog#DOUBLE_LATTICE
+DOUBLE_MAX: ./catalog#DOUBLE_MAX
+DOUBLE_MIN: ./catalog#DOUBLE_MIN
+type Decoded: ./catalog#Decoded
+type DomainLaw: ./catalog#DomainLaw
+type Evidence: ./catalog#Evidence
+type Field: ./catalog#Field
+type Functor: ./catalog#Functor
+type Group: ./catalog#Group
+type Homomorphism: ./catalog#Homomorphism
+type HomomorphismDefinition: ./catalog#HomomorphismDefinition
+INTEGERS: ./catalog#INTEGERS
+INTEGER_ADD: ./catalog#INTEGER_ADD
+INTEGER_COSETS: ./catalog#INTEGER_COSETS
+INTEGER_LATTICE: ./catalog#INTEGER_LATTICE
+INTEGER_LISTS: ./catalog#INTEGER_LISTS
+INTEGER_MUL: ./catalog#INTEGER_MUL
+INTEGER_RING: ./catalog#INTEGER_RING
+INTEGER_SCALING: ./catalog#INTEGER_SCALING
+INTEGER_TEXT: ./catalog#INTEGER_TEXT
+type Ideal: ./catalog#Ideal
+type Json: ./catalog#Json
+LAWS: ./catalog#LAWS
+LAW_NAMES: ./catalog#LAW_NAMES
+LEVELS: ./catalog#LEVELS
+type Lattice: ./catalog#Lattice
+type Law: ./catalog#Law
+type LawArguments: ./catalog#LawArguments
+type LawCheck: ./laws#LawCheck
+type LawDescription: ./catalog#LawDescription
+type LawName: ./catalog#LawName
+type LawReport: ./laws#LawReport
+type LawSource: ./laws#LawSource
+type Level: ./catalog#Level
+type LevelShapes: ./catalog#LevelShapes
+type LevelSpecification: ./catalog#LevelSpecification
+MAX_MODULUS: ./catalog#MAX_MODULUS
+MAX_POINTS: ./catalog#MAX_POINTS
+type Magma: ./catalog#Magma
+type MapLaw: ./catalog#MapLaw
+type Mapping: ./catalog#Mapping
+type Monad: ./catalog#Monad
+type Monoid: ./catalog#Monoid
+type NormalSubgroup: ./catalog#NormalSubgroup
+OPTIONAL_INTEGER: ./catalog#OPTIONAL_INTEGER
+ORDERED_DOUBLES: ./catalog#ORDERED_DOUBLES
+type OperationDescription: ./catalog#OperationDescription
+type Order: ./catalog#Order
+type PackageManifest: ./catalog#PackageManifest
+type PackageReport: ./catalog#PackageReport
+type Pair: ./catalog#Pair
+type PartSpecification: ./catalog#PartSpecification
+type Permutation: ./catalog#Permutation
+type Polynomial: ./catalog#Polynomial
+type Predicate: ./catalog#Predicate
+RATIONALS: ./catalog#RATIONALS
+RATIONALS_MOD_INTEGERS: ./catalog#RATIONALS_MOD_INTEGERS
+RATIONAL_ADD: ./catalog#RATIONAL_ADD
+RATIONAL_FIELD: ./catalog#RATIONAL_FIELD
+RATIONAL_LATTICE: ./catalog#RATIONAL_LATTICE
+RATIONAL_MAX: ./catalog#RATIONAL_MAX
+RATIONAL_MIN: ./catalog#RATIONAL_MIN
+RATIONAL_MUL: ./catalog#RATIONAL_MUL
+RATIONAL_ORDER: ./catalog#RATIONAL_ORDER
+RATIONAL_TEXT: ./catalog#RATIONAL_TEXT
+RATIONAL_UNITS: ./catalog#RATIONAL_UNITS
+ROOT_TEST_LIMIT: ./catalog#ROOT_TEST_LIMIT
+type Refutation: ./catalog#Refutation
+type Relation: ./catalog#Relation
+type Ring: ./catalog#Ring
+type RootExtension: ./catalog#RootExtension
+type RunOptions: ./laws#RunOptions
+SAMPLE_DEGREE: ./catalog#SAMPLE_DEGREE
+SEARCH_LIMIT: ./catalog#SEARCH_LIMIT
+STRUCTURE_ENTRY: ./catalog#STRUCTURE_ENTRY
+type Semigroup: ./catalog#Semigroup
+type Semilattice: ./catalog#Semilattice
+type SharedOperations: ./catalog#SharedOperations
+type Structure: ./catalog#Structure
+type StructureDescription: ./catalog#StructureDescription
+type StructureEntry: ./catalog#StructureEntry
+type StructureMap: ./catalog#StructureMap
+type SubsetDefinition: ./catalog#SubsetDefinition
+type SumCase: ./catalog#SumCase
+type SumLaw: ./catalog#SumLaw
+type Tagged: ./catalog#Tagged
+type TaggedSum: ./catalog#TaggedSum
+type TypeForm: ./catalog#TypeForm
+UNIT: ./catalog#UNIT
+type Unary: ./catalog#Unary
+type UnitalMagma: ./catalog#UnitalMagma
+alternatingSubgroup: ./catalog#alternatingSubgroup
+assertPackage: ./catalog#assertPackage
+checkClaims: ./catalog#checkClaims
+checkLaw: ./laws#checkLaw
+checkPackage: ./catalog#checkPackage
+coefficientLists: ./catalog#coefficientLists
+conforms: ./catalog#conforms
+degree: ./catalog#degree
+describe: ./catalog#describe
+describeCatalog: ./catalog#describeCatalog
+describeLaw: ./catalog#describeLaw
+describeLaws: ./catalog#describeLaws
+divideMonic: ./catalog#divideMonic
+evaluate: ./catalog#evaluate
+extendFinite: ./catalog#extendFinite
+extendRationals: ./catalog#extendRationals
+holdsAt: ./catalog#holdsAt
+homomorphism: ./catalog#homomorphism
+idealOf: ./catalog#idealOf
+inputsOf: ./catalog#inputsOf
+integerIdeal: ./catalog#integerIdeal
+integersMod: ./catalog#integersMod
+isEven: ./catalog#isEven
+isPrime: ./catalog#isPrime
+levelsBelow: ./catalog#levelsBelow
+listMonad: ./catalog#listMonad
+listedIdeal: ./catalog#listedIdeal
+listedNormalSubgroup: ./catalog#listedNormalSubgroup
+listsOf: ./catalog#listsOf
+match: ./catalog#match
+normalSubgroupOf: ./catalog#normalSubgroupOf
+operationFields: ./catalog#operationFields
+partSpecifications: ./catalog#partSpecifications
+partsOf: ./catalog#partsOf
+polynomial: ./catalog#polynomial
+polynomialIdeal: ./catalog#polynomialIdeal
+polynomialRing: ./catalog#polynomialRing
+primeField: ./catalog#primeField
+product: ./catalog#product
+quotientGroup: ./catalog#quotientGroup
+quotientRing: ./catalog#quotientRing
+requireExact: ./catalog#requireExact
+requiredLaws: ./catalog#requiredLaws
+residueMap: ./catalog#residueMap
+sharedLaws: ./catalog#sharedLaws
+sharedOperations: ./catalog#sharedOperations
+showPolynomial: ./catalog#showPolynomial
+sum: ./catalog#sum
+symmetricGroup: ./catalog#symmetricGroup
+withoutZero: ./catalog#withoutZero
 
 ## Declarations
 
-### build/catalog.d.ts#AnyLaw
+### .#BoundedLattice
+export interface BoundedLattice<T> extends Lattice<T> {
+  readonly top: T;
+  readonly bottom: T;
+}
+
+### .#Functor
+export interface Functor<F extends KindName> {
+  readonly kind?: F;
+  readonly map: <A, B>(fa: Kind<F, A>, f: (a: A) => B) => Kind<F, B>;
+}
+
+### .#Group
+export interface Group<T> extends Monoid<T> {
+  readonly invert: (a: T) => T;
+}
+
+### .#Kind
+export type Kind<F extends KindName, A> = Kinds<A>[F];
+
+### .#KindName
+export type KindName = keyof Kinds<unknown>;
+
+### .#Kinds
+export interface Kinds<A> {
+  readonly Array: readonly A[];
+}
+
+### .#Lattice
+export interface Lattice<T> {
+  readonly meet: (a: T, b: T) => T;
+  readonly join: (a: T, b: T) => T;
+}
+
+### .#Monad
+export interface Monad<F extends KindName> extends Functor<F> {
+  readonly of: <A>(a: A) => Kind<F, A>;
+  readonly flatMap: <A, B>(fa: Kind<F, A>, f: (a: A) => Kind<F, B>) => Kind<F, B>;
+}
+
+### .#Monoid
+export interface Monoid<T> extends Semigroup<T> {
+  readonly empty: T;
+}
+
+### .#Order
+export interface Order<T> {
+  readonly compare: (a: T, b: T) => number;
+}
+
+### .#Ordering
+export type Ordering = -1 | 0 | 1;
+
+### .#Semigroup
+export interface Semigroup<T> {
+  readonly combine: (a: T, b: T) => T;
+}
+
+### .#allMonoid
+export declare const allMonoid: Monoid<boolean>;
+
+### .#anyMonoid
+export declare const anyMonoid: Monoid<boolean>;
+
+### .#arrayMonad
+export declare const arrayMonad: Monad<"Array">;
+
+### .#arrayMonoid
+export declare const arrayMonoid: <T>() => Monoid<readonly T[]>;
+
+### .#bigintOrder
+export declare const bigintOrder: Order<bigint>;
+
+### .#bigintProduct
+export declare const bigintProduct: Monoid<bigint>;
+
+### .#bigintSum
+export declare const bigintSum: Group<bigint>;
+
+### .#booleanLattice
+export declare const booleanLattice: BoundedLattice<boolean>;
+
+### .#booleanOrder
+export declare const booleanOrder: Order<boolean>;
+
+### .#dualMonoid
+export declare const dualMonoid: <T>(monoid: Monoid<T>) => Monoid<T>;
+
+### .#dualSemigroup
+export declare const dualSemigroup: <T>(semigroup: Semigroup<T>) => Semigroup<T>;
+
+### .#firstSemigroup
+export declare const firstSemigroup: <T>() => Semigroup<T>;
+
+### .#fold
+export declare const fold: <T>(monoid: Monoid<T>, values: Iterable<T>) => T;
+
+### .#foldMap
+export declare const foldMap: <A, T>(monoid: Monoid<T>, values: Iterable<A>, f: (value: A) => T) => T;
+
+### .#lastSemigroup
+export declare const lastSemigroup: <T>() => Semigroup<T>;
+
+### .#latticeOfOrder
+export declare const latticeOfOrder: <T>(order: Order<T>) => Lattice<T>;
+
+### .#maxMonoid
+export declare const maxMonoid: Monoid<number>;
+
+### .#maxSemigroup
+export declare const maxSemigroup: <T>(order: Order<T>) => Semigroup<T>;
+
+### .#minMonoid
+export declare const minMonoid: Monoid<number>;
+
+### .#minSemigroup
+export declare const minSemigroup: <T>(order: Order<T>) => Semigroup<T>;
+
+### .#numberLattice
+export declare const numberLattice: BoundedLattice<number>;
+
+### .#numberOrder
+export declare const numberOrder: Order<number>;
+
+### .#orderBy
+export declare const orderBy: <A, K>(order: Order<K>, key: (value: A) => K) => Order<A>;
+
+### .#orderingOf
+export declare const orderingOf: (compared: number) => Ordering;
+
+### .#pairMonoid
+export declare const pairMonoid: <A, B>(first: Monoid<A>, second: Monoid<B>) => Monoid<readonly [A, B]>;
+
+### .#productMonoid
+export declare const productMonoid: Monoid<number>;
+
+### .#recordMonoid
+export declare const recordMonoid: <V>(values: Semigroup<V>) => Monoid<Readonly<Record<string, V>>>;
+
+### .#reverseOrder
+export declare const reverseOrder: <T>(order: Order<T>) => Order<T>;
+
+### .#sortedSetLattice
+export declare const sortedSetLattice: <T>(order: Order<T>) => Lattice<readonly T[]>;
+
+### .#sortedUnionMonoid
+export declare const sortedUnionMonoid: <T>(order: Order<T>) => Monoid<readonly T[]>;
+
+### .#stringMonoid
+export declare const stringMonoid: Monoid<string>;
+
+### .#stringOrder
+export declare const stringOrder: Order<string>;
+
+### .#structMonoid
+export declare const structMonoid: <R extends Readonly<Record<string, unknown>>>(monoids: { readonly [K in keyof R]: Monoid<R[K]>; }) => Monoid<R>;
+
+### .#sumMonoid
+export declare const sumMonoid: Group<number>;
+
+### .#thenOrder
+export declare const thenOrder: <T>(...orders: readonly Order<T>[]) => Order<T>;
+
+### .#xorGroup
+export declare const xorGroup: Group<boolean>;
+
+### ./catalog#Action
+export interface Action<A, P> {
+  readonly level: "action";
+  readonly name: string;
+  readonly carrier: Carrier<P>;
+  readonly actor: Monoid<A>;
+  readonly act: {
+    readonly name: string;
+    readonly symbol: string;
+    readonly arity: 2;
+    readonly apply: (a: A, p: P) => P;
+  };
+  readonly over?: Magma<P>;
+  readonly claims: Claims<"actionClosed" | "actionIdentity" | "actionAssociative", "actionDistributive">;
+  readonly refuted?: readonly Refutation<unknown>[];
+  readonly construction?: Construction;
+}
+
+### ./catalog#ActionLaw
+export type ActionLaw = "actionClosed" | "actionIdentity" | "actionAssociative" | "actionDistributive";
+
+### ./catalog#AnyLaw
 interface AnyLaw {
   readonly name: LawName;
   readonly level: Level;
@@ -272,52 +459,189 @@ interface AnyLaw {
   readonly check: (structure: never, values: never) => boolean;
 }
 
-### build/catalog.d.ts#Arity
+### ./catalog#AnyStructure
+export type AnyStructure = Structure<any>;
+
+### ./catalog#Arity
 type Arity = 0 | 1 | 2 | 3;
 
-### build/catalog.d.ts#BOOLEANS
+### ./catalog#BOOLEANS
 export declare const BOOLEANS: Carrier<boolean>;
 
-### build/catalog.d.ts#BOOLEAN_AND
+### ./catalog#BOOLEAN_AND
 export declare const BOOLEAN_AND: Semilattice<Monoid<boolean>>;
 
-### build/catalog.d.ts#BOOLEAN_LATTICE
+### ./catalog#BOOLEAN_LATTICE
 export declare const BOOLEAN_LATTICE: BoundedLattice<boolean>;
 
-### build/catalog.d.ts#BOOLEAN_OR
+### ./catalog#BOOLEAN_OR
 export declare const BOOLEAN_OR: Semilattice<Monoid<boolean>>;
 
-### build/catalog.d.ts#BOOLEAN_RING
+### ./catalog#BOOLEAN_RING
 export declare const BOOLEAN_RING: Ring<boolean>;
 
-### build/catalog.d.ts#BOOLEAN_XOR
+### ./catalog#BOOLEAN_XOR
 export declare const BOOLEAN_XOR: Commutative<Group<boolean>>;
 
-### build/catalog.d.ts#CATALOG
+### ./catalog#Binary
+export interface Binary<T> {
+  readonly name: string;
+  readonly symbol: string;
+  readonly arity: 2;
+  readonly apply: (a: T, b: T) => T;
+}
+
+### ./catalog#BoundedLattice
+export interface BoundedLattice<T> extends Lattice<T> {
+  readonly level: "bounded-lattice";
+  readonly meet: Semilattice<Monoid<T>>;
+  readonly join: Semilattice<Monoid<T>>;
+}
+
+### ./catalog#CATALOG
 export declare const CATALOG: readonly AnyStructure[];
 
-### build/catalog.d.ts#Cases
+### ./catalog#Carrier
+export interface Carrier<T> {
+  readonly name: string;
+  readonly description: string;
+  readonly exact: boolean;
+  readonly equals: (a: T, b: T) => boolean;
+  readonly contains: (a: T) => boolean;
+  readonly sample: (random: Random) => T;
+  readonly show: (a: T) => string;
+  readonly elements?: readonly T[];
+}
+
+### ./catalog#Cases
 type Cases = Readonly<Record<string, Carrier<any>>>;
 
-### build/catalog.d.ts#DOUBLES
+### ./catalog#Claims
+export type Claims<Required extends LawName, Optional extends LawName = never> = { readonly [K in Required]: true; } & { readonly [K in Optional]?: true; };
+
+### ./catalog#Codec
+export interface Codec<T> {
+  readonly level: "codec";
+  readonly name: string;
+  readonly carrier: Carrier<T>;
+  readonly encode: Mapping<T, Json>;
+  readonly decode: Mapping<unknown, Decoded<T>>;
+  readonly foreign: readonly unknown[];
+  readonly claims: Claims<CodecLaw>;
+  readonly refuted?: readonly Refutation<unknown>[];
+  readonly construction?: Construction;
+}
+
+### ./catalog#CodecLaw
+export type CodecLaw = "encodesToJson" | "decodesBack" | "refusesForeign";
+
+### ./catalog#Commutative
+export type Commutative<S> = S & {
+  readonly claims: {
+    readonly commutative: true;
+  };
+};
+
+### ./catalog#CommutativeIdeal
+export type CommutativeIdeal<T> = Ideal<T> & {
+  readonly ring: CommutativeRing<T>;
+};
+
+### ./catalog#CommutativeRing
+export type CommutativeRing<T> = Ring<T> & {
+  readonly multiplicative: Commutative<Monoid<T>>;
+};
+
+### ./catalog#Constant
+export interface Constant<T> {
+  readonly name: string;
+  readonly symbol: string;
+  readonly arity: 0;
+  readonly value: T;
+}
+
+### ./catalog#Construction
+export interface Construction {
+  readonly name: "quotient" | "polynomial-ring" | "root-extension";
+  readonly inputs: Readonly<Record<string, AnyStructure>>;
+  readonly evidence?: Evidence;
+}
+
+### ./catalog#ContainerLaw
+export type ContainerLaw = "mapIdentity" | "mapComposition" | "unitLeft" | "unitRight" | "flatMapAssociative" | "mapAgrees";
+
+### ./catalog#DOUBLES
 export declare const DOUBLES: Carrier<number>;
 
-### build/catalog.d.ts#DOUBLE_ADD
+### ./catalog#DOUBLE_ADD
 export declare const DOUBLE_ADD: UnitalMagma<number>;
 
-### build/catalog.d.ts#DOUBLE_LATTICE
+### ./catalog#DOUBLE_LATTICE
 export declare const DOUBLE_LATTICE: BoundedLattice<number>;
 
-### build/catalog.d.ts#DOUBLE_MAX
+### ./catalog#DOUBLE_MAX
 export declare const DOUBLE_MAX: Semilattice<Monoid<number>>;
 
-### build/catalog.d.ts#DOUBLE_MIN
+### ./catalog#DOUBLE_MIN
 export declare const DOUBLE_MIN: Semilattice<Monoid<number>>;
 
-### build/catalog.d.ts#DomainLaw
+### ./catalog#Decoded
+export type Decoded<T> = {
+  readonly tag: "ok";
+  readonly value: T;
+} | {
+  readonly tag: "err";
+  readonly error: string;
+};
+
+### ./catalog#DomainLaw
 type DomainLaw = "sampleIsMember" | "equalsItself" | "showAgrees";
 
-### build/catalog.d.ts#HomomorphismDefinition
+### ./catalog#Evidence
+export interface Evidence {
+  readonly verdict: "irreducible" | "reducible" | "unknown";
+  readonly method: "degree-one" | "trial-division" | "rational-root" | "eisenstein" | "none";
+  readonly note: string;
+}
+
+### ./catalog#Field
+export interface Field<T> extends Ring<T> {
+  readonly level: "field";
+  readonly multiplicative: Commutative<Monoid<T>>;
+  readonly units: Commutative<Group<T>>;
+  readonly claims: Claims<"leftDistributive" | "rightDistributive" | "nontrivial" | "unitsAreNonzero" | "unitsAgree", "noZeroDivisors">;
+}
+
+### ./catalog#Functor
+export interface Functor<C, A> {
+  readonly level: "functor" | "monad";
+  readonly name: string;
+  readonly carrier: Carrier<C>;
+  readonly map: {
+    readonly name: string;
+    readonly symbol: string;
+    readonly arity: 2;
+    readonly apply: (container: C, f: (a: A) => A) => C;
+  };
+  readonly functions: readonly Mapping<A, A>[];
+  readonly claims: Claims<"mapIdentity" | "mapComposition", "unitLeft" | "unitRight" | "flatMapAssociative" | "mapAgrees">;
+  readonly refuted?: readonly Refutation<unknown>[];
+  readonly construction?: Construction;
+}
+
+### ./catalog#Group
+export interface Group<T> extends Monoid<T> {
+  readonly level: "group";
+  readonly inverse: Unary<T>;
+  readonly claims: Claims<"closed" | "associative" | "leftIdentity" | "rightIdentity" | "inverseClosed" | "leftInverse" | "rightInverse", OptionalMagmaLaw>;
+}
+
+### ./catalog#Homomorphism
+export interface Homomorphism<A, B> extends StructureMap<A, B> {
+  readonly level: "homomorphism";
+}
+
+### ./catalog#HomomorphismDefinition
 interface HomomorphismDefinition<A, B> {
   readonly name: string;
   readonly symbol?: string;
@@ -331,43 +655,64 @@ interface HomomorphismDefinition<A, B> {
   readonly back?: (b: B) => A | undefined;
 }
 
-### build/catalog.d.ts#INTEGERS
+### ./catalog#INTEGERS
 export declare const INTEGERS: Carrier<bigint>;
 
-### build/catalog.d.ts#INTEGER_ADD
+### ./catalog#INTEGER_ADD
 export declare const INTEGER_ADD: Commutative<Group<bigint>>;
 
-### build/catalog.d.ts#INTEGER_COSETS
+### ./catalog#INTEGER_COSETS
 export declare const INTEGER_COSETS: SubsetDefinition<Rational>;
 
-### build/catalog.d.ts#INTEGER_LATTICE
+### ./catalog#INTEGER_LATTICE
 export declare const INTEGER_LATTICE: Lattice<bigint>;
 
-### build/catalog.d.ts#INTEGER_LISTS
+### ./catalog#INTEGER_LISTS
 export declare const INTEGER_LISTS: Monad<readonly bigint[], bigint>;
 
-### build/catalog.d.ts#INTEGER_MUL
+### ./catalog#INTEGER_MUL
 export declare const INTEGER_MUL: Commutative<Monoid<bigint>>;
 
-### build/catalog.d.ts#INTEGER_RING
+### ./catalog#INTEGER_RING
 export declare const INTEGER_RING: CommutativeRing<bigint>;
 
-### build/catalog.d.ts#INTEGER_SCALING
+### ./catalog#INTEGER_SCALING
 export declare const INTEGER_SCALING: Action<bigint, bigint>;
 
-### build/catalog.d.ts#INTEGER_TEXT
+### ./catalog#INTEGER_TEXT
 export declare const INTEGER_TEXT: Codec<bigint>;
 
-### build/catalog.d.ts#LAWS
+### ./catalog#Ideal
+export interface Ideal<T> extends NormalSubgroup<T> {
+  readonly level: "ideal";
+  readonly group: Commutative<Group<T>>;
+  readonly ring: Ring<T>;
+  readonly claims: Claims<"reduceSettles" | "memberAgrees" | "congruentLeft" | "congruentRight" | "absorbsLeft" | "absorbsRight">;
+}
+
+### ./catalog#Json
+export type Json = null | boolean | number | string | readonly Json[] | {
+  readonly [key: string]: Json;
+};
+
+### ./catalog#LAWS
 export declare const LAWS: Readonly<Record<LawName, AnyLaw>>;
 
-### build/catalog.d.ts#LAW_NAMES
+### ./catalog#LAW_NAMES
 export declare const LAW_NAMES: readonly LawName[];
 
-### build/catalog.d.ts#LEVELS
+### ./catalog#LEVELS
 export declare const LEVELS: Readonly<Record<Level, LevelSpecification>>;
 
-### build/catalog.d.ts#Law
+### ./catalog#Lattice
+export interface Lattice<T> extends Order<T> {
+  readonly level: "lattice" | "bounded-lattice";
+  readonly meet: Semilattice<Semigroup<T>>;
+  readonly join: Semilattice<Semigroup<T>>;
+  readonly claims: Claims<LatticeLaw, "total" | "distributive">;
+}
+
+### ./catalog#Law
 interface Law<L extends Level, N extends Arity> {
   readonly name: LawName;
   readonly level: L;
@@ -378,10 +723,10 @@ interface Law<L extends Level, N extends Arity> {
   readonly check: <T>(structure: LevelShapes<T>[L], values: LawArguments<T, N>) => boolean;
 }
 
-### build/catalog.d.ts#LawArguments
+### ./catalog#LawArguments
 type LawArguments<T, N extends Arity> = N extends 0 ? readonly [] : N extends 1 ? readonly [T] : N extends 2 ? readonly [T, T] : readonly [T, T, T];
 
-### build/catalog.d.ts#LawDescription
+### ./catalog#LawDescription
 interface LawDescription {
   readonly name: LawName;
   readonly level: Level;
@@ -391,7 +736,13 @@ interface LawDescription {
   readonly preservedByQuotient: boolean;
 }
 
-### build/catalog.d.ts#LevelShapes
+### ./catalog#LawName
+export type LawName = MagmaLaw | RingLaw | OrderLaw | CongruenceLaw | MapLaw | CodecLaw | ActionLaw | SumLaw | ContainerLaw;
+
+### ./catalog#Level
+export type Level = "magma" | "semigroup" | "unital-magma" | "monoid" | "group" | "ring" | "field" | "order" | "lattice" | "bounded-lattice" | "normal-subgroup" | "ideal" | "structure-map" | "homomorphism" | "codec" | "action" | "sum" | "functor" | "monad";
+
+### ./catalog#LevelShapes
 interface LevelShapes<T> {
   readonly magma: Magma<T>;
   readonly semigroup: Semigroup<T>;
@@ -414,7 +765,7 @@ interface LevelShapes<T> {
   readonly monad: Monad<T, any>;
 }
 
-### build/catalog.d.ts#LevelSpecification
+### ./catalog#LevelSpecification
 interface LevelSpecification {
   readonly level: Level;
   readonly below: readonly Level[];
@@ -424,22 +775,79 @@ interface LevelSpecification {
   readonly data?: readonly string[];
 }
 
-### build/catalog.d.ts#MAX_MODULUS
+### ./catalog#MAX_MODULUS
 export declare const MAX_MODULUS: bigint;
 
-### build/catalog.d.ts#MAX_POINTS
+### ./catalog#MAX_POINTS
 export declare const MAX_POINTS = 5;
 
-### build/catalog.d.ts#OPTIONAL_INTEGER
+### ./catalog#Magma
+export interface Magma<T> {
+  readonly level: "magma" | "semigroup" | "unital-magma" | "monoid" | "group";
+  readonly name: string;
+  readonly carrier: Carrier<T>;
+  readonly op: Binary<T>;
+  readonly claims: Claims<"closed", OptionalMagmaLaw>;
+  readonly refuted?: readonly Refutation<T>[];
+  readonly construction?: Construction;
+}
+
+### ./catalog#MapLaw
+export type MapLaw = "mapClosed" | "keepsOperations" | "keepsIdentities" | "keepsInverses" | "keepsOrder" | "keepsOperationsWithin" | "injective";
+
+### ./catalog#Mapping
+export interface Mapping<A, B> {
+  readonly name: string;
+  readonly symbol: string;
+  readonly arity: 1;
+  readonly apply: (a: A) => B;
+}
+
+### ./catalog#Monad
+export interface Monad<C, A> extends Functor<C, A> {
+  readonly level: "monad";
+  readonly element: Carrier<A>;
+  readonly of: Mapping<A, C>;
+  readonly flatMap: {
+    readonly name: string;
+    readonly symbol: string;
+    readonly arity: 2;
+    readonly apply: (container: C, f: (a: A) => C) => C;
+  };
+  readonly arrows: readonly Mapping<A, C>[];
+  readonly claims: Claims<ContainerLaw>;
+}
+
+### ./catalog#Monoid
+export interface Monoid<T> extends Semigroup<T>, UnitalMagma<T> {
+  readonly level: "monoid" | "group";
+  readonly claims: Claims<"closed" | "associative" | "leftIdentity" | "rightIdentity", OptionalMagmaLaw>;
+}
+
+### ./catalog#NormalSubgroup
+export interface NormalSubgroup<T> {
+  readonly level: "normal-subgroup" | "ideal";
+  readonly name: string;
+  readonly carrier: Carrier<T>;
+  readonly group: Group<T>;
+  readonly member: Predicate<T>;
+  readonly reduce: Unary<T>;
+  readonly representatives?: readonly T[];
+  readonly claims: Claims<"reduceSettles" | "memberAgrees" | "congruentLeft" | "congruentRight">;
+  readonly refuted?: readonly Refutation<T>[];
+  readonly construction?: Construction;
+}
+
+### ./catalog#OPTIONAL_INTEGER
 export declare const OPTIONAL_INTEGER: TaggedSum<Tagged<{
   readonly none: Carrier<null>;
   readonly some: Carrier<bigint>;
 }>>;
 
-### build/catalog.d.ts#ORDERED_DOUBLES
+### ./catalog#ORDERED_DOUBLES
 export declare const ORDERED_DOUBLES: Carrier<number>;
 
-### build/catalog.d.ts#OperationDescription
+### ./catalog#OperationDescription
 interface OperationDescription {
   readonly field: string;
   readonly name: string;
@@ -447,7 +855,18 @@ interface OperationDescription {
   readonly arity: number;
 }
 
-### build/catalog.d.ts#PackageManifest
+### ./catalog#Order
+export interface Order<T> {
+  readonly level: "order" | "lattice" | "bounded-lattice";
+  readonly name: string;
+  readonly carrier: Carrier<T>;
+  readonly leq: Relation<T>;
+  readonly claims: Claims<"reflexive" | "antisymmetric" | "transitive", "total">;
+  readonly refuted?: readonly Refutation<T>[];
+  readonly construction?: Construction;
+}
+
+### ./catalog#PackageManifest
 interface PackageManifest {
   readonly name: string;
   readonly exports?: unknown;
@@ -456,17 +875,17 @@ interface PackageManifest {
   };
 }
 
-### build/catalog.d.ts#PackageReport
+### ./catalog#PackageReport
 interface PackageReport {
   readonly name: string;
   readonly problems: readonly string[];
   readonly reports: readonly LawReport<string>[];
 }
 
-### build/catalog.d.ts#Pair
+### ./catalog#Pair
 type Pair<A, B> = readonly [A, B];
 
-### build/catalog.d.ts#PartSpecification
+### ./catalog#PartSpecification
 interface PartSpecification {
   readonly field: string;
   readonly level: Level | "any";
@@ -475,65 +894,114 @@ interface PartSpecification {
   readonly optional?: true;
 }
 
-### build/catalog.d.ts#Permutation
+### ./catalog#Permutation
 type Permutation = readonly number[];
 
-### build/catalog.d.ts#Polynomial
+### ./catalog#Polynomial
 type Polynomial<T> = readonly T[];
 
-### build/catalog.d.ts#RATIONALS
+### ./catalog#Predicate
+export interface Predicate<T> {
+  readonly name: string;
+  readonly symbol: string;
+  readonly arity: 1;
+  readonly apply: (a: T) => boolean;
+}
+
+### ./catalog#RATIONALS
 export declare const RATIONALS: Carrier<Rational>;
 
-### build/catalog.d.ts#RATIONALS_MOD_INTEGERS
+### ./catalog#RATIONALS_MOD_INTEGERS
 export declare const RATIONALS_MOD_INTEGERS: Group<Rational>;
 
-### build/catalog.d.ts#RATIONAL_ADD
+### ./catalog#RATIONAL_ADD
 export declare const RATIONAL_ADD: Commutative<Group<Rational>>;
 
-### build/catalog.d.ts#RATIONAL_FIELD
+### ./catalog#RATIONAL_FIELD
 export declare const RATIONAL_FIELD: Field<Rational>;
 
-### build/catalog.d.ts#RATIONAL_LATTICE
+### ./catalog#RATIONAL_LATTICE
 export declare const RATIONAL_LATTICE: Lattice<Rational>;
 
-### build/catalog.d.ts#RATIONAL_MAX
+### ./catalog#RATIONAL_MAX
 export declare const RATIONAL_MAX: Semilattice<Semigroup<Rational>>;
 
-### build/catalog.d.ts#RATIONAL_MIN
+### ./catalog#RATIONAL_MIN
 export declare const RATIONAL_MIN: Semilattice<Semigroup<Rational>>;
 
-### build/catalog.d.ts#RATIONAL_MUL
+### ./catalog#RATIONAL_MUL
 export declare const RATIONAL_MUL: Commutative<Monoid<Rational>>;
 
-### build/catalog.d.ts#RATIONAL_ORDER
+### ./catalog#RATIONAL_ORDER
 export declare const RATIONAL_ORDER: Order<Rational>;
 
-### build/catalog.d.ts#RATIONAL_TEXT
+### ./catalog#RATIONAL_TEXT
 export declare const RATIONAL_TEXT: Codec<Rational>;
 
-### build/catalog.d.ts#RATIONAL_UNITS
+### ./catalog#RATIONAL_UNITS
 export declare const RATIONAL_UNITS: Commutative<Group<Rational>>;
 
-### build/catalog.d.ts#ROOT_TEST_LIMIT
+### ./catalog#ROOT_TEST_LIMIT
 export declare const ROOT_TEST_LIMIT: bigint;
 
-### build/catalog.d.ts#RootExtension
+### ./catalog#Refutation
+export interface Refutation<T> {
+  readonly law: LawName;
+  readonly arguments: readonly T[];
+  readonly note: string;
+}
+
+### ./catalog#Relation
+export interface Relation<T> {
+  readonly name: string;
+  readonly symbol: string;
+  readonly arity: 2;
+  readonly apply: (a: T, b: T) => boolean;
+}
+
+### ./catalog#Ring
+export interface Ring<T> {
+  readonly level: "ring" | "field";
+  readonly name: string;
+  readonly carrier: Carrier<T>;
+  readonly additive: Commutative<Group<T>>;
+  readonly multiplicative: Monoid<T>;
+  readonly claims: Claims<"leftDistributive" | "rightDistributive", "noZeroDivisors">;
+  readonly refuted?: readonly Refutation<T>[];
+  readonly construction?: Construction;
+}
+
+### ./catalog#RootExtension
 interface RootExtension<T> {
   readonly ring: CommutativeRing<Polynomial<T>>;
   readonly field: Field<Polynomial<T>> | null;
   readonly evidence: Evidence;
 }
 
-### build/catalog.d.ts#SAMPLE_DEGREE
+### ./catalog#SAMPLE_DEGREE
 export declare const SAMPLE_DEGREE = 6;
 
-### build/catalog.d.ts#SEARCH_LIMIT
+### ./catalog#SEARCH_LIMIT
 export declare const SEARCH_LIMIT = 65536;
 
-### build/catalog.d.ts#STRUCTURE_ENTRY
+### ./catalog#STRUCTURE_ENTRY
 export declare const STRUCTURE_ENTRY = "./structure";
 
-### build/catalog.d.ts#SharedOperations
+### ./catalog#Semigroup
+export interface Semigroup<T> extends Magma<T> {
+  readonly level: "semigroup" | "monoid" | "group";
+  readonly claims: Claims<"closed" | "associative", OptionalMagmaLaw>;
+}
+
+### ./catalog#Semilattice
+export type Semilattice<S> = S & {
+  readonly claims: {
+    readonly commutative: true;
+    readonly idempotent: true;
+  };
+};
+
+### ./catalog#SharedOperations
 interface SharedOperations {
   readonly operations: readonly (readonly [Binary<unknown>, Binary<unknown>])[];
   readonly identities: readonly (readonly [Constant<unknown>, Constant<unknown>])[];
@@ -541,7 +1009,10 @@ interface SharedOperations {
   readonly orders: readonly (readonly [Relation<unknown>, Relation<unknown>])[];
 }
 
-### build/catalog.d.ts#StructureDescription
+### ./catalog#Structure
+export type Structure<T> = Magma<T> | Ring<T> | Order<T> | NormalSubgroup<T> | StructureMap<T, any> | Codec<T> | Action<any, T> | TaggedSum<T> | Functor<T, any>;
+
+### ./catalog#StructureDescription
 interface StructureDescription {
   readonly name: string;
   readonly level: Level;
@@ -566,777 +1037,12 @@ interface StructureDescription {
   };
 }
 
-### build/catalog.d.ts#StructureEntry
+### ./catalog#StructureEntry
 interface StructureEntry {
   readonly TYPES: readonly TypeForm<any>[];
 }
 
-### build/catalog.d.ts#SubsetDefinition
-interface SubsetDefinition<T> {
-  readonly name: string;
-  readonly member: (a: T) => boolean;
-  readonly reduce: (a: T) => T;
-  readonly representatives?: readonly T[];
-}
-
-### build/catalog.d.ts#Tagged
-type Tagged<C extends Cases> = { readonly [K in keyof C & string]: {
-  readonly tag: K;
-  readonly value: C[K] extends Carrier<infer T> ? T : never;
-}; }[keyof C & string];
-
-### build/catalog.d.ts#TypeForm
-interface TypeForm<T> {
-  readonly name: string;
-  readonly domain: Carrier<T>;
-  readonly codecs: readonly Codec<T>[];
-  readonly structures: readonly AnyStructure[];
-  readonly maps: readonly StructureMap<any, any>[];
-}
-
-### build/catalog.d.ts#UNIT
-export declare const UNIT: Carrier<null>;
-
-### build/catalog.d.ts#alternatingSubgroup
-export declare const alternatingSubgroup: (group: Group<Permutation>) => NormalSubgroup<Permutation>;
-
-### build/catalog.d.ts#assertPackage
-export declare const assertPackage: (report: PackageReport) => void;
-
-### build/catalog.d.ts#checkPackage
-export declare const checkPackage: (manifest: PackageManifest, entry: Partial<StructureEntry>, options?: RunOptions) => PackageReport;
-
-### build/catalog.d.ts#coefficientLists
-export declare const coefficientLists: <T>(values: readonly T[], length: number) => readonly (readonly T[])[];
-
-### build/catalog.d.ts#conforms
-export declare const conforms: (structure: AnyStructure) => readonly string[];
-
-### build/catalog.d.ts#degree
-export declare const degree: <T>(p: Polynomial<T>) => number;
-
-### build/catalog.d.ts#describe
-export declare const describe: (structure: AnyStructure) => StructureDescription;
-
-### build/catalog.d.ts#describeCatalog
-export declare const describeCatalog: () => readonly StructureDescription[];
-
-### build/catalog.d.ts#describeLaw
-export declare const describeLaw: (name: LawName) => LawDescription;
-
-### build/catalog.d.ts#describeLaws
-export declare const describeLaws: () => readonly LawDescription[];
-
-### build/catalog.d.ts#divideMonic
-export declare const divideMonic: <T>(ring: Ring<T>, p: Polynomial<T>, monic: Polynomial<T>) => {
-  readonly quotient: Polynomial<T>;
-  readonly remainder: Polynomial<T>;
-};
-
-### build/catalog.d.ts#evaluate
-export declare const evaluate: <T>(ring: Ring<T>, p: Polynomial<T>, point: T) => T;
-
-### build/catalog.d.ts#extendFinite
-export declare const extendFinite: <T>(field: Field<T>, modulus: Polynomial<T>) => RootExtension<T>;
-
-### build/catalog.d.ts#extendRationals
-export declare const extendRationals: (modulus: Polynomial<Rational>, eisenstein?: bigint) => RootExtension<Rational>;
-
-### build/catalog.d.ts#homomorphism
-export declare const homomorphism: <A, B>(definition: HomomorphismDefinition<A, B>) => Homomorphism<A, B>;
-
-### build/catalog.d.ts#idealOf
-export declare function idealOf<T>(ring: CommutativeRing<T>, definition: SubsetDefinition<T>): CommutativeIdeal<T>;
-export declare function idealOf<T>(ring: Ring<T>, definition: SubsetDefinition<T>): Ideal<T>;
-
-### build/catalog.d.ts#inputsOf
-export declare const inputsOf: (structure: AnyStructure) => readonly (readonly [string, AnyStructure])[];
-
-### build/catalog.d.ts#integerIdeal
-export declare const integerIdeal: (n: bigint) => CommutativeIdeal<bigint>;
-
-### build/catalog.d.ts#integersMod
-export declare const integersMod: (n: bigint) => CommutativeRing<bigint>;
-
-### build/catalog.d.ts#isEven
-export declare const isEven: (a: Permutation) => boolean;
-
-### build/catalog.d.ts#isPrime
-export declare const isPrime: (p: bigint) => boolean;
-
-### build/catalog.d.ts#levelsBelow
-export declare const levelsBelow: (level: Level) => readonly Level[];
-
-### build/catalog.d.ts#listMonad
-export declare const listMonad: <T>(element: Carrier<T>, functions: readonly Mapping<T, T>[], arrows: readonly Mapping<T, readonly T[]>[]) => Monad<readonly T[], T>;
-
-### build/catalog.d.ts#listedIdeal
-export declare const listedIdeal: <T>(ring: Ring<T>, members: readonly T[]) => Ideal<T>;
-
-### build/catalog.d.ts#listedNormalSubgroup
-export declare const listedNormalSubgroup: <T>(group: Group<T>, members: readonly T[]) => NormalSubgroup<T>;
-
-### build/catalog.d.ts#listsOf
-export declare const listsOf: <T>(element: Carrier<T>) => Carrier<readonly T[]>;
-
-### build/catalog.d.ts#match
-export declare const match: <M extends {
-  readonly tag: string;
-  readonly value: unknown;
-}, R>(member: M, handlers: { readonly [K in M["tag"]]: (value: Extract<M, {
-  readonly tag: K;
-}>["value"]) => R; }) => R;
-
-### build/catalog.d.ts#normalSubgroupOf
-export declare const normalSubgroupOf: <T>(group: Group<T>, definition: SubsetDefinition<T>) => NormalSubgroup<T>;
-
-### build/catalog.d.ts#operationFields
-export declare const operationFields: (level: Level) => readonly string[];
-
-### build/catalog.d.ts#partSpecifications
-export declare const partSpecifications: (level: Level) => readonly PartSpecification[];
-
-### build/catalog.d.ts#partsOf
-export declare const partsOf: (structure: AnyStructure) => readonly (readonly [string, AnyStructure])[];
-
-### build/catalog.d.ts#polynomial
-export declare const polynomial: <T>(ring: Ring<T>, coefficients: readonly T[]) => Polynomial<T>;
-
-### build/catalog.d.ts#polynomialIdeal
-export declare const polynomialIdeal: <T>(ring: CommutativeRing<T>, modulus: Polynomial<T>) => CommutativeIdeal<Polynomial<T>>;
-
-### build/catalog.d.ts#polynomialRing
-export declare function polynomialRing<T>(ring: CommutativeRing<T>): CommutativeRing<Polynomial<T>>;
-export declare function polynomialRing<T>(ring: Ring<T>): Ring<Polynomial<T>>;
-
-### build/catalog.d.ts#primeField
-export declare const primeField: (p: bigint) => Field<bigint>;
-
-### build/catalog.d.ts#product
-export declare function product<A, B>(a: BoundedLattice<A>, b: BoundedLattice<B>): BoundedLattice<Pair<A, B>>;
-export declare function product<A, B>(a: Lattice<A>, b: Lattice<B>): Lattice<Pair<A, B>>;
-export declare function product<A, B>(a: Order<A>, b: Order<B>): Order<Pair<A, B>>;
-export declare function product<A, B>(a: Ring<A>, b: Ring<B>): Ring<Pair<A, B>>;
-export declare function product<A, B>(a: Group<A>, b: Group<B>): Group<Pair<A, B>>;
-export declare function product<A, B>(a: Monoid<A>, b: Monoid<B>): Monoid<Pair<A, B>>;
-export declare function product<A, B>(a: Semigroup<A>, b: Semigroup<B>): Semigroup<Pair<A, B>>;
-export declare function product<A, B>(a: UnitalMagma<A>, b: UnitalMagma<B>): UnitalMagma<Pair<A, B>>;
-export declare function product<A, B>(a: Magma<A>, b: Magma<B>): Magma<Pair<A, B>>;
-
-### build/catalog.d.ts#quotientGroup
-export declare const quotientGroup: <T>(subset: NormalSubgroup<T>) => Group<T>;
-
-### build/catalog.d.ts#quotientRing
-export declare function quotientRing<T>(ideal: CommutativeIdeal<T>): CommutativeRing<T>;
-export declare function quotientRing<T>(ideal: Ideal<T>): Ring<T>;
-
-### build/catalog.d.ts#requiredLaws
-export declare const requiredLaws: (level: Level) => readonly LawName[];
-
-### build/catalog.d.ts#residueMap
-export declare const residueMap: (modulus: bigint) => Homomorphism<bigint, bigint>;
-
-### build/catalog.d.ts#sharedLaws
-export declare const sharedLaws: (source: AnyStructure, target: AnyStructure) => readonly LawName[];
-
-### build/catalog.d.ts#sharedOperations
-export declare const sharedOperations: (source: AnyStructure, target: AnyStructure) => SharedOperations;
-
-### build/catalog.d.ts#showPolynomial
-export declare const showPolynomial: <T>(ring: Ring<T>, p: Polynomial<T>) => string;
-
-### build/catalog.d.ts#sum
-export declare const sum: <const C extends Cases>(name: string, cases: C) => TaggedSum<Tagged<C>>;
-
-### build/catalog.d.ts#symmetricGroup
-export declare const symmetricGroup: (n: number) => Group<Permutation>;
-
-### build/index.d.ts#allMonoid
-export declare const allMonoid: Monoid<boolean>;
-
-### build/index.d.ts#anyMonoid
-export declare const anyMonoid: Monoid<boolean>;
-
-### build/index.d.ts#arrayMonad
-export declare const arrayMonad: Monad<"Array">;
-
-### build/index.d.ts#arrayMonoid
-export declare const arrayMonoid: <T>() => Monoid<readonly T[]>;
-
-### build/index.d.ts#bigintOrder
-export declare const bigintOrder: Order<bigint>;
-
-### build/index.d.ts#bigintProduct
-export declare const bigintProduct: Monoid<bigint>;
-
-### build/index.d.ts#bigintSum
-export declare const bigintSum: Group<bigint>;
-
-### build/index.d.ts#booleanLattice
-export declare const booleanLattice: BoundedLattice<boolean>;
-
-### build/index.d.ts#booleanOrder
-export declare const booleanOrder: Order<boolean>;
-
-### build/index.d.ts#dualMonoid
-export declare const dualMonoid: <T>(monoid: Monoid<T>) => Monoid<T>;
-
-### build/index.d.ts#dualSemigroup
-export declare const dualSemigroup: <T>(semigroup: Semigroup<T>) => Semigroup<T>;
-
-### build/index.d.ts#firstSemigroup
-export declare const firstSemigroup: <T>() => Semigroup<T>;
-
-### build/index.d.ts#fold
-export declare const fold: <T>(monoid: Monoid<T>, values: Iterable<T>) => T;
-
-### build/index.d.ts#foldMap
-export declare const foldMap: <A, T>(monoid: Monoid<T>, values: Iterable<A>, f: (value: A) => T) => T;
-
-### build/index.d.ts#lastSemigroup
-export declare const lastSemigroup: <T>() => Semigroup<T>;
-
-### build/index.d.ts#latticeOfOrder
-export declare const latticeOfOrder: <T>(order: Order<T>) => Lattice<T>;
-
-### build/index.d.ts#maxMonoid
-export declare const maxMonoid: Monoid<number>;
-
-### build/index.d.ts#maxSemigroup
-export declare const maxSemigroup: <T>(order: Order<T>) => Semigroup<T>;
-
-### build/index.d.ts#minMonoid
-export declare const minMonoid: Monoid<number>;
-
-### build/index.d.ts#minSemigroup
-export declare const minSemigroup: <T>(order: Order<T>) => Semigroup<T>;
-
-### build/index.d.ts#numberLattice
-export declare const numberLattice: BoundedLattice<number>;
-
-### build/index.d.ts#numberOrder
-export declare const numberOrder: Order<number>;
-
-### build/index.d.ts#orderBy
-export declare const orderBy: <A, K>(order: Order<K>, key: (value: A) => K) => Order<A>;
-
-### build/index.d.ts#orderingOf
-export declare const orderingOf: (compared: number) => Ordering;
-
-### build/index.d.ts#pairMonoid
-export declare const pairMonoid: <A, B>(first: Monoid<A>, second: Monoid<B>) => Monoid<readonly [A, B]>;
-
-### build/index.d.ts#productMonoid
-export declare const productMonoid: Monoid<number>;
-
-### build/index.d.ts#recordMonoid
-export declare const recordMonoid: <V>(values: Semigroup<V>) => Monoid<Readonly<Record<string, V>>>;
-
-### build/index.d.ts#reverseOrder
-export declare const reverseOrder: <T>(order: Order<T>) => Order<T>;
-
-### build/index.d.ts#sortedSetLattice
-export declare const sortedSetLattice: <T>(order: Order<T>) => Lattice<readonly T[]>;
-
-### build/index.d.ts#sortedUnionMonoid
-export declare const sortedUnionMonoid: <T>(order: Order<T>) => Monoid<readonly T[]>;
-
-### build/index.d.ts#stringMonoid
-export declare const stringMonoid: Monoid<string>;
-
-### build/index.d.ts#stringOrder
-export declare const stringOrder: Order<string>;
-
-### build/index.d.ts#structMonoid
-export declare const structMonoid: <R extends Readonly<Record<string, unknown>>>(monoids: { readonly [K in keyof R]: Monoid<R[K]>; }) => Monoid<R>;
-
-### build/index.d.ts#sumMonoid
-export declare const sumMonoid: Group<number>;
-
-### build/index.d.ts#thenOrder
-export declare const thenOrder: <T>(...orders: readonly Order<T>[]) => Order<T>;
-
-### build/index.d.ts#xorGroup
-export declare const xorGroup: Group<boolean>;
-
-### build/interfaces.chunk.d.ts#BoundedLattice
-export interface BoundedLattice<T> extends Lattice<T> {
-  readonly top: T;
-  readonly bottom: T;
-}
-
-### build/interfaces.chunk.d.ts#Functor
-export interface Functor<F extends KindName> {
-  readonly kind?: F;
-  readonly map: <A, B>(fa: Kind<F, A>, f: (a: A) => B) => Kind<F, B>;
-}
-
-### build/interfaces.chunk.d.ts#Group
-export interface Group<T> extends Monoid<T> {
-  readonly invert: (a: T) => T;
-}
-
-### build/interfaces.chunk.d.ts#Kind
-export type Kind<F extends KindName, A> = Kinds<A>[F];
-
-### build/interfaces.chunk.d.ts#KindName
-export type KindName = keyof Kinds<unknown>;
-
-### build/interfaces.chunk.d.ts#Kinds
-export interface Kinds<A> {
-  readonly Array: readonly A[];
-}
-
-### build/interfaces.chunk.d.ts#Lattice
-export interface Lattice<T> {
-  readonly meet: (a: T, b: T) => T;
-  readonly join: (a: T, b: T) => T;
-}
-
-### build/interfaces.chunk.d.ts#Monad
-export interface Monad<F extends KindName> extends Functor<F> {
-  readonly of: <A>(a: A) => Kind<F, A>;
-  readonly flatMap: <A, B>(fa: Kind<F, A>, f: (a: A) => Kind<F, B>) => Kind<F, B>;
-}
-
-### build/interfaces.chunk.d.ts#Monoid
-export interface Monoid<T> extends Semigroup<T> {
-  readonly empty: T;
-}
-
-### build/interfaces.chunk.d.ts#Order
-export interface Order<T> {
-  readonly compare: (a: T, b: T) => number;
-}
-
-### build/interfaces.chunk.d.ts#Ordering
-export type Ordering = -1 | 0 | 1;
-
-### build/interfaces.chunk.d.ts#Semigroup
-export interface Semigroup<T> {
-  readonly combine: (a: T, b: T) => T;
-}
-
-### build/laws.d.ts#Arbitrary
-export interface Arbitrary<T> {
-  readonly sample: (random: Random$1) => T;
-  readonly equals?: (a: T, b: T) => boolean;
-  readonly show?: (a: T) => string;
-  readonly contains?: (a: T) => boolean;
-  readonly elements?: readonly T[];
-}
-
-### build/laws.d.ts#CheckOptions
-export interface CheckOptions extends RunOptions {
-  readonly name?: string;
-}
-
-### build/laws.d.ts#CompareLaw
-export type CompareLaw = "signAntisymmetric" | "zeroIsEqual";
-
-### build/laws.d.ts#FunctorArbitrary
-export interface FunctorArbitrary<F extends KindName, A> {
-  readonly sample: (random: Random$1) => Kind<F, A>;
-  readonly equals?: (a: Kind<F, A>, b: Kind<F, A>) => boolean;
-  readonly show?: (a: Kind<F, A>) => string;
-  readonly functions: readonly ((a: A) => A)[];
-}
-
-### build/laws.d.ts#FunctorLaw
-export type FunctorLaw = "mapIdentity" | "mapComposition" | "leftIdentity" | "rightIdentity" | "flatMapAssociative" | "mapAgrees";
-
-### build/laws.d.ts#MonadArbitrary
-export interface MonadArbitrary<F extends KindName, A> extends FunctorArbitrary<F, A> {
-  readonly value: (random: Random$1) => A;
-  readonly kleisli: readonly ((a: A) => Kind<F, A>)[];
-}
-
-### build/laws.d.ts#OperationClaims
-export interface OperationClaims {
-  readonly commutative?: boolean;
-  readonly idempotent?: boolean;
-}
-
-### build/laws.d.ts#assertLaws
-export declare const assertLaws: <Name extends string>(reports: readonly LawReport<Name>[]) => void;
-
-### build/laws.d.ts#checkBoundedLattice
-export declare const checkBoundedLattice: <T>(lattice: BoundedLattice<T>, values: Arbitrary<T>, options?: CheckOptions & {
-  readonly distributive?: boolean;
-}) => readonly LawReport[];
-
-### build/laws.d.ts#checkFunctor
-export declare const checkFunctor: <F extends KindName, A>(functor: Functor<F>, values: FunctorArbitrary<NoInfer<F>, A>, options?: CheckOptions) => readonly LawReport<FunctorLaw>[];
-
-### build/laws.d.ts#checkGroup
-export declare const checkGroup: <T>(group: Group<T>, values: Arbitrary<T>, options?: CheckOptions & {
-  readonly commutative?: boolean;
-}) => readonly LawReport[];
-
-### build/laws.d.ts#checkLattice
-export declare const checkLattice: <T>(lattice: Lattice<T>, values: Arbitrary<T>, options?: CheckOptions & {
-  readonly distributive?: boolean;
-}) => readonly LawReport[];
-
-### build/laws.d.ts#checkMonad
-export declare const checkMonad: <F extends KindName, A>(monad: Monad<F>, values: MonadArbitrary<NoInfer<F>, A>, options?: CheckOptions) => readonly LawReport<FunctorLaw>[];
-
-### build/laws.d.ts#checkMonoid
-export declare const checkMonoid: <T>(monoid: Monoid<T>, values: Arbitrary<T>, options?: CheckOptions & OperationClaims) => readonly LawReport[];
-
-### build/laws.d.ts#checkOrder
-export declare const checkOrder: <T>(order: Order<T>, values: Arbitrary<T>, options?: CheckOptions) => readonly LawReport<string>[];
-
-### build/laws.d.ts#checkSemigroup
-export declare const checkSemigroup: <T>(semigroup: Semigroup<T>, values: Arbitrary<T>, options?: CheckOptions & OperationClaims) => readonly LawReport[];
-
-### build/laws.d.ts#lawFailures
-export declare const lawFailures: <Name extends string>(reports: readonly LawReport<Name>[]) => readonly LawReport<Name>[];
-
-### build/laws.d.ts#structuralEquals
-export declare const structuralEquals: (a: unknown, b: unknown) => boolean;
-
-### build/runner.chunk.d.ts#Action
-export interface Action<A, P> {
-  readonly level: "action";
-  readonly name: string;
-  readonly carrier: Carrier<P>;
-  readonly actor: Monoid<A>;
-  readonly act: {
-    readonly name: string;
-    readonly symbol: string;
-    readonly arity: 2;
-    readonly apply: (a: A, p: P) => P;
-  };
-  readonly over?: Magma<P>;
-  readonly claims: Claims<"actionClosed" | "actionIdentity" | "actionAssociative", "actionDistributive">;
-  readonly refuted?: readonly Refutation<unknown>[];
-  readonly construction?: Construction;
-}
-
-### build/runner.chunk.d.ts#ActionLaw
-export type ActionLaw = "actionClosed" | "actionIdentity" | "actionAssociative" | "actionDistributive";
-
-### build/runner.chunk.d.ts#AnyStructure
-export type AnyStructure = Structure<any>;
-
-### build/runner.chunk.d.ts#Binary
-export interface Binary<T> {
-  readonly name: string;
-  readonly symbol: string;
-  readonly arity: 2;
-  readonly apply: (a: T, b: T) => T;
-}
-
-### build/runner.chunk.d.ts#BoundedLattice
-export interface BoundedLattice<T> extends Lattice<T> {
-  readonly level: "bounded-lattice";
-  readonly meet: Semilattice<Monoid<T>>;
-  readonly join: Semilattice<Monoid<T>>;
-}
-
-### build/runner.chunk.d.ts#Carrier
-export interface Carrier<T> {
-  readonly name: string;
-  readonly description: string;
-  readonly exact: boolean;
-  readonly equals: (a: T, b: T) => boolean;
-  readonly contains: (a: T) => boolean;
-  readonly sample: (random: Random) => T;
-  readonly show: (a: T) => string;
-  readonly elements?: readonly T[];
-}
-
-### build/runner.chunk.d.ts#Claims
-export type Claims<Required extends LawName, Optional extends LawName = never> = { readonly [K in Required]: true; } & { readonly [K in Optional]?: true; };
-
-### build/runner.chunk.d.ts#Codec
-export interface Codec<T> {
-  readonly level: "codec";
-  readonly name: string;
-  readonly carrier: Carrier<T>;
-  readonly encode: Mapping<T, Json>;
-  readonly decode: Mapping<unknown, Decoded<T>>;
-  readonly foreign: readonly unknown[];
-  readonly claims: Claims<CodecLaw>;
-  readonly refuted?: readonly Refutation<unknown>[];
-  readonly construction?: Construction;
-}
-
-### build/runner.chunk.d.ts#CodecLaw
-export type CodecLaw = "encodesToJson" | "decodesBack" | "refusesForeign";
-
-### build/runner.chunk.d.ts#Commutative
-export type Commutative<S> = S & {
-  readonly claims: {
-    readonly commutative: true;
-  };
-};
-
-### build/runner.chunk.d.ts#CommutativeIdeal
-export type CommutativeIdeal<T> = Ideal<T> & {
-  readonly ring: CommutativeRing<T>;
-};
-
-### build/runner.chunk.d.ts#CommutativeRing
-export type CommutativeRing<T> = Ring<T> & {
-  readonly multiplicative: Commutative<Monoid<T>>;
-};
-
-### build/runner.chunk.d.ts#Constant
-export interface Constant<T> {
-  readonly name: string;
-  readonly symbol: string;
-  readonly arity: 0;
-  readonly value: T;
-}
-
-### build/runner.chunk.d.ts#Construction
-export interface Construction {
-  readonly name: "quotient" | "polynomial-ring" | "root-extension";
-  readonly inputs: Readonly<Record<string, AnyStructure>>;
-  readonly evidence?: Evidence;
-}
-
-### build/runner.chunk.d.ts#ContainerLaw
-export type ContainerLaw = "mapIdentity" | "mapComposition" | "unitLeft" | "unitRight" | "flatMapAssociative" | "mapAgrees";
-
-### build/runner.chunk.d.ts#DEFAULT_SAMPLES
-export declare const DEFAULT_SAMPLES = 500;
-
-### build/runner.chunk.d.ts#DEFAULT_SEED
-export declare const DEFAULT_SEED = 1;
-
-### build/runner.chunk.d.ts#Decoded
-export type Decoded<T> = {
-  readonly tag: "ok";
-  readonly value: T;
-} | {
-  readonly tag: "err";
-  readonly error: string;
-};
-
-### build/runner.chunk.d.ts#Evidence
-export interface Evidence {
-  readonly verdict: "irreducible" | "reducible" | "unknown";
-  readonly method: "degree-one" | "trial-division" | "rational-root" | "eisenstein" | "none";
-  readonly note: string;
-}
-
-### build/runner.chunk.d.ts#Field
-export interface Field<T> extends Ring<T> {
-  readonly level: "field";
-  readonly multiplicative: Commutative<Monoid<T>>;
-  readonly units: Commutative<Group<T>>;
-  readonly claims: Claims<"leftDistributive" | "rightDistributive" | "nontrivial" | "unitsAreNonzero" | "unitsAgree", "noZeroDivisors">;
-}
-
-### build/runner.chunk.d.ts#Functor
-export interface Functor<C, A> {
-  readonly level: "functor" | "monad";
-  readonly name: string;
-  readonly carrier: Carrier<C>;
-  readonly map: {
-    readonly name: string;
-    readonly symbol: string;
-    readonly arity: 2;
-    readonly apply: (container: C, f: (a: A) => A) => C;
-  };
-  readonly functions: readonly Mapping<A, A>[];
-  readonly claims: Claims<"mapIdentity" | "mapComposition", "unitLeft" | "unitRight" | "flatMapAssociative" | "mapAgrees">;
-  readonly refuted?: readonly Refutation<unknown>[];
-  readonly construction?: Construction;
-}
-
-### build/runner.chunk.d.ts#Group
-export interface Group<T> extends Monoid<T> {
-  readonly level: "group";
-  readonly inverse: Unary<T>;
-  readonly claims: Claims<"closed" | "associative" | "leftIdentity" | "rightIdentity" | "inverseClosed" | "leftInverse" | "rightInverse", OptionalMagmaLaw>;
-}
-
-### build/runner.chunk.d.ts#Homomorphism
-export interface Homomorphism<A, B> extends StructureMap<A, B> {
-  readonly level: "homomorphism";
-}
-
-### build/runner.chunk.d.ts#Ideal
-export interface Ideal<T> extends NormalSubgroup<T> {
-  readonly level: "ideal";
-  readonly group: Commutative<Group<T>>;
-  readonly ring: Ring<T>;
-  readonly claims: Claims<"reduceSettles" | "memberAgrees" | "congruentLeft" | "congruentRight" | "absorbsLeft" | "absorbsRight">;
-}
-
-### build/runner.chunk.d.ts#Json
-export type Json = null | boolean | number | string | readonly Json[] | {
-  readonly [key: string]: Json;
-};
-
-### build/runner.chunk.d.ts#Lattice
-export interface Lattice<T> extends Order<T> {
-  readonly level: "lattice" | "bounded-lattice";
-  readonly meet: Semilattice<Semigroup<T>>;
-  readonly join: Semilattice<Semigroup<T>>;
-  readonly claims: Claims<LatticeLaw, "total" | "distributive">;
-}
-
-### build/runner.chunk.d.ts#LawCheck
-export interface LawCheck<T, Name extends string> {
-  readonly path: string;
-  readonly law: Name;
-  readonly arity: number;
-  readonly source: LawSource<T> | readonly LawSource<T>[];
-  readonly holds: (values: readonly T[]) => boolean;
-}
-
-### build/runner.chunk.d.ts#LawName
-export type LawName = MagmaLaw | RingLaw | OrderLaw | CongruenceLaw | MapLaw | CodecLaw | ActionLaw | SumLaw | ContainerLaw;
-
-### build/runner.chunk.d.ts#LawReport
-export interface LawReport<Name extends string = LawName> {
-  readonly path: string;
-  readonly law: Name;
-  readonly arity: number;
-  readonly seed: number;
-  readonly cases: number;
-  readonly exhaustive: boolean;
-  readonly failure: readonly string[] | null;
-}
-
-### build/runner.chunk.d.ts#LawSource
-export type LawSource<T> = Pick<Carrier<T>, "sample" | "show" | "elements">;
-
-### build/runner.chunk.d.ts#Level
-export type Level = "magma" | "semigroup" | "unital-magma" | "monoid" | "group" | "ring" | "field" | "order" | "lattice" | "bounded-lattice" | "normal-subgroup" | "ideal" | "structure-map" | "homomorphism" | "codec" | "action" | "sum" | "functor" | "monad";
-
-### build/runner.chunk.d.ts#Magma
-export interface Magma<T> {
-  readonly level: "magma" | "semigroup" | "unital-magma" | "monoid" | "group";
-  readonly name: string;
-  readonly carrier: Carrier<T>;
-  readonly op: Binary<T>;
-  readonly claims: Claims<"closed", OptionalMagmaLaw>;
-  readonly refuted?: readonly Refutation<T>[];
-  readonly construction?: Construction;
-}
-
-### build/runner.chunk.d.ts#MapLaw
-export type MapLaw = "mapClosed" | "keepsOperations" | "keepsIdentities" | "keepsInverses" | "keepsOrder" | "keepsOperationsWithin" | "injective";
-
-### build/runner.chunk.d.ts#Mapping
-export interface Mapping<A, B> {
-  readonly name: string;
-  readonly symbol: string;
-  readonly arity: 1;
-  readonly apply: (a: A) => B;
-}
-
-### build/runner.chunk.d.ts#Monad
-export interface Monad<C, A> extends Functor<C, A> {
-  readonly level: "monad";
-  readonly element: Carrier<A>;
-  readonly of: Mapping<A, C>;
-  readonly flatMap: {
-    readonly name: string;
-    readonly symbol: string;
-    readonly arity: 2;
-    readonly apply: (container: C, f: (a: A) => C) => C;
-  };
-  readonly arrows: readonly Mapping<A, C>[];
-  readonly claims: Claims<ContainerLaw>;
-}
-
-### build/runner.chunk.d.ts#Monoid
-export interface Monoid<T> extends Semigroup<T>, UnitalMagma<T> {
-  readonly level: "monoid" | "group";
-  readonly claims: Claims<"closed" | "associative" | "leftIdentity" | "rightIdentity", OptionalMagmaLaw>;
-}
-
-### build/runner.chunk.d.ts#NormalSubgroup
-export interface NormalSubgroup<T> {
-  readonly level: "normal-subgroup" | "ideal";
-  readonly name: string;
-  readonly carrier: Carrier<T>;
-  readonly group: Group<T>;
-  readonly member: Predicate<T>;
-  readonly reduce: Unary<T>;
-  readonly representatives?: readonly T[];
-  readonly claims: Claims<"reduceSettles" | "memberAgrees" | "congruentLeft" | "congruentRight">;
-  readonly refuted?: readonly Refutation<T>[];
-  readonly construction?: Construction;
-}
-
-### build/runner.chunk.d.ts#Order
-export interface Order<T> {
-  readonly level: "order" | "lattice" | "bounded-lattice";
-  readonly name: string;
-  readonly carrier: Carrier<T>;
-  readonly leq: Relation<T>;
-  readonly claims: Claims<"reflexive" | "antisymmetric" | "transitive", "total">;
-  readonly refuted?: readonly Refutation<T>[];
-  readonly construction?: Construction;
-}
-
-### build/runner.chunk.d.ts#Predicate
-export interface Predicate<T> {
-  readonly name: string;
-  readonly symbol: string;
-  readonly arity: 1;
-  readonly apply: (a: T) => boolean;
-}
-
-### build/runner.chunk.d.ts#Refutation
-export interface Refutation<T> {
-  readonly law: LawName;
-  readonly arguments: readonly T[];
-  readonly note: string;
-}
-
-### build/runner.chunk.d.ts#Relation
-export interface Relation<T> {
-  readonly name: string;
-  readonly symbol: string;
-  readonly arity: 2;
-  readonly apply: (a: T, b: T) => boolean;
-}
-
-### build/runner.chunk.d.ts#Ring
-export interface Ring<T> {
-  readonly level: "ring" | "field";
-  readonly name: string;
-  readonly carrier: Carrier<T>;
-  readonly additive: Commutative<Group<T>>;
-  readonly multiplicative: Monoid<T>;
-  readonly claims: Claims<"leftDistributive" | "rightDistributive", "noZeroDivisors">;
-  readonly refuted?: readonly Refutation<T>[];
-  readonly construction?: Construction;
-}
-
-### build/runner.chunk.d.ts#RunOptions
-export interface RunOptions {
-  readonly seed?: number;
-  readonly samples?: number;
-}
-
-### build/runner.chunk.d.ts#Semigroup
-export interface Semigroup<T> extends Magma<T> {
-  readonly level: "semigroup" | "monoid" | "group";
-  readonly claims: Claims<"closed" | "associative", OptionalMagmaLaw>;
-}
-
-### build/runner.chunk.d.ts#Semilattice
-export type Semilattice<S> = S & {
-  readonly claims: {
-    readonly commutative: true;
-    readonly idempotent: true;
-  };
-};
-
-### build/runner.chunk.d.ts#Structure
-export type Structure<T> = Magma<T> | Ring<T> | Order<T> | NormalSubgroup<T> | StructureMap<T, any> | Codec<T> | Action<any, T> | TaggedSum<T> | Functor<T, any>;
-
-### build/runner.chunk.d.ts#StructureMap
+### ./catalog#StructureMap
 export interface StructureMap<A, B> {
   readonly level: "structure-map" | "homomorphism";
   readonly name: string;
@@ -1351,17 +1057,31 @@ export interface StructureMap<A, B> {
   readonly construction?: Construction;
 }
 
-### build/runner.chunk.d.ts#SumCase
+### ./catalog#SubsetDefinition
+interface SubsetDefinition<T> {
+  readonly name: string;
+  readonly member: (a: T) => boolean;
+  readonly reduce: (a: T) => T;
+  readonly representatives?: readonly T[];
+}
+
+### ./catalog#SumCase
 export interface SumCase<T, P> {
   readonly carrier: Carrier<P>;
   readonly inject: (value: P) => T;
   readonly project: (member: T) => P;
 }
 
-### build/runner.chunk.d.ts#SumLaw
+### ./catalog#SumLaw
 export type SumLaw = "injectClosed" | "tagReads" | "projectInjects" | "injectProjects";
 
-### build/runner.chunk.d.ts#TaggedSum
+### ./catalog#Tagged
+type Tagged<C extends Cases> = { readonly [K in keyof C & string]: {
+  readonly tag: K;
+  readonly value: C[K] extends Carrier<infer T> ? T : never;
+}; }[keyof C & string];
+
+### ./catalog#TaggedSum
 export interface TaggedSum<T> {
   readonly level: "sum";
   readonly name: string;
@@ -1373,7 +1093,19 @@ export interface TaggedSum<T> {
   readonly construction?: Construction;
 }
 
-### build/runner.chunk.d.ts#Unary
+### ./catalog#TypeForm
+interface TypeForm<T> {
+  readonly name: string;
+  readonly domain: Carrier<T>;
+  readonly codecs: readonly Codec<T>[];
+  readonly structures: readonly AnyStructure[];
+  readonly maps: readonly StructureMap<any, any>[];
+}
+
+### ./catalog#UNIT
+export declare const UNIT: Carrier<null>;
+
+### ./catalog#Unary
 export interface Unary<T> {
   readonly name: string;
   readonly symbol: string;
@@ -1381,24 +1113,292 @@ export interface Unary<T> {
   readonly apply: (a: T) => T;
 }
 
-### build/runner.chunk.d.ts#UnitalMagma
+### ./catalog#UnitalMagma
 export interface UnitalMagma<T> extends Magma<T> {
   readonly level: "unital-magma" | "monoid" | "group";
   readonly identity: Constant<T>;
   readonly claims: Claims<"closed" | "leftIdentity" | "rightIdentity", OptionalMagmaLaw>;
 }
 
-### build/runner.chunk.d.ts#checkClaims
+### ./catalog#alternatingSubgroup
+export declare const alternatingSubgroup: (group: Group<Permutation>) => NormalSubgroup<Permutation>;
+
+### ./catalog#assertPackage
+export declare const assertPackage: (report: PackageReport) => void;
+
+### ./catalog#checkClaims
 export declare const checkClaims: (structure: AnyStructure, options?: RunOptions) => readonly LawReport[];
 
-### build/runner.chunk.d.ts#checkLaw
-export declare const checkLaw: <T, Name extends string>(check: LawCheck<T, Name>, options?: RunOptions) => LawReport<Name>;
+### ./catalog#checkPackage
+export declare const checkPackage: (manifest: PackageManifest, entry: Partial<StructureEntry>, options?: RunOptions) => PackageReport;
 
-### build/runner.chunk.d.ts#holdsAt
+### ./catalog#coefficientLists
+export declare const coefficientLists: <T>(values: readonly T[], length: number) => readonly (readonly T[])[];
+
+### ./catalog#conforms
+export declare const conforms: (structure: AnyStructure) => readonly string[];
+
+### ./catalog#degree
+export declare const degree: <T>(p: Polynomial<T>) => number;
+
+### ./catalog#describe
+export declare const describe: (structure: AnyStructure) => StructureDescription;
+
+### ./catalog#describeCatalog
+export declare const describeCatalog: () => readonly StructureDescription[];
+
+### ./catalog#describeLaw
+export declare const describeLaw: (name: LawName) => LawDescription;
+
+### ./catalog#describeLaws
+export declare const describeLaws: () => readonly LawDescription[];
+
+### ./catalog#divideMonic
+export declare const divideMonic: <T>(ring: Ring<T>, p: Polynomial<T>, monic: Polynomial<T>) => {
+  readonly quotient: Polynomial<T>;
+  readonly remainder: Polynomial<T>;
+};
+
+### ./catalog#evaluate
+export declare const evaluate: <T>(ring: Ring<T>, p: Polynomial<T>, point: T) => T;
+
+### ./catalog#extendFinite
+export declare const extendFinite: <T>(field: Field<T>, modulus: Polynomial<T>) => RootExtension<T>;
+
+### ./catalog#extendRationals
+export declare const extendRationals: (modulus: Polynomial<Rational>, eisenstein?: bigint) => RootExtension<Rational>;
+
+### ./catalog#holdsAt
 export declare const holdsAt: (structure: AnyStructure, name: LawName, values: readonly unknown[]) => boolean;
 
-### build/runner.chunk.d.ts#requireExact
+### ./catalog#homomorphism
+export declare const homomorphism: <A, B>(definition: HomomorphismDefinition<A, B>) => Homomorphism<A, B>;
+
+### ./catalog#idealOf
+export declare function idealOf<T>(ring: CommutativeRing<T>, definition: SubsetDefinition<T>): CommutativeIdeal<T>;
+export declare function idealOf<T>(ring: Ring<T>, definition: SubsetDefinition<T>): Ideal<T>;
+
+### ./catalog#inputsOf
+export declare const inputsOf: (structure: AnyStructure) => readonly (readonly [string, AnyStructure])[];
+
+### ./catalog#integerIdeal
+export declare const integerIdeal: (n: bigint) => CommutativeIdeal<bigint>;
+
+### ./catalog#integersMod
+export declare const integersMod: (n: bigint) => CommutativeRing<bigint>;
+
+### ./catalog#isEven
+export declare const isEven: (a: Permutation) => boolean;
+
+### ./catalog#isPrime
+export declare const isPrime: (p: bigint) => boolean;
+
+### ./catalog#levelsBelow
+export declare const levelsBelow: (level: Level) => readonly Level[];
+
+### ./catalog#listMonad
+export declare const listMonad: <T>(element: Carrier<T>, functions: readonly Mapping<T, T>[], arrows: readonly Mapping<T, readonly T[]>[]) => Monad<readonly T[], T>;
+
+### ./catalog#listedIdeal
+export declare const listedIdeal: <T>(ring: Ring<T>, members: readonly T[]) => Ideal<T>;
+
+### ./catalog#listedNormalSubgroup
+export declare const listedNormalSubgroup: <T>(group: Group<T>, members: readonly T[]) => NormalSubgroup<T>;
+
+### ./catalog#listsOf
+export declare const listsOf: <T>(element: Carrier<T>) => Carrier<readonly T[]>;
+
+### ./catalog#match
+export declare const match: <M extends {
+  readonly tag: string;
+  readonly value: unknown;
+}, R>(member: M, handlers: { readonly [K in M["tag"]]: (value: Extract<M, {
+  readonly tag: K;
+}>["value"]) => R; }) => R;
+
+### ./catalog#normalSubgroupOf
+export declare const normalSubgroupOf: <T>(group: Group<T>, definition: SubsetDefinition<T>) => NormalSubgroup<T>;
+
+### ./catalog#operationFields
+export declare const operationFields: (level: Level) => readonly string[];
+
+### ./catalog#partSpecifications
+export declare const partSpecifications: (level: Level) => readonly PartSpecification[];
+
+### ./catalog#partsOf
+export declare const partsOf: (structure: AnyStructure) => readonly (readonly [string, AnyStructure])[];
+
+### ./catalog#polynomial
+export declare const polynomial: <T>(ring: Ring<T>, coefficients: readonly T[]) => Polynomial<T>;
+
+### ./catalog#polynomialIdeal
+export declare const polynomialIdeal: <T>(ring: CommutativeRing<T>, modulus: Polynomial<T>) => CommutativeIdeal<Polynomial<T>>;
+
+### ./catalog#polynomialRing
+export declare function polynomialRing<T>(ring: CommutativeRing<T>): CommutativeRing<Polynomial<T>>;
+export declare function polynomialRing<T>(ring: Ring<T>): Ring<Polynomial<T>>;
+
+### ./catalog#primeField
+export declare const primeField: (p: bigint) => Field<bigint>;
+
+### ./catalog#product
+export declare function product<A, B>(a: BoundedLattice<A>, b: BoundedLattice<B>): BoundedLattice<Pair<A, B>>;
+export declare function product<A, B>(a: Lattice<A>, b: Lattice<B>): Lattice<Pair<A, B>>;
+export declare function product<A, B>(a: Order<A>, b: Order<B>): Order<Pair<A, B>>;
+export declare function product<A, B>(a: Ring<A>, b: Ring<B>): Ring<Pair<A, B>>;
+export declare function product<A, B>(a: Group<A>, b: Group<B>): Group<Pair<A, B>>;
+export declare function product<A, B>(a: Monoid<A>, b: Monoid<B>): Monoid<Pair<A, B>>;
+export declare function product<A, B>(a: Semigroup<A>, b: Semigroup<B>): Semigroup<Pair<A, B>>;
+export declare function product<A, B>(a: UnitalMagma<A>, b: UnitalMagma<B>): UnitalMagma<Pair<A, B>>;
+export declare function product<A, B>(a: Magma<A>, b: Magma<B>): Magma<Pair<A, B>>;
+
+### ./catalog#quotientGroup
+export declare const quotientGroup: <T>(subset: NormalSubgroup<T>) => Group<T>;
+
+### ./catalog#quotientRing
+export declare function quotientRing<T>(ideal: CommutativeIdeal<T>): CommutativeRing<T>;
+export declare function quotientRing<T>(ideal: Ideal<T>): Ring<T>;
+
+### ./catalog#requireExact
 export declare const requireExact: <T>(carrier: Carrier<T>, construction: string) => void;
 
-### build/runner.chunk.d.ts#withoutZero
+### ./catalog#requiredLaws
+export declare const requiredLaws: (level: Level) => readonly LawName[];
+
+### ./catalog#residueMap
+export declare const residueMap: (modulus: bigint) => Homomorphism<bigint, bigint>;
+
+### ./catalog#sharedLaws
+export declare const sharedLaws: (source: AnyStructure, target: AnyStructure) => readonly LawName[];
+
+### ./catalog#sharedOperations
+export declare const sharedOperations: (source: AnyStructure, target: AnyStructure) => SharedOperations;
+
+### ./catalog#showPolynomial
+export declare const showPolynomial: <T>(ring: Ring<T>, p: Polynomial<T>) => string;
+
+### ./catalog#sum
+export declare const sum: <const C extends Cases>(name: string, cases: C) => TaggedSum<Tagged<C>>;
+
+### ./catalog#symmetricGroup
+export declare const symmetricGroup: (n: number) => Group<Permutation>;
+
+### ./catalog#withoutZero
 export declare const withoutZero: <T>(name: string, carrier: Carrier<T>, zero: T) => Carrier<T>;
+
+### ./laws#Arbitrary
+export interface Arbitrary<T> {
+  readonly sample: (random: Random$1) => T;
+  readonly equals?: (a: T, b: T) => boolean;
+  readonly show?: (a: T) => string;
+  readonly contains?: (a: T) => boolean;
+  readonly elements?: readonly T[];
+}
+
+### ./laws#CheckOptions
+export interface CheckOptions extends RunOptions {
+  readonly name?: string;
+}
+
+### ./laws#CompareLaw
+export type CompareLaw = "signAntisymmetric" | "zeroIsEqual";
+
+### ./laws#DEFAULT_SAMPLES
+export declare const DEFAULT_SAMPLES = 500;
+
+### ./laws#DEFAULT_SEED
+export declare const DEFAULT_SEED = 1;
+
+### ./laws#FunctorArbitrary
+export interface FunctorArbitrary<F extends KindName, A> {
+  readonly sample: (random: Random$1) => Kind<F, A>;
+  readonly equals?: (a: Kind<F, A>, b: Kind<F, A>) => boolean;
+  readonly show?: (a: Kind<F, A>) => string;
+  readonly functions: readonly ((a: A) => A)[];
+}
+
+### ./laws#FunctorLaw
+export type FunctorLaw = "mapIdentity" | "mapComposition" | "leftIdentity" | "rightIdentity" | "flatMapAssociative" | "mapAgrees";
+
+### ./laws#LawCheck
+export interface LawCheck<T, Name extends string> {
+  readonly path: string;
+  readonly law: Name;
+  readonly arity: number;
+  readonly source: LawSource<T> | readonly LawSource<T>[];
+  readonly holds: (values: readonly T[]) => boolean;
+}
+
+### ./laws#LawReport
+export interface LawReport<Name extends string = LawName> {
+  readonly path: string;
+  readonly law: Name;
+  readonly arity: number;
+  readonly seed: number;
+  readonly cases: number;
+  readonly exhaustive: boolean;
+  readonly failure: readonly string[] | null;
+}
+
+### ./laws#LawSource
+export type LawSource<T> = Pick<Carrier<T>, "sample" | "show" | "elements">;
+
+### ./laws#MonadArbitrary
+export interface MonadArbitrary<F extends KindName, A> extends FunctorArbitrary<F, A> {
+  readonly value: (random: Random$1) => A;
+  readonly kleisli: readonly ((a: A) => Kind<F, A>)[];
+}
+
+### ./laws#OperationClaims
+export interface OperationClaims {
+  readonly commutative?: boolean;
+  readonly idempotent?: boolean;
+}
+
+### ./laws#RunOptions
+export interface RunOptions {
+  readonly seed?: number;
+  readonly samples?: number;
+}
+
+### ./laws#assertLaws
+export declare const assertLaws: <Name extends string>(reports: readonly LawReport<Name>[]) => void;
+
+### ./laws#checkBoundedLattice
+export declare const checkBoundedLattice: <T>(lattice: BoundedLattice<T>, values: Arbitrary<T>, options?: CheckOptions & {
+  readonly distributive?: boolean;
+}) => readonly LawReport[];
+
+### ./laws#checkFunctor
+export declare const checkFunctor: <F extends KindName, A>(functor: Functor<F>, values: FunctorArbitrary<NoInfer<F>, A>, options?: CheckOptions) => readonly LawReport<FunctorLaw>[];
+
+### ./laws#checkGroup
+export declare const checkGroup: <T>(group: Group<T>, values: Arbitrary<T>, options?: CheckOptions & {
+  readonly commutative?: boolean;
+}) => readonly LawReport[];
+
+### ./laws#checkLattice
+export declare const checkLattice: <T>(lattice: Lattice<T>, values: Arbitrary<T>, options?: CheckOptions & {
+  readonly distributive?: boolean;
+}) => readonly LawReport[];
+
+### ./laws#checkLaw
+export declare const checkLaw: <T, Name extends string>(check: LawCheck<T, Name>, options?: RunOptions) => LawReport<Name>;
+
+### ./laws#checkMonad
+export declare const checkMonad: <F extends KindName, A>(monad: Monad<F>, values: MonadArbitrary<NoInfer<F>, A>, options?: CheckOptions) => readonly LawReport<FunctorLaw>[];
+
+### ./laws#checkMonoid
+export declare const checkMonoid: <T>(monoid: Monoid<T>, values: Arbitrary<T>, options?: CheckOptions & OperationClaims) => readonly LawReport[];
+
+### ./laws#checkOrder
+export declare const checkOrder: <T>(order: Order<T>, values: Arbitrary<T>, options?: CheckOptions) => readonly LawReport<string>[];
+
+### ./laws#checkSemigroup
+export declare const checkSemigroup: <T>(semigroup: Semigroup<T>, values: Arbitrary<T>, options?: CheckOptions & OperationClaims) => readonly LawReport[];
+
+### ./laws#lawFailures
+export declare const lawFailures: <Name extends string>(reports: readonly LawReport<Name>[]) => readonly LawReport<Name>[];
+
+### ./laws#structuralEquals
+export declare const structuralEquals: (a: unknown, b: unknown) => boolean;
