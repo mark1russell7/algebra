@@ -1,5 +1,13 @@
 # @mark1russell7/linear
 
+## 0.1.9
+
+### Patch Changes
+
+- ae38d05: The new entry `/structure` gives the type of the package as data: the domain, the way to JSON and back, and the structures with their laws. Integer has a ring and a lattice, rational has a field, a lattice and the maps from the integers, and linear has the vectors with the map of a matrix. The document `docs/TYPE-LIBRARIES.md` of the repository has the form.
+- Updated dependencies [ae38d05]
+  - @mark1russell7/rational@0.1.8
+
 ## 0.1.8
 
 ### Patch Changes
