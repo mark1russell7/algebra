@@ -1,4 +1,4 @@
-// @mark1russell7/integer/structure: the integers as data: the domain, the text, the add group, the product monoid and the ring.
+// @mark1russell7/integer/structure: the integers as data: the domain, the text, the add group, the product monoid, the ring and the lattice.
 /**
  * The entry `/structure` of the package: the type of the integers in the form of a type library. The objects are plain
  * data, and this file imports no package. They have the types of `@mark1russell7/structures/catalog`, which reads them.
@@ -100,13 +100,52 @@ export const INTEGER_RING = {
   claims: { leftDistributive: true, rightDistributive: true, noZeroDivisors: true },
 } as const;
 
+/** The integers under the least of two values. It has no identity, because the integers have no top. */
+export const INTEGER_MIN = {
+  level: "semigroup",
+  name: "Z (min)",
+  carrier: INTEGERS as typeof INTEGERS,
+  op: { name: "min", symbol: "∧", arity: 2, apply: (a: bigint, b: bigint): bigint => (a <= b ? a : b) },
+  claims: { closed: true, associative: true, commutative: true, idempotent: true },
+} as const;
+
+/** The integers under the greatest of two values. It has no identity, because the integers have no bottom. */
+export const INTEGER_MAX = {
+  level: "semigroup",
+  name: "Z (max)",
+  carrier: INTEGERS as typeof INTEGERS,
+  op: { name: "max", symbol: "∨", arity: 2, apply: (a: bigint, b: bigint): bigint => (a >= b ? a : b) },
+  claims: { closed: true, associative: true, commutative: true, idempotent: true },
+} as const;
+
+/** The lattice of the integers under min and max, with their total order. It has no top and no bottom. */
+export const INTEGER_LATTICE = {
+  level: "lattice",
+  name: "Z (min, max)",
+  carrier: INTEGERS as typeof INTEGERS,
+  leq: { name: "leq", symbol: "≤", arity: 2, apply: (a: bigint, b: bigint): boolean => a <= b },
+  meet: INTEGER_MIN as typeof INTEGER_MIN,
+  join: INTEGER_MAX as typeof INTEGER_MAX,
+  claims: {
+    reflexive: true,
+    antisymmetric: true,
+    transitive: true,
+    total: true,
+    meetAgrees: true,
+    joinAgrees: true,
+    meetAbsorbs: true,
+    joinAbsorbs: true,
+    distributive: true,
+  },
+} as const;
+
 /** The types of this library. The function `checkPackage` of `@mark1russell7/structures/catalog` reads this list. */
 export const TYPES = [
   {
     name: "bigint",
     domain: INTEGERS as typeof INTEGERS,
     codecs: [INTEGER_TEXT as typeof INTEGER_TEXT],
-    structures: [INTEGER_RING as typeof INTEGER_RING],
+    structures: [INTEGER_RING as typeof INTEGER_RING, INTEGER_LATTICE as typeof INTEGER_LATTICE],
     maps: [],
   },
 ] as const;

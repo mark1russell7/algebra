@@ -48,6 +48,7 @@ This entry gives the integers as data, in [the form of a type library](https://g
 | `INTEGERS` | The domain: the equality, the text and a sampler with a seed |
 | `INTEGER_TEXT` | The canonical decimal text. The decoder refuses each other text, for example `"01"` and `"-0"` |
 | `INTEGER_ADD`, `INTEGER_MUL`, `INTEGER_RING` | The add group, the product monoid and the ring |
+| `INTEGER_MIN`, `INTEGER_MAX`, `INTEGER_LATTICE` | The two semilattices, and the lattice with the total order |
 | `TYPES` | The list for the check of the library |
 
 ## The command line

@@ -2,7 +2,7 @@
 
 This package is the home of the float error bounds of algebra (roadmap item A21). It has intervals with outward rounding, balls with a midpoint and a radius, and the float steps and error terms that they use. Each operation contains the exact result of the operation on each point of its inputs.
 
-The package has no runtime dependencies. It is in the layer numbers, so each layer above it can use it. Later bounds of arbitrary precision also go here.
+The core entry imports no package. The entry `/structure` imports `@mark1russell7/rational`. The package is in the layer numbers, so each layer above it can use it. Later bounds of arbitrary precision also go here.
 
 ## The functions
 
@@ -26,6 +26,29 @@ import { ball, interval } from "@mark1russell7/interval";
 
 interval.add([0.1, 0.1], [0.2, 0.2]); // [0.3, 0.3000000000000001]: one step each side of the float sum
 ball.mul(ball.ball(3, 0.5), ball.ball(2)); // { mid: 6, rad: 1 }
+```
+
+## The entry `/structure`
+
+This entry gives the intervals as data, in [the form of a type library](https://github.com/mark1russell7/algebra/blob/main/docs/TYPE-LIBRARIES.md). The types and the law checks are in `@mark1russell7/structures/catalog`.
+
+| Export | Contents |
+| --- | --- |
+| `INTERVALS`, `NONEMPTY_INTERVALS` | The domains, with and without the empty interval |
+| `INTERVAL_TEXT` | The text `"[low, high]"` or `"empty"`. The decoder refuses each other text |
+| `INTERVAL_ADD`, `INTERVAL_MUL` | The outward sum and product. They are commutative, and they state that they are not associative |
+| `INTERVAL_INCLUSION` | The bounded lattice of the inclusion, with the intersection `INTERVAL_MEET` and the hull `INTERVAL_JOIN` |
+| `INTERVAL_LATTICE` | The order of the two ends, with `INTERVAL_MIN` and `INTERVAL_MAX` |
+| `enclose(value)` | The smallest interval that contains a rational |
+| `RATIONAL_TO_INTERVAL` | The map `enclose` on the order. It keeps the order, the min and the max |
+| `RATIONAL_TO_INTERVAL_ADD`, `RATIONAL_TO_INTERVAL_MUL` | The map `enclose` on the sum and the product. The interval of the exact result is inside the computed interval |
+| `TYPES` | The list for the check of the library |
+
+```ts
+import { rational } from "@mark1russell7/rational";
+import { enclose } from "@mark1russell7/interval/structure";
+
+enclose(rational(1n, 3n)); // [0.3333333333333333, 0.33333333333333337]
 ```
 
 ## The law tests

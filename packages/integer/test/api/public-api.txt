@@ -69,6 +69,9 @@ Decoded: build/structure.d.ts#Decoded
 Draw: build/structure.d.ts#Draw
 INTEGERS: build/structure.d.ts#INTEGERS
 INTEGER_ADD: build/structure.d.ts#INTEGER_ADD
+INTEGER_LATTICE: build/structure.d.ts#INTEGER_LATTICE
+INTEGER_MAX: build/structure.d.ts#INTEGER_MAX
+INTEGER_MIN: build/structure.d.ts#INTEGER_MIN
 INTEGER_MUL: build/structure.d.ts#INTEGER_MUL
 INTEGER_RING: build/structure.d.ts#INTEGER_RING
 INTEGER_TEXT: build/structure.d.ts#INTEGER_TEXT
@@ -186,6 +189,70 @@ export declare const INTEGER_ADD: {
   };
 };
 
+### build/structure.d.ts#INTEGER_LATTICE
+export declare const INTEGER_LATTICE: {
+  readonly level: "lattice";
+  readonly name: "Z (min, max)";
+  readonly carrier: typeof INTEGERS;
+  readonly leq: {
+    readonly name: "leq";
+    readonly symbol: "≤";
+    readonly arity: 2;
+    readonly apply: (a: bigint, b: bigint) => boolean;
+  };
+  readonly meet: typeof INTEGER_MIN;
+  readonly join: typeof INTEGER_MAX;
+  readonly claims: {
+    readonly reflexive: true;
+    readonly antisymmetric: true;
+    readonly transitive: true;
+    readonly total: true;
+    readonly meetAgrees: true;
+    readonly joinAgrees: true;
+    readonly meetAbsorbs: true;
+    readonly joinAbsorbs: true;
+    readonly distributive: true;
+  };
+};
+
+### build/structure.d.ts#INTEGER_MAX
+export declare const INTEGER_MAX: {
+  readonly level: "semigroup";
+  readonly name: "Z (max)";
+  readonly carrier: typeof INTEGERS;
+  readonly op: {
+    readonly name: "max";
+    readonly symbol: "∨";
+    readonly arity: 2;
+    readonly apply: (a: bigint, b: bigint) => bigint;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly idempotent: true;
+  };
+};
+
+### build/structure.d.ts#INTEGER_MIN
+export declare const INTEGER_MIN: {
+  readonly level: "semigroup";
+  readonly name: "Z (min)";
+  readonly carrier: typeof INTEGERS;
+  readonly op: {
+    readonly name: "min";
+    readonly symbol: "∧";
+    readonly arity: 2;
+    readonly apply: (a: bigint, b: bigint) => bigint;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly idempotent: true;
+  };
+};
+
 ### build/structure.d.ts#INTEGER_MUL
 export declare const INTEGER_MUL: {
   readonly level: "monoid";
@@ -256,7 +323,7 @@ export declare const TYPES: readonly [{
   readonly name: "bigint";
   readonly domain: typeof INTEGERS;
   readonly codecs: readonly [typeof INTEGER_TEXT];
-  readonly structures: readonly [typeof INTEGER_RING];
+  readonly structures: readonly [typeof INTEGER_RING, typeof INTEGER_LATTICE];
   readonly maps: readonly [];
 }];
 

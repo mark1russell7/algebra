@@ -6,7 +6,7 @@
  * @packageDocumentation
  */
 import * as integer from "@mark1russell7/integer/structure";
-import type { Carrier, Codec, Commutative, CommutativeRing, Group, Monoid } from "./structure.ts";
+import type { Carrier, Codec, Commutative, CommutativeRing, Group, Lattice, Monoid } from "./structure.ts";
 
 /** The carrier of the integers. */
 export const INTEGERS: Carrier<bigint> = integer.INTEGERS;
@@ -22,3 +22,6 @@ export const INTEGER_MUL: Commutative<Monoid<bigint>> = integer.INTEGER_MUL;
 
 /** The ring of the integers. */
 export const INTEGER_RING: CommutativeRing<bigint> = integer.INTEGER_RING;
+
+/** The lattice of the integers under min and max. It has no top and no bottom. */
+export const INTEGER_LATTICE: Lattice<bigint> = integer.INTEGER_LATTICE;

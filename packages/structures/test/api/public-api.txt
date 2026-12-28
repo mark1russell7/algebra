@@ -129,6 +129,7 @@ type HomomorphismDefinition: build/catalog.d.ts#HomomorphismDefinition
 INTEGERS: build/catalog.d.ts#INTEGERS
 INTEGER_ADD: build/catalog.d.ts#INTEGER_ADD
 INTEGER_COSETS: build/catalog.d.ts#INTEGER_COSETS
+INTEGER_LATTICE: build/catalog.d.ts#INTEGER_LATTICE
 INTEGER_LISTS: build/catalog.d.ts#INTEGER_LISTS
 INTEGER_MUL: build/catalog.d.ts#INTEGER_MUL
 INTEGER_RING: build/catalog.d.ts#INTEGER_RING
@@ -338,6 +339,9 @@ export declare const INTEGER_ADD: Commutative<Group<bigint>>;
 
 ### build/catalog.d.ts#INTEGER_COSETS
 export declare const INTEGER_COSETS: SubsetDefinition<Rational>;
+
+### build/catalog.d.ts#INTEGER_LATTICE
+export declare const INTEGER_LATTICE: Lattice<bigint>;
 
 ### build/catalog.d.ts#INTEGER_LISTS
 export declare const INTEGER_LISTS: Monad<readonly bigint[], bigint>;

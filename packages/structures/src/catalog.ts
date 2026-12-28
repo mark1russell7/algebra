@@ -13,7 +13,7 @@ import { fieldOf, inputsOf, operationFields, partsOf } from "./levels.ts";
 import { extendFinite, extendRationals } from "./extension.ts";
 import type { RootExtension } from "./extension.ts";
 import { INTEGER_LISTS, OPTIONAL_INTEGER } from "./containers.ts";
-import { INTEGER_RING } from "./integers.ts";
+import { INTEGER_LATTICE, INTEGER_RING } from "./integers.ts";
 import { INTEGER_SCALING, residueMap } from "./maps.ts";
 import { alternatingSubgroup, symmetricGroup } from "./permutations.ts";
 import { polynomial, polynomialRing } from "./polynomial-ring.ts";
@@ -80,6 +80,7 @@ export const CATALOG: readonly AnyStructure[] = [
   DOUBLE_ADD,
   DOUBLE_LATTICE,
   INTEGER_RING,
+  INTEGER_LATTICE,
   SYMMETRIC_3,
   quotientRing(integerIdeal(6n)),
   quotientGroup(alternatingSubgroup(SYMMETRIC_3)),

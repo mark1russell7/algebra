@@ -133,7 +133,7 @@ The document [The form of a type library](https://github.com/mark1russell7/algeb
 | The rationals | `RATIONAL_FIELD`, `RATIONAL_LATTICE` (no top, no bottom), `RATIONAL_TEXT` (a codec) | exact |
 | The integers modulo `n` | `integersMod(n)` (a ring), `primeField(p)` (a field) | exact |
 | The booleans | `BOOLEAN_RING`, `BOOLEAN_LATTICE` | exact |
-| The integers | `INTEGER_RING`, `INTEGER_ADD`, `INTEGER_MUL`, `INTEGER_TEXT` (a codec) | exact |
+| The integers | `INTEGER_RING`, `INTEGER_LATTICE` (no top, no bottom), `INTEGER_TEXT` (a codec) | exact |
 | The doubles | `DOUBLE_ADD`, `DOUBLE_MIN`, `DOUBLE_MAX`, `DOUBLE_LATTICE` | `Object.is` |
 | Maps, an action, a sum and a monad | `residueMap(n)`, `INTEGER_SCALING`, `OPTIONAL_INTEGER`, `INTEGER_LISTS` | exact |
 

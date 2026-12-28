@@ -72,7 +72,7 @@ export {
 export { integersMod, isPrime, MAX_MODULUS, primeField } from "./integers-mod.ts";
 export { BOOLEAN_AND, BOOLEAN_LATTICE, BOOLEAN_OR, BOOLEAN_RING, BOOLEAN_XOR, BOOLEANS } from "./booleans.ts";
 export { DOUBLE_ADD, DOUBLE_LATTICE, DOUBLE_MAX, DOUBLE_MIN, DOUBLES, ORDERED_DOUBLES } from "./doubles.ts";
-export { INTEGER_ADD, INTEGER_MUL, INTEGER_RING, INTEGER_TEXT, INTEGERS } from "./integers.ts";
+export { INTEGER_ADD, INTEGER_LATTICE, INTEGER_MUL, INTEGER_RING, INTEGER_TEXT, INTEGERS } from "./integers.ts";
 export type { Permutation } from "./permutations.ts";
 export { alternatingSubgroup, isEven, MAX_POINTS, symmetricGroup } from "./permutations.ts";
 export type { Pair } from "./product.ts";

@@ -37,6 +37,8 @@ toString: build/rational.chunk.d.ts#toString
 
 ## ./structure (build/structure.d.ts): names
 
+INTEGER_TO_RATIONAL: build/structure.d.ts#INTEGER_TO_RATIONAL
+INTEGER_TO_RATIONAL_ORDER: build/structure.d.ts#INTEGER_TO_RATIONAL_ORDER
 NONZERO_RATIONALS: build/structure.d.ts#NONZERO_RATIONALS
 RATIONALS: build/structure.d.ts#RATIONALS
 RATIONAL_ADD: build/structure.d.ts#RATIONAL_ADD
@@ -142,6 +144,61 @@ export declare const toNumber: (a: Rational) => number;
 
 ### build/rational.chunk.d.ts#toString
 export declare const toString: (a: Rational) => string;
+
+### build/structure.d.ts#INTEGER_TO_RATIONAL
+export declare const INTEGER_TO_RATIONAL: {
+  readonly level: "homomorphism";
+  readonly name: "Z → Q";
+  readonly carrier: typeof INTEGERS;
+  readonly source: typeof INTEGER_RING;
+  readonly target: typeof RATIONAL_FIELD;
+  readonly map: {
+    readonly name: "over one";
+    readonly symbol: "·/1";
+    readonly arity: 1;
+    readonly apply: (a: bigint) => Rational;
+  };
+  readonly back: {
+    readonly name: "numerator";
+    readonly symbol: "n";
+    readonly arity: 1;
+    readonly apply: (a: Rational) => bigint | undefined;
+  };
+  readonly claims: {
+    readonly mapClosed: true;
+    readonly keepsOperations: true;
+    readonly keepsIdentities: true;
+    readonly keepsInverses: true;
+    readonly injective: true;
+  };
+};
+
+### build/structure.d.ts#INTEGER_TO_RATIONAL_ORDER
+export declare const INTEGER_TO_RATIONAL_ORDER: {
+  readonly level: "homomorphism";
+  readonly name: "Z (≤) → Q (≤)";
+  readonly carrier: typeof INTEGERS;
+  readonly source: typeof INTEGER_LATTICE;
+  readonly target: typeof RATIONAL_LATTICE;
+  readonly map: {
+    readonly name: "over one";
+    readonly symbol: "·/1";
+    readonly arity: 1;
+    readonly apply: (a: bigint) => Rational;
+  };
+  readonly back: {
+    readonly name: "numerator";
+    readonly symbol: "n";
+    readonly arity: 1;
+    readonly apply: (a: Rational) => bigint | undefined;
+  };
+  readonly claims: {
+    readonly mapClosed: true;
+    readonly keepsOperations: true;
+    readonly keepsOrder: true;
+    readonly injective: true;
+  };
+};
 
 ### build/structure.d.ts#NONZERO_RATIONALS
 export declare const NONZERO_RATIONALS: {
@@ -392,5 +449,5 @@ export declare const TYPES: readonly [{
   readonly domain: typeof RATIONALS;
   readonly codecs: readonly [typeof RATIONAL_TEXT];
   readonly structures: readonly [typeof RATIONAL_FIELD, typeof RATIONAL_LATTICE];
-  readonly maps: readonly [];
+  readonly maps: readonly [typeof INTEGER_TO_RATIONAL, typeof INTEGER_TO_RATIONAL_ORDER];
 }];

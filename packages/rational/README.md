@@ -51,6 +51,7 @@ This entry gives the rationals as data, in [the form of a type library](https://
 | `RATIONAL_TEXT` | The text of `toString`. The decoder refuses each other text, for example `"2/4"` and `"0.5"` |
 | `RATIONAL_ADD`, `RATIONAL_MUL`, `RATIONAL_UNITS`, `RATIONAL_FIELD` | The two groups, the product monoid and the field |
 | `RATIONAL_MIN`, `RATIONAL_MAX`, `RATIONAL_ORDER`, `RATIONAL_LATTICE` | The two semilattices, the total order and the lattice |
+| `INTEGER_TO_RATIONAL`, `INTEGER_TO_RATIONAL_ORDER` | The map from the integers. It keeps the add, the product and the order, and it has no loss |
 | `TYPES` | The list for the check of the library |
 
 ## The changes from quantity

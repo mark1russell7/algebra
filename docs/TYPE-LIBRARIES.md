@@ -62,7 +62,7 @@ import * as entry from "./structure.ts";
 assertPackage(checkPackage(manifest, entry));
 ```
 
-`@mark1russell7/integer` and `@mark1russell7/rational` are below structures, so they cannot import it. Their entries are plain data with no type of the form. The compiler and the check examine them in the tests of structures.
+The packages integer, rational and interval are below structures, so they cannot import it. Their entries are plain data with no type of the form. The compiler and the check examine them in the tests of structures.
 
 ## The check
 
@@ -174,8 +174,9 @@ hours (+): rightInverse fails (seed 4263580336, case 2) at 1
 
 | Package | Types | What it shows |
 | --- | --- | --- |
-| `@mark1russell7/integer` | `bigint` | a primitive type: a ring and a canonical text |
-| `@mark1russell7/rational` | `Rational` | a field and a lattice |
+| `@mark1russell7/integer` | `bigint` | a primitive type: a ring, a lattice and a canonical text |
+| `@mark1russell7/rational` | `Rational` | a field, a lattice and the maps from the integers |
+| `@mark1russell7/interval` | `Interval` | a rounded type: a sum that is not associative, two lattices and the maps from the rationals |
 | `@mark1russell7/linear` | `Vector` | a composite type, built from the parts of the rationals: a group, an action and the map of a matrix |
 
 ## Limits

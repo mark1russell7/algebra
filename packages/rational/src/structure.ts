@@ -1,11 +1,11 @@
-// @mark1russell7/rational/structure: the rationals as data: the domain, the text, the field and the lattice.
+// @mark1russell7/rational/structure: the rationals as data: the domain, the text, the field, the lattice and the maps from the integers.
 /**
  * The entry `/structure` of the package: the type of the rationals in the form of a type library. The objects are plain
  * data. They have the types of `@mark1russell7/structures/catalog`, which reads them.
  *
  * @packageDocumentation
  */
-import type { Decoded, Draw } from "@mark1russell7/integer/structure";
+import { type Decoded, type Draw, INTEGER_LATTICE, INTEGER_RING, INTEGERS } from "@mark1russell7/integer/structure";
 import { ONE, ZERO, add, compare, equals, inverse, mul, neg, rational, toString } from "./rational.ts";
 import type { Rational } from "./rational.ts";
 
@@ -192,6 +192,33 @@ export const RATIONAL_LATTICE = {
   },
 } as const;
 
+/** The way back of an integer. A rational that is not an integer has none. */
+const wholeOf = (a: Rational): bigint | undefined => (a.d === 1n ? a.n : undefined);
+
+/** The map from the integers to the rationals. It keeps the add, the product and their identities, and it has no loss. */
+export const INTEGER_TO_RATIONAL = {
+  level: "homomorphism",
+  name: "Z → Q",
+  carrier: INTEGERS as typeof INTEGERS,
+  source: INTEGER_RING as typeof INTEGER_RING,
+  target: RATIONAL_FIELD as typeof RATIONAL_FIELD,
+  map: { name: "over one", symbol: "·/1", arity: 1, apply: (a: bigint): Rational => rational(a) },
+  back: { name: "numerator", symbol: "n", arity: 1, apply: wholeOf as (a: Rational) => bigint | undefined },
+  claims: { mapClosed: true, keepsOperations: true, keepsIdentities: true, keepsInverses: true, injective: true },
+} as const;
+
+/** The same map on the two lattices. It keeps the order, the min and the max. */
+export const INTEGER_TO_RATIONAL_ORDER = {
+  level: "homomorphism",
+  name: "Z (≤) → Q (≤)",
+  carrier: INTEGERS as typeof INTEGERS,
+  source: INTEGER_LATTICE as typeof INTEGER_LATTICE,
+  target: RATIONAL_LATTICE as typeof RATIONAL_LATTICE,
+  map: { name: "over one", symbol: "·/1", arity: 1, apply: (a: bigint): Rational => rational(a) },
+  back: { name: "numerator", symbol: "n", arity: 1, apply: wholeOf as (a: Rational) => bigint | undefined },
+  claims: { mapClosed: true, keepsOperations: true, keepsOrder: true, injective: true },
+} as const;
+
 /** The types of this library. The function `checkPackage` of `@mark1russell7/structures/catalog` reads this list. */
 export const TYPES = [
   {
@@ -199,6 +226,6 @@ export const TYPES = [
     domain: RATIONALS as typeof RATIONALS,
     codecs: [RATIONAL_TEXT as typeof RATIONAL_TEXT],
     structures: [RATIONAL_FIELD as typeof RATIONAL_FIELD, RATIONAL_LATTICE as typeof RATIONAL_LATTICE],
-    maps: [],
+    maps: [INTEGER_TO_RATIONAL as typeof INTEGER_TO_RATIONAL, INTEGER_TO_RATIONAL_ORDER as typeof INTEGER_TO_RATIONAL_ORDER],
   },
 ] as const;
