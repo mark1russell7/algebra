@@ -156,6 +156,14 @@ export const LEVELS: Readonly<Record<Level, LevelSpecification>> = {
     laws: ["injectClosed", "tagReads", "projectInjects", "injectProjects"],
     data: ["cases"],
   },
+  lens: {
+    level: "lens",
+    below: [],
+    operations: ["get", "set"],
+    parts: [],
+    laws: ["setClosed", "getOfSet", "setOfGet", "setOfSet"],
+    data: ["focus"],
+  },
   functor: {
     level: "functor",
     below: [],

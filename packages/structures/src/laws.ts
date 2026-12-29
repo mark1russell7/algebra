@@ -18,6 +18,7 @@ import type {
   Lattice,
   LawName,
   LawSource,
+  Lens,
   Level,
   Magma,
   Mapping,
@@ -63,6 +64,7 @@ export interface LevelShapes<T> {
   readonly codec: Codec<T>;
   readonly action: Action<any, T>;
   readonly sum: TaggedSum<T>;
+  readonly lens: Lens<T, any>;
   readonly functor: Functor<T, any>;
   readonly monad: Monad<T, any>;
 }
@@ -125,6 +127,7 @@ const lawOver = <S, A extends readonly unknown[]>(definition: LawOver<S, A>): An
 
 type AnyMap = StructureMap<any, any>;
 type AnyAction = Action<any, any>;
+type AnyLens = Lens<any, any>;
 type AnyFunctor = Functor<any, any>;
 type AnyMonad = Monad<any, any>;
 
@@ -649,6 +652,38 @@ export const LAWS: Readonly<Record<LawName, AnyLaw>> = {
       const { inject, project } = caseOf(s, s.tagOf.apply(a));
       return same(s, inject(project(a)), a);
     },
+  }),
+  setClosed: lawOver<AnyLens, readonly [unknown, unknown]>({
+    name: "setClosed",
+    level: "lens",
+    arity: 2,
+    statement: "set(s, a) is in the carrier",
+    sources: (s) => [s.carrier, s.focus],
+    check: (s, [whole, part]) => s.carrier.contains(s.set.apply(whole, part)),
+  }),
+  getOfSet: lawOver<AnyLens, readonly [unknown, unknown]>({
+    name: "getOfSet",
+    level: "lens",
+    arity: 2,
+    statement: "get(set(s, a)) = a",
+    sources: (s) => [s.carrier, s.focus],
+    check: (s, [whole, part]) => s.focus.equals(s.get.apply(s.set.apply(whole, part)), part),
+  }),
+  setOfGet: lawOver<AnyLens, readonly [unknown]>({
+    name: "setOfGet",
+    level: "lens",
+    arity: 1,
+    statement: "set(s, get(s)) = s",
+    sources: (s) => [s.carrier],
+    check: (s, [whole]) => same(s, s.set.apply(whole, s.get.apply(whole)), whole),
+  }),
+  setOfSet: lawOver<AnyLens, readonly [unknown, unknown, unknown]>({
+    name: "setOfSet",
+    level: "lens",
+    arity: 3,
+    statement: "set(set(s, a), b) = set(s, b)",
+    sources: (s) => [s.carrier, s.focus, s.focus],
+    check: (s, [whole, first, second]) => same(s, s.set.apply(s.set.apply(whole, first), second), s.set.apply(whole, second)),
   }),
   mapIdentity: lawOver<AnyFunctor, readonly [unknown]>({
     name: "mapIdentity",

@@ -93,6 +93,7 @@ type AnyStructure: ./catalog#AnyStructure
 type Arity: ./catalog#Arity
 BOOLEANS: ./catalog#BOOLEANS
 BOOLEAN_AND: ./catalog#BOOLEAN_AND
+BOOLEAN_JSON: ./catalog#BOOLEAN_JSON
 BOOLEAN_LATTICE: ./catalog#BOOLEAN_LATTICE
 BOOLEAN_OR: ./catalog#BOOLEAN_OR
 BOOLEAN_RING: ./catalog#BOOLEAN_RING
@@ -101,6 +102,7 @@ type Binary: ./catalog#Binary
 type BoundedLattice: ./catalog#BoundedLattice
 CATALOG: ./catalog#CATALOG
 type Carrier: ./catalog#Carrier
+type CaseCodecs: ./catalog#CaseCodecs
 type Cases: ./catalog#Cases
 type Claims: ./catalog#Claims
 type Codec: ./catalog#Codec
@@ -122,6 +124,9 @@ type Decoded: ./catalog#Decoded
 type DomainLaw: ./catalog#DomainLaw
 type Evidence: ./catalog#Evidence
 type Field: ./catalog#Field
+type FieldType: ./catalog#FieldType
+type FieldTypes: ./catalog#FieldTypes
+type Fields: ./catalog#Fields
 type Functor: ./catalog#Functor
 type Group: ./catalog#Group
 type Homomorphism: ./catalog#Homomorphism
@@ -148,6 +153,8 @@ type LawDescription: ./catalog#LawDescription
 type LawName: ./catalog#LawName
 type LawReport: ./laws#LawReport
 type LawSource: ./laws#LawSource
+type Lens: ./catalog#Lens
+type LensLaw: ./catalog#LensLaw
 type Level: ./catalog#Level
 type LevelShapes: ./catalog#LevelShapes
 type LevelSpecification: ./catalog#LevelSpecification
@@ -160,8 +167,10 @@ type Monad: ./catalog#Monad
 type Monoid: ./catalog#Monoid
 type NormalSubgroup: ./catalog#NormalSubgroup
 OPTIONAL_INTEGER: ./catalog#OPTIONAL_INTEGER
+OPTIONAL_INTEGER_JSON: ./catalog#OPTIONAL_INTEGER_JSON
 ORDERED_DOUBLES: ./catalog#ORDERED_DOUBLES
 type OperationDescription: ./catalog#OperationDescription
+type OptionalInteger: ./catalog#OptionalInteger
 type Order: ./catalog#Order
 type PackageManifest: ./catalog#PackageManifest
 type PackageReport: ./catalog#PackageReport
@@ -181,7 +190,14 @@ RATIONAL_MUL: ./catalog#RATIONAL_MUL
 RATIONAL_ORDER: ./catalog#RATIONAL_ORDER
 RATIONAL_TEXT: ./catalog#RATIONAL_TEXT
 RATIONAL_UNITS: ./catalog#RATIONAL_UNITS
+READING: ./catalog#READING
 ROOT_TEST_LIMIT: ./catalog#ROOT_TEST_LIMIT
+type ReadingFields: ./catalog#ReadingFields
+type RecordOf: ./catalog#RecordOf
+type RecordStructure: ./catalog#RecordStructure
+type RecordStructures: ./catalog#RecordStructures
+type RecordType: ./catalog#RecordType
+type RecordValue: ./catalog#RecordValue
 type Refutation: ./catalog#Refutation
 type Relation: ./catalog#Relation
 type Ring: ./catalog#Ring
@@ -204,8 +220,10 @@ type Tagged: ./catalog#Tagged
 type TaggedSum: ./catalog#TaggedSum
 type TypeForm: ./catalog#TypeForm
 UNIT: ./catalog#UNIT
+UNIT_JSON: ./catalog#UNIT_JSON
 type Unary: ./catalog#Unary
 type UnitalMagma: ./catalog#UnitalMagma
+type ValueOf: ./catalog#ValueOf
 alternatingSubgroup: ./catalog#alternatingSubgroup
 assertPackage: ./catalog#assertPackage
 checkClaims: ./catalog#checkClaims
@@ -247,6 +265,8 @@ primeField: ./catalog#primeField
 product: ./catalog#product
 quotientGroup: ./catalog#quotientGroup
 quotientRing: ./catalog#quotientRing
+record: ./catalog#record
+recordType: ./catalog#recordType
 requireExact: ./catalog#requireExact
 requiredLaws: ./catalog#requiredLaws
 residueMap: ./catalog#residueMap
@@ -254,6 +274,7 @@ sharedLaws: ./catalog#sharedLaws
 sharedOperations: ./catalog#sharedOperations
 showPolynomial: ./catalog#showPolynomial
 sum: ./catalog#sum
+sumCodec: ./catalog#sumCodec
 symmetricGroup: ./catalog#symmetricGroup
 withoutZero: ./catalog#withoutZero
 
@@ -471,6 +492,9 @@ export declare const BOOLEANS: Carrier<boolean>;
 ### ./catalog#BOOLEAN_AND
 export declare const BOOLEAN_AND: Semilattice<Monoid<boolean>>;
 
+### ./catalog#BOOLEAN_JSON
+export declare const BOOLEAN_JSON: Codec<boolean>;
+
 ### ./catalog#BOOLEAN_LATTICE
 export declare const BOOLEAN_LATTICE: BoundedLattice<boolean>;
 
@@ -512,6 +536,14 @@ export interface Carrier<T> {
   readonly show: (a: T) => string;
   readonly elements?: readonly T[];
 }
+
+### ./catalog#CaseCodecs
+type CaseCodecs<M extends {
+  readonly tag: string;
+  readonly value: unknown;
+}> = { readonly [K in M["tag"]]: Codec<Extract<M, {
+  readonly tag: K;
+}>["value"]>; };
 
 ### ./catalog#Cases
 type Cases = Readonly<Record<string, Carrier<any>>>;
@@ -562,7 +594,7 @@ export interface Constant<T> {
 
 ### ./catalog#Construction
 export interface Construction {
-  readonly name: "quotient" | "polynomial-ring" | "root-extension";
+  readonly name: "quotient" | "polynomial-ring" | "root-extension" | "record";
   readonly inputs: Readonly<Record<string, AnyStructure>>;
   readonly evidence?: Evidence;
 }
@@ -611,6 +643,18 @@ export interface Field<T> extends Ring<T> {
   readonly units: Commutative<Group<T>>;
   readonly claims: Claims<"leftDistributive" | "rightDistributive" | "nontrivial" | "unitsAreNonzero" | "unitsAgree", "noZeroDivisors">;
 }
+
+### ./catalog#FieldType
+interface FieldType<T, S extends Fields = Fields> {
+  readonly domain: Carrier<T>;
+  readonly structures: S;
+}
+
+### ./catalog#FieldTypes
+type FieldTypes = Readonly<Record<string, FieldType<any>>>;
+
+### ./catalog#Fields
+type Fields = Readonly<Record<string, AnyStructure>>;
 
 ### ./catalog#Functor
 export interface Functor<C, A> {
@@ -737,10 +781,31 @@ interface LawDescription {
 }
 
 ### ./catalog#LawName
-export type LawName = MagmaLaw | RingLaw | OrderLaw | CongruenceLaw | MapLaw | CodecLaw | ActionLaw | SumLaw | ContainerLaw;
+export type LawName = MagmaLaw | RingLaw | OrderLaw | CongruenceLaw | MapLaw | CodecLaw | ActionLaw | SumLaw | LensLaw | ContainerLaw;
+
+### ./catalog#Lens
+export interface Lens<S, A> {
+  readonly level: "lens";
+  readonly name: string;
+  readonly carrier: Carrier<S>;
+  readonly focus: Carrier<A>;
+  readonly get: Mapping<S, A>;
+  readonly set: {
+    readonly name: string;
+    readonly symbol: string;
+    readonly arity: 2;
+    readonly apply: (whole: S, part: A) => S;
+  };
+  readonly claims: Claims<LensLaw>;
+  readonly refuted?: readonly Refutation<unknown>[];
+  readonly construction?: Construction;
+}
+
+### ./catalog#LensLaw
+export type LensLaw = "setClosed" | "getOfSet" | "setOfGet" | "setOfSet";
 
 ### ./catalog#Level
-export type Level = "magma" | "semigroup" | "unital-magma" | "monoid" | "group" | "ring" | "field" | "order" | "lattice" | "bounded-lattice" | "normal-subgroup" | "ideal" | "structure-map" | "homomorphism" | "codec" | "action" | "sum" | "functor" | "monad";
+export type Level = "magma" | "semigroup" | "unital-magma" | "monoid" | "group" | "ring" | "field" | "order" | "lattice" | "bounded-lattice" | "normal-subgroup" | "ideal" | "structure-map" | "homomorphism" | "codec" | "action" | "sum" | "lens" | "functor" | "monad";
 
 ### ./catalog#LevelShapes
 interface LevelShapes<T> {
@@ -761,6 +826,7 @@ interface LevelShapes<T> {
   readonly codec: Codec<T>;
   readonly action: Action<any, T>;
   readonly sum: TaggedSum<T>;
+  readonly lens: Lens<T, any>;
   readonly functor: Functor<T, any>;
   readonly monad: Monad<T, any>;
 }
@@ -839,10 +905,10 @@ export interface NormalSubgroup<T> {
 }
 
 ### ./catalog#OPTIONAL_INTEGER
-export declare const OPTIONAL_INTEGER: TaggedSum<Tagged<{
-  readonly none: Carrier<null>;
-  readonly some: Carrier<bigint>;
-}>>;
+export declare const OPTIONAL_INTEGER: TaggedSum<OptionalInteger>;
+
+### ./catalog#OPTIONAL_INTEGER_JSON
+export declare const OPTIONAL_INTEGER_JSON: Codec<OptionalInteger>;
 
 ### ./catalog#ORDERED_DOUBLES
 export declare const ORDERED_DOUBLES: Carrier<number>;
@@ -854,6 +920,12 @@ interface OperationDescription {
   readonly symbol: string;
   readonly arity: number;
 }
+
+### ./catalog#OptionalInteger
+type OptionalInteger = Tagged<{
+  readonly none: Carrier<null>;
+  readonly some: Carrier<bigint>;
+}>;
 
 ### ./catalog#Order
 export interface Order<T> {
@@ -941,8 +1013,40 @@ export declare const RATIONAL_TEXT: Codec<Rational>;
 ### ./catalog#RATIONAL_UNITS
 export declare const RATIONAL_UNITS: Commutative<Group<Rational>>;
 
+### ./catalog#READING
+export declare const READING: RecordType<ReadingFields>;
+
 ### ./catalog#ROOT_TEST_LIMIT
 export declare const ROOT_TEST_LIMIT: bigint;
+
+### ./catalog#ReadingFields
+type ReadingFields = {
+  readonly value: NumberField<Rational>;
+  readonly count: NumberField<bigint>;
+  readonly final: FieldType<boolean, {
+    readonly lattice: BoundedLattice<boolean>;
+    readonly json: Codec<boolean>;
+  }>;
+};
+
+### ./catalog#RecordOf
+type RecordOf<F extends Fields> = { readonly [K in keyof F]: ValueOf<F[K]>; };
+
+### ./catalog#RecordStructure
+type RecordStructure<F extends Fields> = [keyof F] extends [never] ? never : WhenAll<F, Order<any>, OrderOf<F, RecordOf<F>>, WhenAll<F, Ring<any>, RingOf<F, RecordOf<F>>, WhenAll<F, Codec<any>, Codec<RecordOf<F>>, WhenAll<F, Magma<any>, OneOperationOf<F, RecordOf<F>>, never>>>>;
+
+### ./catalog#RecordStructures
+type RecordStructures<F extends FieldTypes> = { readonly [Name in keyof F[keyof F]["structures"] & string]: RecordStructure<{ readonly [K in keyof F]: F[K]["structures"][Name]; }>; };
+
+### ./catalog#RecordType
+interface RecordType<F extends FieldTypes> {
+  readonly domain: Carrier<RecordValue<F>>;
+  readonly structures: RecordStructures<F>;
+  readonly lenses: { readonly [K in keyof F]: Lens<RecordValue<F>, RecordValue<F>[K]>; };
+}
+
+### ./catalog#RecordValue
+type RecordValue<F extends FieldTypes> = { readonly [K in keyof F]: F[K] extends FieldType<infer T> ? T : never; };
 
 ### ./catalog#Refutation
 export interface Refutation<T> {
@@ -1010,7 +1114,7 @@ interface SharedOperations {
 }
 
 ### ./catalog#Structure
-export type Structure<T> = Magma<T> | Ring<T> | Order<T> | NormalSubgroup<T> | StructureMap<T, any> | Codec<T> | Action<any, T> | TaggedSum<T> | Functor<T, any>;
+export type Structure<T> = Magma<T> | Ring<T> | Order<T> | NormalSubgroup<T> | StructureMap<T, any> | Codec<T> | Action<any, T> | TaggedSum<T> | Lens<T, any> | Functor<T, any>;
 
 ### ./catalog#StructureDescription
 interface StructureDescription {
@@ -1105,6 +1209,9 @@ interface TypeForm<T> {
 ### ./catalog#UNIT
 export declare const UNIT: Carrier<null>;
 
+### ./catalog#UNIT_JSON
+export declare const UNIT_JSON: Codec<null>;
+
 ### ./catalog#Unary
 export interface Unary<T> {
   readonly name: string;
@@ -1119,6 +1226,11 @@ export interface UnitalMagma<T> extends Magma<T> {
   readonly identity: Constant<T>;
   readonly claims: Claims<"closed" | "leftIdentity" | "rightIdentity", OptionalMagmaLaw>;
 }
+
+### ./catalog#ValueOf
+type ValueOf<S> = S extends {
+  readonly carrier: Carrier<infer T>;
+} ? T : never;
 
 ### ./catalog#alternatingSubgroup
 export declare const alternatingSubgroup: (group: Group<Permutation>) => NormalSubgroup<Permutation>;
@@ -1259,6 +1371,12 @@ export declare const quotientGroup: <T>(subset: NormalSubgroup<T>) => Group<T>;
 export declare function quotientRing<T>(ideal: CommutativeIdeal<T>): CommutativeRing<T>;
 export declare function quotientRing<T>(ideal: Ideal<T>): Ring<T>;
 
+### ./catalog#record
+export declare const record: <F extends Fields>(name: string, fields: F) => RecordStructure<F>;
+
+### ./catalog#recordType
+export declare const recordType: <F extends FieldTypes>(name: string, fields: F) => RecordType<F>;
+
 ### ./catalog#requireExact
 export declare const requireExact: <T>(carrier: Carrier<T>, construction: string) => void;
 
@@ -1279,6 +1397,12 @@ export declare const showPolynomial: <T>(ring: Ring<T>, p: Polynomial<T>) => str
 
 ### ./catalog#sum
 export declare const sum: <const C extends Cases>(name: string, cases: C) => TaggedSum<Tagged<C>>;
+
+### ./catalog#sumCodec
+export declare const sumCodec: <M extends {
+  readonly tag: string;
+  readonly value: unknown;
+}>(sum: TaggedSum<M>, codecs: CaseCodecs<M>) => Codec<M>;
 
 ### ./catalog#symmetricGroup
 export declare const symmetricGroup: (n: number) => Group<Permutation>;

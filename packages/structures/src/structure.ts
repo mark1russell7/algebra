@@ -109,11 +109,24 @@ export type ActionLaw = "actionClosed" | "actionIdentity" | "actionAssociative" 
 /** The names of the laws of a sum with a tag. */
 export type SumLaw = "injectClosed" | "tagReads" | "projectInjects" | "injectProjects";
 
+/** The names of the laws of a lens: the read and the change of one part of a value. */
+export type LensLaw = "setClosed" | "getOfSet" | "setOfGet" | "setOfSet";
+
 /** The names of the laws of a functor and a monad. */
 export type ContainerLaw = "mapIdentity" | "mapComposition" | "unitLeft" | "unitRight" | "flatMapAssociative" | "mapAgrees";
 
 /** The name of a law. The catalog `LAWS` has one law for each name. */
-export type LawName = MagmaLaw | RingLaw | OrderLaw | CongruenceLaw | MapLaw | CodecLaw | ActionLaw | SumLaw | ContainerLaw;
+export type LawName =
+  | MagmaLaw
+  | RingLaw
+  | OrderLaw
+  | CongruenceLaw
+  | MapLaw
+  | CodecLaw
+  | ActionLaw
+  | SumLaw
+  | LensLaw
+  | ContainerLaw;
 
 /** The laws that a structure claims. The names of `Required` are necessary, and the names of `Optional` are permitted. */
 export type Claims<Required extends LawName, Optional extends LawName = never> = { readonly [K in Required]: true } & {
@@ -157,6 +170,7 @@ export type Level =
   | "codec"
   | "action"
   | "sum"
+  | "lens"
   | "functor"
   | "monad";
 
@@ -175,7 +189,7 @@ export interface Evidence {
 
 /** This record tells how a structure came from other structures. The runner tests the inputs too. */
 export interface Construction {
-  readonly name: "quotient" | "polynomial-ring" | "root-extension";
+  readonly name: "quotient" | "polynomial-ring" | "root-extension" | "record";
   /** The input structures, by their role in the construction. */
   readonly inputs: Readonly<Record<string, AnyStructure>>;
   readonly evidence?: Evidence;
@@ -404,6 +418,21 @@ export interface TaggedSum<T> {
   readonly construction?: Construction;
 }
 
+/** The read and the change of one part of a value. The change gives a new value, and the old value stays. */
+export interface Lens<S, A> {
+  readonly level: "lens";
+  readonly name: string;
+  /** The carrier of the whole values. */
+  readonly carrier: Carrier<S>;
+  /** The carrier of the part. */
+  readonly focus: Carrier<A>;
+  readonly get: Mapping<S, A>;
+  readonly set: { readonly name: string; readonly symbol: string; readonly arity: 2; readonly apply: (whole: S, part: A) => S };
+  readonly claims: Claims<LensLaw>;
+  readonly refuted?: readonly Refutation<unknown>[];
+  readonly construction?: Construction;
+}
+
 /**
  * A container with a `map`, for one type of elements. TypeScript has no type parameter of a higher kind, so `C` is the
  * type of the containers of the elements `A`. The carrier has the containers.
@@ -442,6 +471,7 @@ export type Structure<T> =
   | Codec<T>
   | Action<any, T>
   | TaggedSum<T>
+  | Lens<T, any>
   | Functor<T, any>;
 
 /** A structure of any carrier, for a list of mixed structures. The type of each structure ties its values together. */

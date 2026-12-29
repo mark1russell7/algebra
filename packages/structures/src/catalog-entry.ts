@@ -25,6 +25,8 @@ export type {
   Json,
   Lattice,
   LawName,
+  Lens,
+  LensLaw,
   Level,
   Magma,
   MapLaw,
@@ -70,7 +72,7 @@ export {
   RATIONALS,
 } from "./rationals.ts";
 export { integersMod, isPrime, MAX_MODULUS, primeField } from "./integers-mod.ts";
-export { BOOLEAN_AND, BOOLEAN_LATTICE, BOOLEAN_OR, BOOLEAN_RING, BOOLEAN_XOR, BOOLEANS } from "./booleans.ts";
+export { BOOLEAN_AND, BOOLEAN_JSON, BOOLEAN_LATTICE, BOOLEAN_OR, BOOLEAN_RING, BOOLEAN_XOR, BOOLEANS } from "./booleans.ts";
 export { DOUBLE_ADD, DOUBLE_LATTICE, DOUBLE_MAX, DOUBLE_MIN, DOUBLES, ORDERED_DOUBLES } from "./doubles.ts";
 export { INTEGER_ADD, INTEGER_LATTICE, INTEGER_MUL, INTEGER_RING, INTEGER_TEXT, INTEGERS } from "./integers.ts";
 export type { Permutation } from "./permutations.ts";
@@ -105,8 +107,10 @@ export type { RootExtension } from "./extension.ts";
 export { extendFinite, extendRationals, ROOT_TEST_LIMIT, SEARCH_LIMIT } from "./extension.ts";
 export type { HomomorphismDefinition } from "./maps.ts";
 export { homomorphism, INTEGER_SCALING, residueMap } from "./maps.ts";
-export type { Cases, Tagged } from "./containers.ts";
-export { INTEGER_LISTS, listMonad, listsOf, match, OPTIONAL_INTEGER, sum, UNIT } from "./containers.ts";
+export type { CaseCodecs, Cases, OptionalInteger, Tagged } from "./containers.ts";
+export { INTEGER_LISTS, listMonad, listsOf, match, OPTIONAL_INTEGER, OPTIONAL_INTEGER_JSON, sum, sumCodec, UNIT, UNIT_JSON } from "./containers.ts";
+export type { Fields, FieldType, FieldTypes, ReadingFields, RecordOf, RecordStructure, RecordStructures, RecordType, RecordValue, ValueOf } from "./record.ts";
+export { READING, record, recordType } from "./record.ts";
 export type { DomainLaw, PackageManifest, PackageReport, StructureEntry, TypeForm } from "./package-check.ts";
 export { assertPackage, checkPackage, STRUCTURE_ENTRY } from "./package-check.ts";
 export type { LawDescription, OperationDescription, StructureDescription } from "./catalog.ts";

@@ -4,7 +4,8 @@
  *
  * @packageDocumentation
  */
-import type { BoundedLattice, Carrier, Commutative, Group, Monoid, Ring, Semilattice } from "./structure.ts";
+import { plainCodec } from "./json.ts";
+import type { BoundedLattice, Carrier, Codec, Commutative, Group, Monoid, Ring, Semilattice } from "./structure.ts";
 
 /** The carrier of the booleans. */
 export const BOOLEANS: Carrier<boolean> = {
@@ -17,6 +18,9 @@ export const BOOLEANS: Carrier<boolean> = {
   show: (a) => `${a}`,
   elements: [false, true],
 };
+
+/** The booleans as JSON booleans. The texts "true" and "false" are not booleans. */
+export const BOOLEAN_JSON: Codec<boolean> = plainCodec(BOOLEANS, ["true", "false", "", 0, 1, null, []]);
 
 /** The monoid of the booleans under and. Its identity is `true`. */
 export const BOOLEAN_AND: Semilattice<Monoid<boolean>> = {

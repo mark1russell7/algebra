@@ -117,6 +117,7 @@ Each level adds to the level below. The types state this, so a `Group<T>` is ass
 | `codec` | the way to JSON and back, with the values that the decoder refuses |
 | `action` | a monoid that acts on a carrier, and the add that it keeps |
 | `sum` | one of some cases, each with a tag |
+| `lens` | the read and the change of one part of a value |
 | `functor` | `map`, with the identity and the composition |
 | `monad` | `of` and `flatMap`, with the two unit laws and the associative law |
 
@@ -132,12 +133,13 @@ The document [The form of a type library](https://github.com/mark1russell7/algeb
 | --- | --- | --- |
 | The rationals | `RATIONAL_FIELD`, `RATIONAL_LATTICE` (no top, no bottom), `RATIONAL_TEXT` (a codec) | exact |
 | The integers modulo `n` | `integersMod(n)` (a ring), `primeField(p)` (a field) | exact |
-| The booleans | `BOOLEAN_RING`, `BOOLEAN_LATTICE` | exact |
+| The booleans | `BOOLEAN_RING`, `BOOLEAN_LATTICE`, `BOOLEAN_JSON` (a codec) | exact |
 | The integers | `INTEGER_RING`, `INTEGER_LATTICE` (no top, no bottom), `INTEGER_TEXT` (a codec) | exact |
 | The doubles | `DOUBLE_ADD`, `DOUBLE_MIN`, `DOUBLE_MAX`, `DOUBLE_LATTICE` | `Object.is` |
 | Maps, an action, a sum and a monad | `residueMap(n)`, `INTEGER_SCALING`, `OPTIONAL_INTEGER`, `INTEGER_LISTS` | exact |
+| Records | `READING` (a record type), with its lattice, its codec and its lenses | exact |
 
-The functions `homomorphism`, `sum` and `listMonad` make your own instances. `match` applies the function of the case of a sum. The data of the integers and the rationals is in the entries `/structure` of their packages.
+The functions `homomorphism`, `sum` and `listMonad` make your own instances. The data of the integers and the rationals is in the entries `/structure` of their packages.
 
 An instance claims only the laws that hold. The doubles show this:
 
@@ -166,6 +168,43 @@ The runner walks the parts of a structure too. A carrier with a list of elements
 - The product of two fields is a ring. The pair `(1, 0)` has no inverse.
 - The product of two total orders is a partial order. The pairs `(1, 0)` and `(0, 1)` are not comparable.
 - The product of `RATIONAL_MUL` and `DOUBLE_ADD` is a unital magma, because one factor does not claim associativity.
+
+## Records
+
+`record(name, fields)` is the product with a name for each part. It takes one structure for each field, and each operation acts on each field.
+
+The result has the highest level that all fields have. The types state the same level, so the compiler refuses the inverse of a record when one field has none.
+
+```ts
+import { BOOLEAN_AND, INTEGER_ADD, RATIONAL_ADD, record } from "@mark1russell7/structures/catalog";
+
+record("point", { x: RATIONAL_ADD, y: RATIONAL_ADD }).inverse; // a group has an inverse
+record("reading", { count: INTEGER_ADD, final: BOOLEAN_AND }).inverse; // an error of the compiler: this is a monoid
+```
+
+- `recordType(name, fields)` takes types, not structures. A type of a field is its domain and its structures by name. The record gets each name that all fields have, and only these.
+- Its field `lenses` has one lens for each field. A lens reads the field with `get` and makes a changed record with `set`. It obeys the three laws of a lens, and the old record keeps its values.
+- A record of codecs is a codec. The JSON has one entry for each field. The decoder refuses a missing field, a field too many and a wrong value.
+- A field can have the name `__proto__` or `constructor`. It goes to JSON and back as each other field does.
+- A record of fields of two families, for example an order and a group, throws a `TypeError`. Its type is `never`.
+- A record type is the type of a field too, so records nest.
+
+`READING` is one complete record type. Its fields share a lattice and a codec. One field has no add, so the record has none.
+
+## Unions
+
+`sum(name, cases)` makes the union of some carriers. Each value has the tag of its case. `match(member, handlers)` applies the function of the case, and the compiler refuses a missing case.
+
+```ts
+import { match, type OptionalInteger } from "@mark1russell7/structures/catalog";
+
+const show = (value: OptionalInteger): string => match(value, { none: () => "none", some: (n) => `${n}` });
+show({ tag: "some", value: 7n }); // "7"
+match(value, { none: () => "none" }); // an error of the compiler: the case `some` has no function
+```
+
+- `sumCodec(union, codecs)` takes one codec for each case. The JSON has the fields `tag` and `value`. The decoder refuses a tag with no case, and its error lists the cases.
+- `match` throws a `RangeError` for a tag with no function, also for the tag `constructor`, which each object inherits.
 
 ## Constructions
 
