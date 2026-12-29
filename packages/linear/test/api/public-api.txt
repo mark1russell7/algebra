@@ -6,66 +6,66 @@
 
 ## . (build/index.d.ts): names
 
-type Branch: build/index.d.ts#Branch
-type BranchNode: build/index.d.ts#BranchNode
-type CertificateCheck: build/index.d.ts#CertificateCheck
-type Constraint: build/index.d.ts#Constraint
-type ConstraintInput: build/index.d.ts#ConstraintInput
-type IntegerOptions: build/index.d.ts#IntegerOptions
-type IntegerProgram: build/index.d.ts#IntegerProgram
-type IntegerProgramResult: build/index.d.ts#IntegerProgramResult
-type LexicographicOptions: build/index.d.ts#LexicographicOptions
-type LexicographicResult: build/index.d.ts#LexicographicResult
-type LexicographicStage: build/index.d.ts#LexicographicStage
-type LinearProgram: build/index.d.ts#LinearProgram
-type LinearProgramInput: build/index.d.ts#LinearProgramInput
-type LinearProgramResult: build/index.d.ts#LinearProgramResult
-type Matrix: build/vector.chunk.d.ts#Matrix
-type NodeOutcome: build/index.d.ts#NodeOutcome
-type Objective: build/index.d.ts#Objective
-type RationalInput: build/vector.chunk.d.ts#RationalInput
-type Relation: build/index.d.ts#Relation
-type RowEchelon: build/index.d.ts#RowEchelon
-type Sense: build/index.d.ts#Sense
-type SolveResult: build/index.d.ts#SolveResult
-type Vector: build/vector.chunk.d.ts#Vector
-checkCertificate: build/index.d.ts#checkCertificate
-checkIntegerCertificate: build/index.d.ts#checkIntegerCertificate
-columnsOf: build/vector.chunk.d.ts#columnsOf
-dot: build/vector.chunk.d.ts#dot
-linearProgram: build/index.d.ts#linearProgram
-matrix: build/vector.chunk.d.ts#matrix
-multiply: build/vector.chunk.d.ts#multiply
-nullSpace: build/index.d.ts#nullSpace
-rank: build/index.d.ts#rank
-rref: build/index.d.ts#rref
-solve: build/index.d.ts#solve
-solveIntegerProgram: build/index.d.ts#solveIntegerProgram
-solveLexicographic: build/index.d.ts#solveLexicographic
-solveLinearProgram: build/index.d.ts#solveLinearProgram
-toRational: build/vector.chunk.d.ts#toRational
-transpose: build/vector.chunk.d.ts#transpose
-vector: build/vector.chunk.d.ts#vector
+type Branch: .#Branch
+type BranchNode: .#BranchNode
+type CertificateCheck: .#CertificateCheck
+type Constraint: .#Constraint
+type ConstraintInput: .#ConstraintInput
+type IntegerOptions: .#IntegerOptions
+type IntegerProgram: .#IntegerProgram
+type IntegerProgramResult: .#IntegerProgramResult
+type LexicographicOptions: .#LexicographicOptions
+type LexicographicResult: .#LexicographicResult
+type LexicographicStage: .#LexicographicStage
+type LinearProgram: .#LinearProgram
+type LinearProgramInput: .#LinearProgramInput
+type LinearProgramResult: .#LinearProgramResult
+type Matrix: .#Matrix
+type NodeOutcome: .#NodeOutcome
+type Objective: .#Objective
+type RationalInput: .#RationalInput
+type Relation: .#Relation
+type RowEchelon: .#RowEchelon
+type Sense: .#Sense
+type SolveResult: .#SolveResult
+type Vector: .#Vector
+checkCertificate: .#checkCertificate
+checkIntegerCertificate: .#checkIntegerCertificate
+columnsOf: .#columnsOf
+dot: .#dot
+linearProgram: .#linearProgram
+matrix: .#matrix
+multiply: .#multiply
+nullSpace: .#nullSpace
+rank: .#rank
+rref: .#rref
+solve: .#solve
+solveIntegerProgram: .#solveIntegerProgram
+solveLexicographic: .#solveLexicographic
+solveLinearProgram: .#solveLinearProgram
+toRational: .#toRational
+transpose: .#transpose
+vector: .#vector
 
 ## ./structure (build/structure.d.ts): names
 
-PLANE: build/structure.d.ts#PLANE
-SPACE: build/structure.d.ts#SPACE
-TYPES: build/structure.d.ts#TYPES
-VectorSpace: build/structure.d.ts#VectorSpace
-matrixMap: build/structure.d.ts#matrixMap
-vectorSpace: build/structure.d.ts#vectorSpace
+PLANE: ./structure#PLANE
+SPACE: ./structure#SPACE
+TYPES: ./structure#TYPES
+VectorSpace: ./structure#VectorSpace
+matrixMap: ./structure#matrixMap
+vectorSpace: ./structure#vectorSpace
 
 ## Declarations
 
-### build/index.d.ts#Branch
+### .#Branch
 interface Branch {
   readonly variable: number;
   readonly relation: "<=" | ">=";
   readonly value: Rational;
 }
 
-### build/index.d.ts#BranchNode
+### .#BranchNode
 interface BranchNode {
   readonly parent: number | undefined;
   readonly branch: Branch | undefined;
@@ -73,37 +73,37 @@ interface BranchNode {
   readonly result: LinearProgramResult | undefined;
 }
 
-### build/index.d.ts#CertificateCheck
+### .#CertificateCheck
 interface CertificateCheck {
   readonly valid: boolean;
   readonly failures: readonly string[];
 }
 
-### build/index.d.ts#Constraint
+### .#Constraint
 interface Constraint {
   readonly coefficients: Vector;
   readonly relation: Relation;
   readonly rhs: Rational;
 }
 
-### build/index.d.ts#ConstraintInput
+### .#ConstraintInput
 interface ConstraintInput {
   readonly coefficients: readonly RationalInput[];
   readonly relation: Relation;
   readonly rhs: RationalInput;
 }
 
-### build/index.d.ts#IntegerOptions
+### .#IntegerOptions
 interface IntegerOptions {
   readonly nodeLimit?: number;
 }
 
-### build/index.d.ts#IntegerProgram
+### .#IntegerProgram
 interface IntegerProgram extends LinearProgram {
   readonly integer: readonly number[];
 }
 
-### build/index.d.ts#IntegerProgramResult
+### .#IntegerProgramResult
 type IntegerProgramResult = {
   readonly status: "optimal";
   readonly x: Vector;
@@ -124,12 +124,12 @@ type IntegerProgramResult = {
   readonly tree: readonly BranchNode[];
 };
 
-### build/index.d.ts#LexicographicOptions
+### .#LexicographicOptions
 interface LexicographicOptions {
   readonly warm?: boolean | undefined;
 }
 
-### build/index.d.ts#LexicographicResult
+### .#LexicographicResult
 type LexicographicResult = {
   readonly status: "optimal";
   readonly x: Vector;
@@ -140,28 +140,28 @@ type LexicographicResult = {
   readonly stages: readonly LexicographicStage[];
 };
 
-### build/index.d.ts#LexicographicStage
+### .#LexicographicStage
 interface LexicographicStage {
   readonly program: LinearProgram;
   readonly result: LinearProgramResult;
   readonly pivots?: number | undefined;
 }
 
-### build/index.d.ts#LinearProgram
+### .#LinearProgram
 interface LinearProgram {
   readonly sense: Sense;
   readonly objective: Vector;
   readonly constraints: readonly Constraint[];
 }
 
-### build/index.d.ts#LinearProgramInput
+### .#LinearProgramInput
 interface LinearProgramInput {
   readonly sense: Sense;
   readonly objective: readonly RationalInput[];
   readonly constraints: readonly ConstraintInput[];
 }
 
-### build/index.d.ts#LinearProgramResult
+### .#LinearProgramResult
 type LinearProgramResult = {
   readonly status: "optimal";
   readonly x: Vector;
@@ -176,28 +176,34 @@ type LinearProgramResult = {
   readonly direction: Vector;
 };
 
-### build/index.d.ts#NodeOutcome
+### .#Matrix
+export type Matrix = readonly Vector[];
+
+### .#NodeOutcome
 type NodeOutcome = "branched" | "integer" | "bound" | "infeasible" | "open";
 
-### build/index.d.ts#Objective
+### .#Objective
 interface Objective {
   readonly sense: Sense;
   readonly coefficients: Vector;
 }
 
-### build/index.d.ts#Relation
+### .#RationalInput
+export type RationalInput = Rational | bigint | number | string;
+
+### .#Relation
 type Relation = "<=" | ">=" | "=";
 
-### build/index.d.ts#RowEchelon
+### .#RowEchelon
 interface RowEchelon {
   readonly matrix: Matrix;
   readonly pivots: readonly number[];
 }
 
-### build/index.d.ts#Sense
+### .#Sense
 type Sense = "max" | "min";
 
-### build/index.d.ts#SolveResult
+### .#SolveResult
 type SolveResult = {
   readonly status: "solved";
   readonly x: Vector;
@@ -207,46 +213,70 @@ type SolveResult = {
   readonly certificate: Vector;
 };
 
-### build/index.d.ts#checkCertificate
+### .#Vector
+export type Vector = readonly Rational[];
+
+### .#checkCertificate
 export declare function checkCertificate(program: LinearProgram, result: LinearProgramResult): CertificateCheck;
 
-### build/index.d.ts#checkIntegerCertificate
+### .#checkIntegerCertificate
 export declare function checkIntegerCertificate(program: IntegerProgram, result: IntegerProgramResult): CertificateCheck;
 
-### build/index.d.ts#linearProgram
+### .#columnsOf
+export declare function columnsOf(m: Matrix): number;
+
+### .#dot
+export declare function dot(a: Vector, b: Vector): Rational;
+
+### .#linearProgram
 export declare function linearProgram(input: LinearProgramInput): LinearProgram;
 
-### build/index.d.ts#nullSpace
+### .#matrix
+export declare function matrix(rows: readonly (readonly RationalInput[])[]): Matrix;
+
+### .#multiply
+export declare function multiply(m: Matrix, x: Vector): Vector;
+
+### .#nullSpace
 export declare function nullSpace(m: Matrix, columns?: number): Matrix;
 
-### build/index.d.ts#rank
+### .#rank
 export declare function rank(m: Matrix): number;
 
-### build/index.d.ts#rref
+### .#rref
 export declare function rref(m: Matrix): RowEchelon;
 
-### build/index.d.ts#solve
+### .#solve
 export declare function solve(a: Matrix, b: Vector, columns?: number): SolveResult;
 
-### build/index.d.ts#solveIntegerProgram
+### .#solveIntegerProgram
 export declare function solveIntegerProgram(program: IntegerProgram, options?: IntegerOptions): IntegerProgramResult;
 
-### build/index.d.ts#solveLexicographic
+### .#solveLexicographic
 export declare function solveLexicographic(constraints: readonly Constraint[], objectives: readonly Objective[], options?: LexicographicOptions): LexicographicResult;
 
-### build/index.d.ts#solveLinearProgram
+### .#solveLinearProgram
 export declare function solveLinearProgram(program: LinearProgram): LinearProgramResult;
 
-### build/structure.d.ts#PLANE
+### .#toRational
+export declare function toRational(value: RationalInput): Rational;
+
+### .#transpose
+export declare function transpose(m: Matrix, columns?: number): Matrix;
+
+### .#vector
+export declare function vector(values: readonly RationalInput[]): Vector;
+
+### ./structure#PLANE
 export declare const PLANE: VectorSpace;
 
-### build/structure.d.ts#SPACE
+### ./structure#SPACE
 export declare const SPACE: VectorSpace;
 
-### build/structure.d.ts#TYPES
+### ./structure#TYPES
 export declare const TYPES: readonly TypeForm<Vector>[];
 
-### build/structure.d.ts#VectorSpace
+### ./structure#VectorSpace
 export interface VectorSpace {
   readonly dimension: number;
   readonly domain: Carrier<Vector>;
@@ -255,38 +285,8 @@ export interface VectorSpace {
   readonly scaling: Action<Rational, Vector>;
 }
 
-### build/structure.d.ts#matrixMap
+### ./structure#matrixMap
 export declare const matrixMap: (m: Matrix, source: VectorSpace, target: VectorSpace) => Homomorphism<Vector, Vector>;
 
-### build/structure.d.ts#vectorSpace
+### ./structure#vectorSpace
 export declare const vectorSpace: (dimension: number) => VectorSpace;
-
-### build/vector.chunk.d.ts#Matrix
-export type Matrix = readonly Vector[];
-
-### build/vector.chunk.d.ts#RationalInput
-export type RationalInput = Rational | bigint | number | string;
-
-### build/vector.chunk.d.ts#Vector
-export type Vector = readonly Rational[];
-
-### build/vector.chunk.d.ts#columnsOf
-export declare function columnsOf(m: Matrix): number;
-
-### build/vector.chunk.d.ts#dot
-export declare function dot(a: Vector, b: Vector): Rational;
-
-### build/vector.chunk.d.ts#matrix
-export declare function matrix(rows: readonly (readonly RationalInput[])[]): Matrix;
-
-### build/vector.chunk.d.ts#multiply
-export declare function multiply(m: Matrix, x: Vector): Vector;
-
-### build/vector.chunk.d.ts#toRational
-export declare function toRational(value: RationalInput): Rational;
-
-### build/vector.chunk.d.ts#transpose
-export declare function transpose(m: Matrix, columns?: number): Matrix;
-
-### build/vector.chunk.d.ts#vector
-export declare function vector(values: readonly RationalInput[]): Vector;
