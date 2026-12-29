@@ -1,11 +1,14 @@
 /**
- * The containers: a sum with a tag, and the monad of the lists.
+ * The containers: a sum with a tag and its way to JSON, and the monad of the lists.
  *
  * @packageDocumentation
  */
 import type { Random } from "@mark1russell7/rigor-generators";
-import { INTEGERS } from "./integers.ts";
-import type { Carrier, Mapping, Monad, TaggedSum } from "./structure.ts";
+import { random } from "@mark1russell7/rigor-generators";
+import { isPlain, showValue } from "./equality.ts";
+import { INTEGER_TEXT, INTEGERS } from "./integers.ts";
+import { CODEC_CLAIMS, decoded, plainCodec, refused } from "./json.ts";
+import type { Carrier, Codec, Json, Mapping, Monad, TaggedSum } from "./structure.ts";
 
 /** The carriers of the cases of a sum, by their tags. */
 export type Cases = Readonly<Record<string, Carrier<any>>>;
@@ -56,17 +59,97 @@ export const sum = <const C extends Cases>(name: string, cases: C): TaggedSum<Ta
   };
 };
 
+/** This function reads the own entry of a tag. Each object inherits the name `constructor`, and that name is then no case. */
+const entryOf = <T>(entries: Readonly<Record<string, T>>, tag: unknown): T | undefined =>
+  typeof tag === "string" && Object.hasOwn(entries, tag) ? entries[tag] : undefined;
+
+const casesText = (entries: object): string => `the cases are ${Object.keys(entries).join(", ")}`;
+
 /**
- * This function applies the function of the case of a member. The type wants one function for each case.
+ * This function applies the function of the case of a member. The type wants one function for each case, so the compiler
+ * refuses a missing case.
  *
  * @param member - A member of a sum.
- * @param handlers - One function for each tag.
+ * @param handlers - One function for each tag, as an own field of the object.
  * @returns The result of the function of the case.
+ * @throws RangeError when no function has the tag. This occurs only for a value that did not go through the compiler.
  */
 export const match = <M extends { readonly tag: string; readonly value: unknown }, R>(
   member: M,
   handlers: { readonly [K in M["tag"]]: (value: Extract<M, { readonly tag: K }>["value"]) => R },
-): R => (handlers[member.tag as M["tag"]] as (value: unknown) => R)(member.value);
+): R => {
+  const handler = entryOf(handlers as Readonly<Record<string, (value: unknown) => R>>, member.tag);
+  if (handler === undefined) throw new RangeError(`there is no case ${showValue(member.tag)}: ${casesText(handlers)}`);
+  return handler(member.value);
+};
+
+/** One codec for each case of a sum. The compiler refuses a missing case. */
+export type CaseCodecs<M extends { readonly tag: string; readonly value: unknown }> = {
+  readonly [K in M["tag"]]: Codec<Extract<M, { readonly tag: K }>["value"]>;
+};
+
+/**
+ * This function gives the values that the codec of a sum refuses. They have a missing tag, a tag of no case, a field too
+ * many, or a value that the codec of the case refuses.
+ */
+const foreignMembers = (codecs: readonly (readonly [string, Codec<any>])[]): readonly unknown[] => {
+  const draw = random("the foreign members of a sum");
+  const unused = `${codecs.map(([tag]) => tag).join("")}?`;
+  return [
+    null,
+    [],
+    "",
+    {},
+    { tag: unused, value: null },
+    ...codecs.flatMap(([tag, codec]) => {
+      const value = codec.encode.apply(codec.carrier.sample(draw));
+      return [tag, { tag }, { value }, { tag: [tag], value }, { tag, value, more: null }, ...codec.foreign.map((foreign) => ({ tag, value: foreign }))];
+    }),
+  ];
+};
+
+/**
+ * This function gives the codec of a sum from one codec for each case. The JSON of a member is an object with the two
+ * fields `tag` and `value`.
+ *
+ * @param sum - The sum.
+ * @param codecs - The codec of each case, by its tag.
+ * @returns The codec, as data. Its carrier is the carrier of the sum.
+ * @throws TypeError when a case has no codec, when a codec has no case, or when a codec has another carrier than its case.
+ */
+export const sumCodec = <M extends { readonly tag: string; readonly value: unknown }>(sum: TaggedSum<M>, codecs: CaseCodecs<M>): Codec<M> => {
+  const entries = Object.entries<Codec<any>>(codecs);
+  const byTag = codecs as Readonly<Record<string, Codec<any>>>;
+  const wrong =
+    Object.entries(sum.cases).find(([tag, { carrier }]) => entryOf(byTag, tag)?.carrier !== carrier)?.[0] ??
+    entries.find(([tag]) => entryOf(sum.cases, tag) === undefined)?.[0];
+  if (wrong !== undefined) throw new TypeError(`the codecs of ${sum.name} do not agree with the case ${wrong}`);
+  const decode = (json: unknown): ReturnType<Codec<M>["decode"]["apply"]> => {
+    if (!isPlain(json) || Object.keys(json).length !== 2 || !Object.hasOwn(json, "tag") || !Object.hasOwn(json, "value")) {
+      return refused("not an object with the two fields tag and value");
+    }
+    const { tag, value } = json;
+    const codec = entryOf(byTag, tag);
+    if (codec === undefined) return refused(`there is no case ${showValue(tag)}: ${casesText(codecs)}`);
+    const part = codec.decode.apply(value);
+    return part.tag === "err" ? refused(`the case ${tag as string}: ${part.error}`) : decoded(sum.cases[tag as string]?.inject(part.value) as M);
+  };
+  const encode = (member: M): Json => {
+    const tag = sum.tagOf.apply(member);
+    const codec = entryOf(byTag, tag);
+    if (codec === undefined) throw new RangeError(`there is no case ${showValue(tag)}: ${casesText(codecs)}`);
+    return { tag, value: codec.encode.apply(sum.cases[tag]?.project(member)) };
+  };
+  return {
+    level: "codec",
+    name: `${sum.name} as JSON`,
+    carrier: sum.carrier,
+    encode: { name: "encode", symbol: "encode", arity: 1, apply: encode },
+    decode: { name: "decode", symbol: "decode", arity: 1, apply: decode },
+    foreign: foreignMembers(entries),
+    claims: CODEC_CLAIMS,
+  };
+};
 
 /** The longest list that a sample of `listsOf` has. */
 const LIST_LENGTH = 4;
@@ -131,8 +214,17 @@ export const UNIT: Carrier<null> = {
   elements: [null],
 };
 
+/** The value `null` as JSON. */
+export const UNIT_JSON: Codec<null> = plainCodec(UNIT, ["null", "", 0, false, {}, []]);
+
+/** A member of the optional integers. */
+export type OptionalInteger = Tagged<{ readonly none: Carrier<null>; readonly some: Carrier<bigint> }>;
+
 /** The optional integers, as a sum with the cases `none` and `some`. */
-export const OPTIONAL_INTEGER: TaggedSum<Tagged<{ readonly none: Carrier<null>; readonly some: Carrier<bigint> }>> = sum("Z or none", {
+export const OPTIONAL_INTEGER: TaggedSum<OptionalInteger> = sum("Z or none", {
   none: UNIT,
   some: INTEGERS,
 });
+
+/** The optional integers as JSON, for example `{ "tag": "some", "value": "7" }`. */
+export const OPTIONAL_INTEGER_JSON: Codec<OptionalInteger> = sumCodec(OPTIONAL_INTEGER, { none: UNIT_JSON, some: INTEGER_TEXT });

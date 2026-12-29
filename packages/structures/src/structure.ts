@@ -97,6 +97,12 @@ export type OrderLaw =
   | "joinAbsorbs"
   | "distributive";
 
+/** The names of the laws of a complement, for example the not of the booleans. */
+export type ComplementLaw = "complementClosed" | "complementMeets" | "complementJoins";
+
+/** The names of the laws of a finite list of values: the next value and the value before. */
+export type ChoiceLaw = "nextCovers" | "previousCovers";
+
 /** The names of the laws of a map between two structures. */
 export type MapLaw = "mapClosed" | "keepsOperations" | "keepsIdentities" | "keepsInverses" | "keepsOrder" | "keepsOperationsWithin" | "injective";
 
@@ -109,11 +115,26 @@ export type ActionLaw = "actionClosed" | "actionIdentity" | "actionAssociative" 
 /** The names of the laws of a sum with a tag. */
 export type SumLaw = "injectClosed" | "tagReads" | "projectInjects" | "injectProjects";
 
+/** The names of the laws of a lens: the read and the change of one part of a value. */
+export type LensLaw = "setClosed" | "getOfSet" | "setOfGet" | "setOfSet";
+
 /** The names of the laws of a functor and a monad. */
 export type ContainerLaw = "mapIdentity" | "mapComposition" | "unitLeft" | "unitRight" | "flatMapAssociative" | "mapAgrees";
 
 /** The name of a law. The catalog `LAWS` has one law for each name. */
-export type LawName = MagmaLaw | RingLaw | OrderLaw | CongruenceLaw | MapLaw | CodecLaw | ActionLaw | SumLaw | ContainerLaw;
+export type LawName =
+  | MagmaLaw
+  | RingLaw
+  | OrderLaw
+  | ComplementLaw
+  | ChoiceLaw
+  | CongruenceLaw
+  | MapLaw
+  | CodecLaw
+  | ActionLaw
+  | SumLaw
+  | LensLaw
+  | ContainerLaw;
 
 /** The laws that a structure claims. The names of `Required` are necessary, and the names of `Optional` are permitted. */
 export type Claims<Required extends LawName, Optional extends LawName = never> = { readonly [K in Required]: true } & {
@@ -150,6 +171,8 @@ export type Level =
   | "order"
   | "lattice"
   | "bounded-lattice"
+  | "boolean-algebra"
+  | "choice"
   | "normal-subgroup"
   | "ideal"
   | "structure-map"
@@ -157,6 +180,7 @@ export type Level =
   | "codec"
   | "action"
   | "sum"
+  | "lens"
   | "functor"
   | "monad";
 
@@ -175,7 +199,7 @@ export interface Evidence {
 
 /** This record tells how a structure came from other structures. The runner tests the inputs too. */
 export interface Construction {
-  readonly name: "quotient" | "polynomial-ring" | "root-extension";
+  readonly name: "quotient" | "polynomial-ring" | "root-extension" | "record";
   /** The input structures, by their role in the construction. */
   readonly inputs: Readonly<Record<string, AnyStructure>>;
   readonly evidence?: Evidence;
@@ -256,7 +280,7 @@ export interface Field<T> extends Ring<T> {
 
 /** A carrier with a partial order. The claim `total` is optional, because a product of total orders is not total. */
 export interface Order<T> {
-  readonly level: "order" | "lattice" | "bounded-lattice";
+  readonly level: "order" | "lattice" | BoundedLevel;
   readonly name: string;
   readonly carrier: Carrier<T>;
   readonly leq: Relation<T>;
@@ -265,11 +289,13 @@ export interface Order<T> {
   readonly construction?: Construction;
 }
 
+type BoundedLevel = "bounded-lattice" | "boolean-algebra" | "choice";
+
 type LatticeLaw = "reflexive" | "antisymmetric" | "transitive" | "meetAgrees" | "joinAgrees" | "meetAbsorbs" | "joinAbsorbs";
 
 /** An order with a meet and a join. Each one is a commutative idempotent semigroup that agrees with the order. */
 export interface Lattice<T> extends Order<T> {
-  readonly level: "lattice" | "bounded-lattice";
+  readonly level: "lattice" | BoundedLevel;
   readonly meet: Semilattice<Semigroup<T>>;
   readonly join: Semilattice<Semigroup<T>>;
   readonly claims: Claims<LatticeLaw, "total" | "distributive">;
@@ -277,9 +303,32 @@ export interface Lattice<T> extends Order<T> {
 
 /** A lattice with a top and a bottom: the meet and the join are monoids. The identity of the meet is the top. */
 export interface BoundedLattice<T> extends Lattice<T> {
-  readonly level: "bounded-lattice";
+  readonly level: BoundedLevel;
   readonly meet: Semilattice<Monoid<T>>;
   readonly join: Semilattice<Monoid<T>>;
+}
+
+/** A distributive lattice with a top, a bottom and a complement for each value. The booleans with and, or and not are the first example. */
+export interface BooleanAlgebra<T> extends BoundedLattice<T> {
+  readonly level: "boolean-algebra";
+  readonly complement: Unary<T>;
+  readonly claims: Claims<LatticeLaw | "distributive" | ComplementLaw, "total">;
+}
+
+/**
+ * A finite list of values with a name for each value, for example the options of a select field. The order is the order
+ * of the list. The meet of two values is the first of the two in the list, and the join is the second.
+ */
+export interface Choice<T> extends BoundedLattice<T> {
+  readonly level: "choice";
+  readonly carrier: Carrier<T> & { readonly elements: readonly T[] };
+  /** This function gives the value after a value. It gives `undefined` for the last value. */
+  readonly next: Mapping<T, T | undefined>;
+  /** This function gives the value before a value. It gives `undefined` for the first value. */
+  readonly previous: Mapping<T, T | undefined>;
+  /** The way to the name of a value and back. A wrong name gives an error with the list of the names. */
+  readonly names: Codec<T>;
+  readonly claims: Claims<LatticeLaw | "distributive" | "total" | ChoiceLaw>;
 }
 
 /**
@@ -404,6 +453,21 @@ export interface TaggedSum<T> {
   readonly construction?: Construction;
 }
 
+/** The read and the change of one part of a value. The change gives a new value, and the old value stays. */
+export interface Lens<S, A> {
+  readonly level: "lens";
+  readonly name: string;
+  /** The carrier of the whole values. */
+  readonly carrier: Carrier<S>;
+  /** The carrier of the part. */
+  readonly focus: Carrier<A>;
+  readonly get: Mapping<S, A>;
+  readonly set: { readonly name: string; readonly symbol: string; readonly arity: 2; readonly apply: (whole: S, part: A) => S };
+  readonly claims: Claims<LensLaw>;
+  readonly refuted?: readonly Refutation<unknown>[];
+  readonly construction?: Construction;
+}
+
 /**
  * A container with a `map`, for one type of elements. TypeScript has no type parameter of a higher kind, so `C` is the
  * type of the containers of the elements `A`. The carrier has the containers.
@@ -442,6 +506,7 @@ export type Structure<T> =
   | Codec<T>
   | Action<any, T>
   | TaggedSum<T>
+  | Lens<T, any>
   | Functor<T, any>;
 
 /** A structure of any carrier, for a list of mixed structures. The type of each structure ties its values together. */

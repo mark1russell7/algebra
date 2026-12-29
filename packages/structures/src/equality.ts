@@ -22,7 +22,8 @@ export const structuralEquals = (a: unknown, b: unknown): boolean => {
   return false;
 };
 
-const isPlain = (value: unknown): value is Readonly<Record<string, unknown>> => {
+/** This function tells if a value is a plain object: its prototype is `Object.prototype` or `null`. */
+export const isPlain = (value: unknown): value is Readonly<Record<string, unknown>> => {
   if (typeof value !== "object" || value === null) return false;
   const prototype: unknown = Object.getPrototypeOf(value);
   return prototype === Object.prototype || prototype === null;
