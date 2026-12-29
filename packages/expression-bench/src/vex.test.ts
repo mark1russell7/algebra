@@ -6,9 +6,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { corpusCase, SEEDS } from "@algebra/expression-corpus";
 import { compileTape, rootError } from "@mark1russell7/expression";
 import type { PairedTime } from "@mark1russell7/rigor-bench";
+import { benchEnv } from "@mark1russell7/rigor-bench/fresh";
 import { app, type Expr, lit, ref } from "@mark1russell7/vex";
 import { afterAll, describe, expect, it } from "vitest";
-import { armOver, BENCH_FAMILIES, benchCaseOf, documentOf, familyOf, FORMULAS, moduleFile, type OverRecords, PLAIN_PAIRS, type RecordModule, recordModule, recordsOf, report, sameHashes, speed, sumOf, valuesHash, VEX_LIMIT, VEX_PAIRS, type VexArm, type VexCase, vexCase, vexModule, type VexReport, workOf } from "./index.ts";
+import { armOver, BENCH_FAMILIES, benchCaseOf, documentOf, familyOf, FORMULAS, keepRun, moduleFile, type OverRecords, PLAIN_PAIRS, type RecordModule, recordModule, recordsOf, report, sameHashes, speed, sumOf, valuesHash, VEX_LIMIT, VEX_PAIRS, type VexArm, type VexCase, vexCase, vexModule, type VexReport, workOf } from "./index.ts";
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "expression-bench-vex-"));
 afterAll(() => fs.rmSync(folder, { recursive: true, force: true }));
@@ -165,6 +166,44 @@ describe("the command", () => {
     expect(result.stderr).toContain("a run of its own");
   });
 
+  it("refuses a case that the seeds do not give", () => {
+    const result = start("--out", path.join(folder, "unknown"), "--families", "vex", "--seeds", "1-8", "--cases", "vex/s1,vex/s9");
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("The seeds of the run give no case vex/s9");
+  });
+
+  describe("keeps the raw records of a run with a fault", () => {
+    const time = (round: number): PairedTime => ({ case: "vex/s1", round, a: 1, b: 1 }) as PairedTime;
+    const child = (arm: string, values: string) => ({ arm, case: "vex/s1", fields: { extra: { records: "r", values } } });
+    const good = { env: benchEnv(), pairs: { "vex~aa": [time(0)], vc: [time(0)] }, children: [child("vex", "v"), child("vc", "v")] } as unknown as Parameters<typeof keepRun>[1];
+    const asked = { cases: ["vex/s1"], pairs: ["vc"], rounds: 1, ms: 1 } as const;
+    const lines = (out: string, file: string): readonly string[] => fs.readFileSync(path.join(out, file), "utf8").trim().split("\n").filter((line) => line !== "");
+    const kept = (name: string, run: typeof good, more: Partial<Parameters<typeof keepRun>[2]> = {}) => {
+      const out = path.join(folder, name);
+      fs.mkdirSync(out);
+      return { out, keep: () => keepRun(out, run, { ...asked, ...more }) };
+    };
+
+    it("with no fault, it gives the parts", () => {
+      expect(kept("good", good).keep()).toEqual({ aa: [time(0)], pairs: { vc: [time(0)] }, hashes: { "vex/s1": { records: "r", values: "v" } } });
+    });
+    it("with other values, the times and the hashes of each process are in the files", () => {
+      const { out, keep } = kept("values", { ...good, children: [child("vex", "v"), child("vc", "w")] } as unknown as typeof good);
+      expect(keep).toThrow("The arm vc gave other values for vex/s1");
+      expect(lines(out, "records-vc.jsonl")).toEqual([JSON.stringify(time(0))]);
+      expect(lines(out, "meta.jsonl").slice(1)).toEqual([child("vex", "v"), child("vc", "w")].map((c) => JSON.stringify(c)));
+    });
+    it("with no record of a pair, it names the pair", () => {
+      expect(kept("no-aa", { ...good, pairs: { vc: [time(0)] } } as unknown as typeof good).keep).toThrow("The run gave no record for the pair aa");
+      expect(kept("no-vc", { ...good, pairs: { "vex~aa": [time(0)] } } as unknown as typeof good).keep).toThrow("The run gave no record for the pair vc");
+    });
+    it("with no process of a case, it names the case", () => {
+      expect(kept("no-case", good, { cases: ["vex/s1", "vex/s2"] }).keep).toThrow("The run gave no process for the case vex/s2");
+      const { children: _children, ...without } = good;
+      expect(kept("no-children", without).keep).toThrow("The run gave no process for the case vex/s1");
+    });
+  });
+
   it("does a small run in fresh processes, and keeps the records, the hashes and the counts", { timeout: 120_000 }, () => {
     const out = path.join(folder, "run");
     const result = start("--out", out, "--families", "vex", "--cases", "vex/s1", "--pairs", "vc,vb", "--rounds", "2", "--ms", "0.1");
@@ -182,6 +221,10 @@ describe("the command", () => {
       expect(lines.map((line) => [line.case, line.round])).toEqual([["vex/s1", 0], ["vex/s1", 1]]);
       expect(lines.every((line) => line.a > 0 && line.b > 0)).toBe(true);
     }
+    // One line for the run, and one line with the hashes for each process: the arms vex, vc, vb and the second vex, two rounds.
+    const meta = fs.readFileSync(path.join(out, "meta.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line) as { readonly processes?: number; readonly fields?: { readonly extra?: { readonly values?: string } } });
+    expect(meta[0]).toMatchObject({ processes: 8 });
+    expect(meta.slice(1).map((line) => line.fields?.extra?.values)).toEqual(Array.from({ length: 8 }, () => made.cases["vex/s1"]?.values));
     expect(fs.readFileSync(path.join(out, "report.md"), "utf8")).toContain("the amount due of an invoice line");
     expect(PLAIN_PAIRS).toEqual(["vw", "vp", "vc"]);
   });

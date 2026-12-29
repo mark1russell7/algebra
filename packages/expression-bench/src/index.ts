@@ -11,4 +11,4 @@ export { boundBody, moduleFile, type Read, recordModule, type Written, writtenBo
 export { type WorkCounts, workOf } from "./counts.ts";
 export { documentOf, type Formula, FORMULAS, type NumberRecord, type OverRecords, PLAIN_PAIRS, type RecordResult, recordsOf, VEX_PAIRS, type VexArm, type VexCase, vexCase, vexModule, type VexPair } from "./vex.ts";
 export { armOver, type CaseFile, type CaseHashes, casesFile, type HashedChild, type Library, type RecordModule, sameHashes, sumOf, valuesHash } from "./vex-arms.ts";
-export { countsMarkdown, vexBench, type VexBenchOptions, type VexReport, writeCases } from "./vex-bench.ts";
+export { countsMarkdown, keepRun, type RunParts, vexBench, type VexBenchOptions, type VexReport, writeCases } from "./vex-bench.ts";
