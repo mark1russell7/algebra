@@ -116,7 +116,7 @@ const recordCarrier = (name: string, fields: readonly (readonly [string, Carrier
   );
 };
 
-const decodeRecord = (fields: readonly (readonly [string, Codec<any>])[], shape: Shape): ((json: unknown) => Decoded<any>) => {
+const decodeWithCodecs = (fields: readonly (readonly [string, Codec<any>])[], shape: Shape): ((json: unknown) => Decoded<any>) => {
   const names = fields.map(([key]) => showKey(key)).join(", ");
   const known = new Set(fields.map(([key]) => key));
   return (json) => {
@@ -162,7 +162,7 @@ const recordCodec = (name: string, fields: readonly (readonly [string, Codec<any
     arity: 1,
     apply: (value) => shape.build(fields.map(([, codec], at) => codec.encode.apply(shape.read(value, at)))) as Json,
   },
-  decode: { name: "decode", symbol: "decode", arity: 1, apply: decodeRecord(fields, shape) },
+  decode: { name: "decode", symbol: "decode", arity: 1, apply: decodeWithCodecs(fields, shape) },
   foreign: foreignRecords(fields),
   claims: CODEC_CLAIMS,
 });
