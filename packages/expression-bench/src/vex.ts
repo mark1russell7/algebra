@@ -1,6 +1,7 @@
 /**
  * The family `vex` of the bench: formulas of Vex, each as a document of `@mark1russell7/expression` and as the module
- * that the compiler of Vex prints. A case operates over an array of records, because a module of Vex does so.
+ * that the compiler of Vex prints. A case operates over an array of records, because a module of Vex does so. The file
+ * `vex-bench.ts` starts a run of the family, and `vex-arm.ts` is one process of it.
  *
  * Each formula is the scalar part of a program in the public pilots of Vex. The kinds of an expression have no axis, no
  * list and no loop, so the bench cannot translate a full program with an aggregate.
@@ -8,7 +9,7 @@
  * @packageDocumentation
  */
 import { POINTS } from "@algebra/expression-corpus";
-import { type Expression, summarize, TAPE_OPS, tapeProgram } from "@mark1russell7/expression";
+import { type Expression, summarize } from "@mark1russell7/expression";
 import { deriveSeed, random } from "@mark1russell7/rigor-generators";
 import { app, type Expr, lit, ref } from "@mark1russell7/vex";
 import { emitModule } from "@mark1russell7/vex-compiler/module";
@@ -134,81 +135,17 @@ export function vexModule(c: VexCase): string {
   return made.source;
 }
 
-/**
- * This function gives an arm over records from a function of the values of the variables. The arm examines that each
- * field is a number, as a module of Vex does. The results keep the bound, so the engine cannot remove its work.
- *
- * @param evaluate - The function of the values of the variables.
- * @param variables - The fields, in the order of the values.
- * @returns The arm.
- */
-export function overRecords(evaluate: (values: Float64Array) => RecordResult, variables: readonly string[]): OverRecords {
-  const values = new Float64Array(variables.length);
-  return (records) =>
-    records.map((r, k) => {
-      for (let i = 0; i < variables.length; i++) {
-        const value = r[variables[i] as string];
-        if (typeof value !== "number") throw new TypeError(`the record ${k} has a field that is not a number`);
-        values[i] = value;
-      }
-      return evaluate(values);
-    });
-}
-
-const { VAR, ADD, SUB, MUL, DIV, NEG, LEAST, MOST, ONE, SQRT, WIDTH } = TAPE_OPS;
+/** An arm of the family `vex`: the module of Vex, a written function, or a form of `compileTape`. */
+export type VexArm = "vex" | "written" | "plain" | "columns" | "bound" | "tape";
 
 /**
- * This function gives the tape of a document with the bound off. Its loop does the float operations of `compileTape` over
- * the same code, and it computes no bound. It is only an arm of the bench: a result of the library has a bound.
- *
- * @param doc - The document. A root other than the square root throws a `RangeError`.
- * @returns The function of the values of the variables, in sorted order.
+ * The pairs of the family `vex`. Arm `a` of each pair is the module of Vex, and the table gives arm `b`. The first three
+ * have the bound off, and the last two have it on.
  */
-export function plainTape(doc: Expression): (values: Float64Array) => number {
-  const made = tapeProgram(doc);
-  if (!made.ok) throw new Error(`The document has no tape: ${made.error.reason}`);
-  const { code, values: first, root } = made.value.tape;
-  const known: readonly number[] = [VAR, ADD, SUB, MUL, DIV, NEG, LEAST, MOST, ONE, SQRT];
-  for (let pc = 0; pc < code.length; pc += WIDTH) if (!known.includes(code[pc] as number)) throw new RangeError(`The plain tape has no operation ${code[pc]}.`);
-  const val = Float64Array.from(first);
-  return (inputs) => {
-    for (let pc = 0; pc < code.length; pc += WIDTH) {
-      const target = code[pc + 1] as number;
-      const a = code[pc + 2] as number;
-      const b = code[pc + 3] as number;
-      switch (code[pc]) {
-        case VAR:
-          val[target] = inputs[a] as number;
-          break;
-        case ADD:
-          val[target] = (val[a] as number) + (val[b] as number);
-          break;
-        case SUB:
-          val[target] = (val[a] as number) - (val[b] as number);
-          break;
-        case MUL:
-          val[target] = (val[a] as number) * (val[b] as number);
-          break;
-        case DIV:
-          val[target] = (val[a] as number) / (val[b] as number);
-          break;
-        case NEG:
-          val[target] = -(val[a] as number);
-          break;
-        case LEAST:
-          val[target] = Math.min(val[a] as number, val[b] as number);
-          break;
-        case MOST:
-          val[target] = Math.max(val[a] as number, val[b] as number);
-          break;
-        case ONE:
-          val[target] = 1;
-          break;
-        case SQRT:
-          val[target] = Math.sqrt(val[a] as number);
-          break;
-      }
-    }
-    return val[root] as number;
-  };
-}
+export const VEX_PAIRS: Readonly<Record<VexPair, VexArm>> = { vw: "written", vp: "plain", vc: "columns", vb: "bound", vt: "tape" };
+
+/** The name of a pair of the family `vex`. */
+export type VexPair = "vw" | "vp" | "vc" | "vb" | "vt";
+
+/** The pairs with the bound off. The claim of A10 has a limit for them. */
+export const PLAIN_PAIRS: readonly VexPair[] = ["vw", "vp", "vc"];

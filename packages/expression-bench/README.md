@@ -45,28 +45,55 @@ The pair `aa` has one written function in the two arms. It gives the A/A band, a
 
 ## The formulas of Vex
 
-The family `vex` compares the shared evaluator with the compiler of Vex. It is the first step of A10. A run has this family only when the input `families` is `vex`.
+The family `vex` compares the shared evaluator with the compiler of Vex. It is the bench of A10. A run has this family only when the input `families` is `vex`, and it then has no other family.
 
 - `src/vex.ts` has 8 scalar formulas from the public pilots of Vex. The seed of a case selects one, so the default seeds give each formula one time.
-- Arm `a` is the module that `emitModule` of `@mark1russell7/vex-compiler` prints. The bench writes it to `vex-s<seed>-vex.mjs` with no change.
-- `documentOf` translates each formula to a document of `@mark1russell7/expression`. Arm `b` operates that document.
+- The base is the module that `emitModule` of `@mark1russell7/vex-compiler` prints. The bench writes it to `vex-s<seed>-vex.mjs` with no change.
+- `documentOf` translates each formula to a document of `@mark1russell7/expression`. Each other arm computes that document.
 - Each arm takes an array of 64 records and gives one result for each record. Each arm first examines that each field is a number.
-- The written arms are in `vex-s<seed>-shared.mjs`. The tape arms copy the fields of each record into one array.
+- The loaders of the other arms are in `vex-s<seed>-shared.mjs`.
 
-| Pair | Arm `a` | Arm `b` | Bound | Limit |
-| --- | --- | --- | --- | --- |
-| `vw` | The module of Vex | The written function | Off | 1.1 |
-| `vp` | The module of Vex | The tape with no bound | Off | 1.1 |
-| `vb` | The module of Vex | The written function with a bound | On | None |
-| `vt` | The module of Vex | `compileTape` | On | None |
+| Pair | The arm against the module of Vex | Bound | Limit |
+| --- | --- | --- | --- |
+| `vw` | `written`: the written function | Off | 1.1 |
+| `vp` | `plain`: `compileTape` with `bounds: false`, one call for each record | Off | 1.1 |
+| `vc` | `columns`: `compileTape` with `bounds: false`, one call for all the records | Off | 1.1 |
+| `vb` | `bound`: the written function with a bound | On | None |
+| `vt` | `tape`: `compileTape` | On | None |
 
-The claim with the bound off is no more time than Vex. The limit 1.1 adds a margin of 10 percent for the noise. With the bound on, the report gives only the ratio. In this family, the pair `aa` also operates over the records.
+The claim with the bound off is no more time than Vex. The limit 1.1 adds a margin of 10 percent for the noise. With the bound on, the report gives only the ratio.
 
-Three facts limit what these pairs tell:
+### The method for Vex
 
-- A module of Vex examines after each operation that the result is finite, because Vex gives an error value for a different result. The arms `written` and `plain` do not do this. Thus `vw` and `vp` include the cost of that check in arm `a` only.
+- `freshRun` of `@mark1russell7/rigor-bench` starts each arm of each case and round in a fresh process (`src/vex-arm.ts`). It turns the order of the arms, and it gives the A/A pair of the base.
+- The parent writes the records of each case to `vex-cases.json` one time. Thus each arm reads the same records.
+- Each process prints the hash of its records and the hash of its values, from the bits of each float. A process with a different hash stops the run, so a time of a different result is not a record.
+- `report.md` and `report.json` have the verdict of each pair, the hashes and the counts of the work.
+
+### The counts of the work
+
+A count comes from the source of the module and from the code of the tape. It is for one record, and it is the same on each computer. A test holds this table.
+
+| Formula | Vex: operations | Vex: finite checks | Vex: field reads | Tape before: instructions | Tape: loads | Tape: instructions |
+| --- | --- | --- | --- | --- | --- | --- |
+| the amount due of an invoice line | 3 | 3 | 3 | 6 | 3 | 3 |
+| the closing balance of a loan month | 4 | 4 | 5 | 8 | 4 | 4 |
+| one step of heat at a cell | 9 | 9 | 9 | 14 | 5 | 9 |
+| the push between two nodes | 11 | 11 | 11 | 16 | 5 | 8 |
+| the distance of two points | 8 | 8 | 8 | 12 | 4 | 6 |
+| the cross product of an edge | 3 | 3 | 4 | 7 | 4 | 3 |
+| the part of an edge in a centroid | 7 | 7 | 7 | 12 | 5 | 7 |
+| the area that two boxes share | 13 | 13 | 12 | 21 | 8 | 13 |
+
+- Vex gives each operation to a check that the result is finite. It computes a shared part again, and it reads a field again at each use.
+- The column "Tape before" is the tape before the second step of A10. It had one instruction for each operation and one for each variable. Each call made a result object.
+- The tape computes an equal part one time. With `bounds: false`, it computes no bound and makes no result object.
+- The form over columns has no loads. It selects the operation of an instruction one time for each block of 128 records, and not one time for each record.
+
+### The limits of the family
+
+- A module of Vex examines each operation, because Vex gives an error value for a result that is not finite. The arms with the bound off do not do this. Thus `vw`, `vp` and `vc` include the cost of that check in the base only.
 - The kinds of an expression have no axis, list or loop. Thus the bench covers scalar formulas, and not a sum over the records.
-- The tape with no bound is only an arm of this bench. Each evaluator of the library states its error.
 
 ## Start it
 
@@ -76,7 +103,7 @@ The bench operates in CI, not on the local machine. Start the workflow `bench-ex
 gh workflow run bench-expression.yml -R mark1russell7/algebra --ref main
 ```
 
-For the formulas of Vex, add `-f families=vex -f pairs=vw,vp,vb,vt`. That run has 40 processes, and it takes approximately 35 minutes.
+For the formulas of Vex, add `-f families=vex -f pairs=vw,vp,vc,vb,vt -f rounds=28`. That run has 7 arms, and 28 is a multiple of 7, so each arm has each position the same number of times.
 
 The artifact `a12-bench` has `records-<pair>.jsonl`, `meta.jsonl`, `written.mjs`, `machine.txt`, `report.json` and `report.md`. The workflow keeps it for 90 days.
 

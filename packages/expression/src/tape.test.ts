@@ -1,6 +1,7 @@
 import { checkWorld } from "@mark1russell7/coeval";
 import { describe, expect, it } from "vitest";
-import { compileClosures, compileFloat, compileTape, type Document, type Expression, expressionMachine, type FloatFunction, nodesOf, random, summarize, TAPE, TAPE_ABOVE } from "./index.ts";
+import { compileClosures, compileFloat, compileTape, type Document, type Expression, expressionMachine, type FloatFunction, nodesOf, type PlainFunction, random, summarize, TAPE, TAPE_ABOVE, TAPE_OPS, tapeProgram } from "./index.ts";
+import { COLUMN_BLOCK } from "./tape.ts";
 import { docs, POINTS, randomPoint, RUNS, VARS } from "./oracle.test-helper.ts";
 
 const pair = (doc: Document): readonly [FloatFunction, FloatFunction] => {
@@ -64,6 +65,9 @@ describe("the choice of compileFloat", () => {
   });
 });
 
+/** The values where an operation has no real result or an edge of the float range. */
+const SPECIAL = [0, -0, 1, -1, 2 ** -1074, 2 ** 1023, Infinity, -Infinity, Number.NaN];
+
 describe("the verb tape", () => {
   it("has an evaluator of each kind", () => {
     expect(checkWorld(expressionMachine, [TAPE])).toEqual([]);
@@ -80,7 +84,6 @@ describe("the verb tape", () => {
     }
   });
 
-  const special = [0, -0, 1, -1, 2 ** -1074, 2 ** 1023, Infinity, -Infinity, Number.NaN];
   const shapes: readonly Document[] = [
     num(3),
     x,
@@ -106,8 +109,8 @@ describe("the verb tape", () => {
   it("gives the value and the bound of the closures at the values with no real result", () => {
     for (const doc of shapes) {
       const fns = pair(doc);
-      for (const a of special) {
-        for (const b of special) same(doc, fns, VARS.map((_, i) => (i === 0 ? a : i === 1 ? b : 0)));
+      for (const a of SPECIAL) {
+        for (const b of SPECIAL) same(doc, fns, VARS.map((_, i) => (i === 0 ? a : i === 1 ? b : 0)));
       }
     }
   });
@@ -125,5 +128,103 @@ describe("the verb tape", () => {
     if (!made.ok) throw new Error(made.error.reason);
     expect(() => made.value.evaluate([])).toThrow(RangeError);
     expect(compileTape(y, { variables: [VARS[0] as string] }).ok).toBe(false);
+  });
+});
+
+describe("the tape with the bound off", () => {
+  const plain = (doc: Document): PlainFunction => {
+    const made = compileTape(doc, { variables: VARS, bounds: false });
+    if (!made.ok) throw new Error(made.error.reason);
+    return made.value;
+  };
+
+  /** This function expects the value of the closures at each point, from each of the two forms. */
+  const agrees = (doc: Document, points: readonly (readonly number[])[]): void => {
+    const f = compileClosures(doc, { variables: VARS });
+    if (!f.ok) throw new Error(f.error.reason);
+    const p = plain(doc);
+    const columns = VARS.map((_, i) => Float64Array.from(points, (at) => at[i] as number));
+    const out = new Float64Array(points.length);
+    expect(p.evaluateColumns(columns, out)).toBe(out);
+    for (const [k, at] of points.entries()) {
+      const want = f.value.evaluate(at).value;
+      const where = `${JSON.stringify(doc)} at ${at.join(", ")}`;
+      expect(Object.is(p.evaluate(at), want), `one point: ${where}`).toBe(true);
+      expect(Object.is(out[k], want), `columns: ${where}`).toBe(true);
+    }
+  };
+
+  it("gives the value of the closures on random documents, in the two forms", () => {
+    const r = random(303);
+    for (const doc of docs(31, RUNS)) {
+      agrees(doc, Array.from({ length: POINTS }, () => randomPoint(r)).map((at) => VARS.map((v) => at[v] as number)));
+    }
+  });
+
+  const binary = ["add", "sub", "mul", "div", "min", "max", "lt", "le", "eq"] as const;
+  const shapes: readonly Document[] = [
+    num(3),
+    y,
+    ...binary.map((type) => ({ type, value: [x, y] }) as Document),
+    { type: "neg", value: x },
+    ...[0, 1, 13, -7].map((exp): Document => ({ type: "pow", value: { base: x, exp } })),
+    ...[2, 3, 4].map((index): Document => ({ type: "root", value: { radicand: x, index } })),
+    { type: "div", value: [{ type: "sub", value: [x, y] }, { type: "add", value: [{ type: "sub", value: [x, y] }, num(1)] }] },
+  ];
+
+  it("gives the value of the closures at the values with no real result, for each operation", () => {
+    const points = SPECIAL.flatMap((a) => SPECIAL.map((b) => VARS.map((_, i) => (i === 0 ? a : i === 1 ? b : 0))));
+    for (const doc of shapes) agrees(doc, points);
+  });
+
+  it("gives each point one time on each side of the size of a block", () => {
+    for (const count of [0, 1, COLUMN_BLOCK - 1, COLUMN_BLOCK, COLUMN_BLOCK + 1, 2 * COLUMN_BLOCK + 7]) {
+      const points = Array.from({ length: count }, (_, k) => VARS.map((_v, i) => k + 0.1 * (i + 1)));
+      for (const doc of shapes) agrees(doc, points);
+    }
+  });
+
+  it("gives a number and no bound, and the default gives a bound", () => {
+    const doc: Document = { type: "add", value: [x, num(0.1)] };
+    const off = plain(doc);
+    expect(off.bounds).toBe(false);
+    expect(typeof off.evaluate(VARS.map(() => 0.2))).toBe("number");
+    for (const options of [{ variables: VARS }, { variables: VARS, bounds: true as const }]) {
+      const on = compileTape(doc, options);
+      if (!on.ok) throw new Error(on.error.reason);
+      expect(on.value.evaluate(VARS.map(() => 0.2)).error).toBeGreaterThan(0);
+    }
+  });
+
+  it("refuses too few values, too few columns, a short column and a variable with no position", () => {
+    const made = compileTape({ type: "add", value: [x, y] }, { variables: VARS.slice(0, 2), bounds: false });
+    if (!made.ok) throw new Error(made.error.reason);
+    expect(() => made.value.evaluate([1])).toThrow(RangeError);
+    expect(() => made.value.evaluateColumns([new Float64Array(2)], new Float64Array(2))).toThrow(RangeError);
+    expect(() => made.value.evaluateColumns([new Float64Array(2), new Float64Array(1)], new Float64Array(2))).toThrow(`The column of ${VARS[1]} `);
+    expect(compileTape(y, { variables: [VARS[0] as string], bounds: false }).ok).toBe(false);
+  });
+});
+
+describe("the size of a tape", () => {
+  const sizes = (doc: Document): { loads: number; code: number; registers: number } => {
+    const made = tapeProgram(doc, { variables: VARS });
+    if (!made.ok) throw new Error(made.error.reason);
+    const { loads, code, values } = made.value.tape;
+    return { loads: loads.length / 2, code: code.length / TAPE_OPS.WIDTH, registers: values.length };
+  };
+  const d: Expression = { type: "sub", value: [x, y] };
+
+  it("has one register for a part that occurs again, and for a literal that occurs again", () => {
+    expect(sizes({ type: "mul", value: [d, d] })).toEqual({ loads: 2, code: 2, registers: 4 });
+    expect(sizes({ type: "add", value: [{ type: "mul", value: [d, num(2)] }, { type: "div", value: [d, num(2)] }] })).toEqual({ loads: 2, code: 4, registers: 7 });
+    // The two orders of a difference are two parts.
+    expect(sizes({ type: "mul", value: [d, { type: "sub", value: [y, x] }] })).toEqual({ loads: 2, code: 3, registers: 5 });
+  });
+
+  it("has no instruction for a variable or a literal", () => {
+    expect(sizes(x)).toEqual({ loads: 1, code: 0, registers: 1 });
+    expect(sizes(num(3))).toEqual({ loads: 0, code: 0, registers: 1 });
+    expect(sizes({ type: "add", value: [x, x] })).toEqual({ loads: 1, code: 1, registers: 2 });
   });
 });
