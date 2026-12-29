@@ -50,7 +50,7 @@ describe("the written functions", () => {
   });
 
   it("have no eval and no new Function in the source of the bench", () => {
-    for (const file of ["source.ts", "cases.ts", "child.ts", "bench.ts", "vex.ts"]) {
+    for (const file of ["source.ts", "cases.ts", "child.ts", "bench.ts", "vex.ts", "vex-arm.ts", "vex-arms.ts", "vex-bench.ts", "counts.ts"]) {
       const text = fs.readFileSync(new URL(`./${file}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
       expect(text, file).not.toMatch(/\beval\s*\(|new\s+Function/);
     }

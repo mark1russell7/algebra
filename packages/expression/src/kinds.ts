@@ -318,8 +318,8 @@ export interface CompileTapeOptions extends CompileFloatOptions {
 }
 
 /**
- * A document compiled with the bound off. A result is a float value that states no error. For a claim about the error, use
- * `compileTape` with the bound on at the point, or `staticBound` one time for a box of points.
+ * A document compiled with the bound off. A result is a float value that states no error. For a claim about the error of one
+ * point, use `compileTape` with the bound on. For a box of points, use `staticBound` one time.
  */
 export interface PlainFunction {
   /** The names of the variables, in the order of the values of `evaluate`. */

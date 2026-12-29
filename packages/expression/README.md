@@ -40,6 +40,10 @@ const result = summarize(doc, { bounds: { x: [0, 1] } });
 
 `compileTape` has the type of `compileFloat`. It flattens a document into a list of float instructions, and one loop operates the list. It has no closure for a node, no `eval` and no `new Function`. A compiled tape keeps its registers between calls.
 
+The tape gets one register for each different part of the document. Thus a part that occurs two times costs one instruction, and a call copies each variable one time.
+
+The option `bounds: false` gives a tape with no bound. Its result has the type `PlainFunction`, so a caller cannot take it for a result with a bound. `evaluate` gives a number. `evaluateColumns` takes one column for each variable and writes one value for each point. The values are the values of the tape with the bound on.
+
 ## The float evaluator
 
 The verb `float` compiles a document one time into a tree of closures (roadmap item A3). Each call gives a float value and a bound of its error. The code has no `eval` and no `new Function`.

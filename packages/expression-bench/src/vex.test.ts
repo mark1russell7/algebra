@@ -8,7 +8,7 @@ import { compileTape, rootError } from "@mark1russell7/expression";
 import type { PairedTime } from "@mark1russell7/rigor-bench";
 import { app, type Expr, lit, ref } from "@mark1russell7/vex";
 import { afterAll, describe, expect, it } from "vitest";
-import { BENCH_FAMILIES, benchCaseOf, documentOf, familyOf, FORMULAS, moduleFile, type OverRecords, overRecords, plainTape, recordCaseOf, recordModule, recordsOf, report, speed, VEX_LIMIT, vexCase, vexModule } from "./index.ts";
+import { armOver, BENCH_FAMILIES, benchCaseOf, documentOf, familyOf, FORMULAS, moduleFile, type OverRecords, PLAIN_PAIRS, type RecordModule, recordModule, recordsOf, report, sameHashes, speed, sumOf, valuesHash, VEX_LIMIT, VEX_PAIRS, type VexArm, type VexCase, vexCase, vexModule, type VexReport, workOf } from "./index.ts";
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "expression-bench-vex-"));
 afterAll(() => fs.rmSync(folder, { recursive: true, force: true }));
@@ -20,15 +20,20 @@ async function load<T>(file: string, source: string): Promise<T> {
   return (await import(pathToFileURL(full).href)) as T;
 }
 
-type Shared = { written: OverRecords; boundOf: (root: typeof rootError) => OverRecords };
-const values = (results: ReturnType<OverRecords>): number[] => results.map((r) => (typeof r === "number" ? r : r.value));
+const ARMS: readonly VexArm[] = ["vex", ...Object.values(VEX_PAIRS)];
+
+/** This function gives each arm of a case, from the modules that a run writes. */
+async function armsOf(c: VexCase): Promise<Record<VexArm, OverRecords>> {
+  const vex = await load<RecordModule>(moduleFile(c.name, "vex"), vexModule(c));
+  const shared = await load<RecordModule>(moduleFile(c.name, "shared"), recordModule(c));
+  return Object.fromEntries(ARMS.map((arm) => [arm, armOver(arm, arm === "vex" ? vex : shared, c.document, { compileTape, rootError })])) as Record<VexArm, OverRecords>;
+}
 
 describe("the family vex", () => {
   it("gives each formula one time in the default seeds, with finite records", () => {
     const cases = SEEDS.map(vexCase);
     expect(new Set(cases.map((c) => JSON.stringify(c.document))).size).toBe(FORMULAS.length);
     for (const c of cases) {
-      expect(benchCaseOf(c.name)).toEqual(c);
       expect(familyOf(c.name)).toBe("vex");
       expect(recordsOf(c).flatMap((r) => Object.values(r)).every(Number.isFinite), c.name).toBe(true);
     }
@@ -36,39 +41,82 @@ describe("the family vex", () => {
     expect(vexCase(9).points).not.toEqual(vexCase(1).points);
     expect(BENCH_FAMILIES.at(-1)).toBe("vex");
     expect(() => vexCase(0)).toThrow(RangeError);
+    expect(() => benchCaseOf("vex/s1")).toThrow(RangeError);
   });
 
   it("gives the same value for each arm at each record", async () => {
     for (const seed of Array.from({ length: 24 }, (_, i) => i + 1)) {
       const c = vexCase(seed);
       const records = recordsOf(c);
-      const vex = await load<{ run: (records: unknown, vars: unknown) => number[] }>(moduleFile(c.name, "vex"), vexModule(c));
-      const shared = await load<Shared>(moduleFile(c.name, "shared"), recordModule(c));
-      const want = vex.run(records, {});
-      expect(want.every(Number.isFinite), c.name).toBe(true);
-      const tape = compileTape(c.document);
-      if (!tape.ok) throw new Error(c.name);
-      const taped = overRecords((v) => tape.value.evaluate(v), c.variables)(records);
-      const bound = shared.boundOf(rootError)(records);
-      expect(shared.written(records), c.name).toStrictEqual(want);
-      expect(overRecords(plainTape(c.document), c.variables)(records), c.name).toStrictEqual(want);
-      expect(values(taped), c.name).toStrictEqual(want);
+      const arms = await armsOf(c);
+      const want = arms.vex(records) as readonly number[];
+      expect(want.length).toBe(records.length);
+      for (const arm of ARMS) {
+        const got = arms[arm](records);
+        expect(got.map((r) => (typeof r === "number" ? r : r.value)), `${c.name} ${arm}`).toStrictEqual([...want]);
+        expect(valuesHash(got), `${c.name} ${arm}`).toBe(valuesHash(want));
+        expect(sumOf(got)).toBe(want.reduce((a, b) => a + b, 0));
+      }
       // The two arms with the bound on give the same bound, and each bound is finite.
-      expect(bound, c.name).toStrictEqual(taped);
+      const bound = arms.bound(records);
+      expect(bound, c.name).toStrictEqual(arms.tape(records));
       expect(bound.every((r) => typeof r === "object" && Number.isFinite(r.error)), c.name).toBe(true);
-      expect(recordCaseOf(c, shared.written).run()).toBe(want.reduce((a, b) => a + b, 0));
     }
   });
 
   it("refuses a record with a field that is not a number, as the module of Vex does", async () => {
     const c = vexCase(1);
-    const bad = [{ ...recordsOf(c)[0], qty: "3" }] as unknown as Parameters<OverRecords>[0];
-    const vex = await load<{ run: (records: unknown, vars: unknown) => unknown }>("bad-vex.mjs", vexModule(c));
-    const shared = await load<Shared>("bad-shared.mjs", recordModule(c));
-    expect(() => vex.run(bad, {})).toThrow("record 0");
-    expect(() => shared.written(bad)).toThrow("record 0");
-    expect(() => shared.boundOf(rootError)(bad)).toThrow("record 0");
-    expect(() => overRecords(plainTape(c.document), c.variables)(bad)).toThrow("record 0");
+    const arms = await armsOf(c);
+    const records = recordsOf(c);
+    const bad = [records[0], { ...records[1], qty: "3" }] as unknown as Parameters<OverRecords>[0];
+    for (const arm of ARMS) expect(() => arms[arm](bad), arm).toThrow("record 1");
+  });
+
+  it("has no arm with an unknown name", async () => {
+    const c = vexCase(1);
+    const shared = await load<RecordModule>(moduleFile(c.name, "shared"), recordModule(c));
+    expect(() => armOver("other" as VexArm, shared, c.document, { compileTape, rootError })).toThrow(RangeError);
+  });
+});
+
+describe("the work of one record", () => {
+  it("is not more in the tape than in the module of Vex", () => {
+    const rows = FORMULAS.map((f, i) => {
+      const { vex, tree, tape } = workOf(vexCase(i + 1));
+      return [f.name, vex.operations, vex.fieldReads, tree.instructions, tape.loads, tape.instructions];
+    });
+    expect(rows).toEqual([
+      ["the amount due of an invoice line", 3, 3, 6, 3, 3],
+      ["the closing balance of a loan month", 4, 5, 8, 4, 4],
+      ["one step of heat at a cell", 9, 9, 14, 5, 9],
+      ["the push between two nodes", 11, 11, 16, 5, 8],
+      ["the distance of two points", 8, 8, 12, 4, 6],
+      ["the cross product of an edge", 3, 4, 7, 4, 3],
+      ["the part of an edge in a centroid", 7, 7, 12, 5, 7],
+      ["the area that two boxes share", 13, 12, 21, 8, 13],
+    ]);
+    for (const [name, operations, reads, , loads, instructions] of rows as [string, number, number, number, number, number][]) {
+      expect(instructions, name).toBeLessThanOrEqual(operations);
+      expect(loads, name).toBeLessThanOrEqual(reads);
+    }
+  });
+});
+
+describe("the hashes of a run", () => {
+  const child = (arm: string, values: string, records = "r") => ({ arm, case: "vex/s1", fields: { extra: { values, records } } });
+
+  it("are one hash of the records and one of the values for each case", () => {
+    expect(sameHashes([child("vex", "v"), child("vp", "v")])).toEqual({ "vex/s1": { values: "v", records: "r" } });
+    expect(() => sameHashes([child("vex", "v"), child("vp", "w")])).toThrow("The arm vp gave other values for vex/s1");
+    expect(() => sameHashes([child("vex", "v"), child("vp", "v", "s")])).toThrow("The arm vp read other records of vex/s1");
+    expect(() => sameHashes([{ arm: "vp", case: "vex/s1" }])).toThrow("gave no hash");
+  });
+
+  it("change with the last bit of one value, and refuse a value that is not finite", () => {
+    expect(valuesHash([1, 0.1 + 0.2])).not.toBe(valuesHash([1, 0.3]));
+    expect(valuesHash([0])).not.toBe(valuesHash([-0]));
+    expect(valuesHash([{ value: 1, error: 2 }])).toBe(valuesHash([1]));
+    expect(() => valuesHash([1, Number.NaN])).toThrow("The result 1 is not a finite number");
   });
 });
 
@@ -83,10 +131,6 @@ describe("documentOf", () => {
       [ref("x", [{ t: "origin" }]), "ref"],
     ];
     for (const [program, part] of refused) expect(() => documentOf(program), part).toThrow(part);
-  });
-
-  it("has no plain tape for a root that is not a square root", () => {
-    expect(() => plainTape({ type: "root", value: { radicand: { type: "var", value: "x" }, index: 3 } })).toThrow(RangeError);
   });
 });
 
@@ -113,5 +157,30 @@ describe("the command", () => {
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("--families vex");
     expect(corpusCase("small", 1).family).toBe("small");
+  });
+
+  it("refuses the family vex next to a family of the corpus", () => {
+    const result = start("--out", path.join(folder, "mixed"), "--families", "vex,small");
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("a run of its own");
+  });
+
+  it("does a small run in fresh processes, and keeps the records, the hashes and the counts", { timeout: 120_000 }, () => {
+    const out = path.join(folder, "run");
+    const result = start("--out", out, "--families", "vex", "--cases", "vex/s1", "--pairs", "vc,vb", "--rounds", "2", "--ms", "0.1");
+    expect(result.stderr).toContain("processes");
+    // The verdict of a run this small is noise, so the test reads only the form.
+    const made = JSON.parse(fs.readFileSync(path.join(out, "report.json"), "utf8")) as VexReport;
+    expect(Object.keys(made.pairs)).toEqual(["vc", "vb"]);
+    expect(made.pairs.vc).toMatchObject({ limit: VEX_LIMIT });
+    expect(made.cases["vex/s1"]?.counts).toEqual(workOf(vexCase(1)));
+    expect(made.cases["vex/s1"]?.values).toMatch(/^[0-9a-f]{16}$/);
+    for (const pair of ["vc", "vb", "aa"]) {
+      const lines = fs.readFileSync(path.join(out, `records-${pair}.jsonl`), "utf8").trim().split("\n").map((line) => JSON.parse(line) as PairedTime);
+      expect(lines.map((line) => [line.case, line.round])).toEqual([["vex/s1", 0], ["vex/s1", 1]]);
+      expect(lines.every((line) => line.a > 0 && line.b > 0)).toBe(true);
+    }
+    expect(fs.readFileSync(path.join(out, "report.md"), "utf8")).toContain("the amount due of an invoice line");
+    expect(PLAIN_PAIRS).toEqual(["vw", "vp", "vc"]);
   });
 });

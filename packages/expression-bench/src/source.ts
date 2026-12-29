@@ -264,6 +264,10 @@ export function writtenModule(cases: readonly Written[]): string {
  * of each record. It also exports `boundOf(rootError)`, which gives a function of the records with the value and the
  * bound of each record.
  *
+ * The module also has the loaders of an evaluator of the library. Vex prints its reads of a field with the name of the
+ * field, so a loader does too. `eachRecord(evaluate)` copies the fields of one record into one array for each call.
+ * `overColumns(evaluateColumns)` copies the fields of all the records into columns, and operates them in one call.
+ *
  * @param c - The name, the document and the variables of the case. Each variable is a field of the records.
  * @returns The source of the module.
  */
@@ -294,6 +298,41 @@ export function recordModule(c: Written): string {
     "    check(records);",
     "    const out = new Array(records.length);",
     "    for (let i = 0; i < records.length; i++) out[i] = boundedOf(records[i]);",
+    "    return out;",
+    "  };",
+    "};",
+    "export const eachRecord = (evaluate) => {",
+    `  const v = new Float64Array(${fields.length});`,
+    "  return (records) => {",
+    "    check(records);",
+    "    const out = new Array(records.length);",
+    "    for (let i = 0; i < records.length; i++) {",
+    "      const r = records[i];",
+    ...fields.map((name, i) => `      v[${i}] = r[${name}];`),
+    "      out[i] = evaluate(v);",
+    "    }",
+    "    return out;",
+    "  };",
+    "};",
+    "export const overColumns = (evaluateColumns) => {",
+    "  let columns = [];",
+    "  let values = new Float64Array(0);",
+    "  return (records) => {",
+    "    check(records);",
+    "    const n = records.length;",
+    "    if (values.length !== n) {",
+    "      values = new Float64Array(n);",
+    `      columns = Array.from({ length: ${fields.length} }, () => new Float64Array(n));`,
+    "    }",
+    `    const [${fields.map((_, i) => `c${i}`).join(", ")}] = columns;`,
+    "    for (let i = 0; i < n; i++) {",
+    "      const r = records[i];",
+    ...fields.map((name, i) => `      c${i}[i] = r[${name}];`),
+    "    }",
+    "    evaluateColumns(columns, values);",
+    "    // The result is an array, as the result of a module of Vex is.",
+    "    const out = new Array(n);",
+    "    for (let i = 0; i < n; i++) out[i] = values[i];",
     "    return out;",
     "  };",
     "};",

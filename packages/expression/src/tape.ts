@@ -7,13 +7,13 @@
  * Thus a tape gives the value and the bound of `compileClosures` at each point. A list of parts folds from the left, and a
  * power is a list of products by repeated squares, as in `float.ts`.
  *
- * Each different part has one register. A part that occurs again in the tree uses the register of its first occurrence,
- * because the same operation on the same registers gives the same value and the same bound. A variable is a load before
- * the loop, not an instruction.
+ * Each different part has one register. A part that occurs again in the tree uses the register of its first occurrence.
+ * The same operation on the same registers gives the same value and the same bound. A variable is a load before the loop,
+ * not an instruction.
  *
  * `plainOf` operates the same tape with the bound off. It gives only the value, and it computes no bound. Its form over
- * columns operates one instruction over a block of points before the next instruction, so a block pays each choice of an
- * operation one time.
+ * columns operates one instruction over a block of points before the next instruction. Thus a block pays each choice of
+ * an operation one time.
  *
  * A compiled tape keeps its registers between calls, so one tape does not do two calls at the same time.
  *
