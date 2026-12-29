@@ -37,8 +37,8 @@ describe("enclose", () => {
     expect(enclose(rational(-tiny.n, tiny.d))).toEqual([-MIN, 0]);
   });
 
-  it("contains the rational, and no smaller interval contains it", () => {
-    fc.assert(
+  it("contains the rational, and no smaller interval contains it", async () => {
+    await fc.assert(
       fc.property(anyRational, (value) => {
         const result = enclose(value);
         const [low, high] = result as readonly [number, number];
@@ -49,9 +49,9 @@ describe("enclose", () => {
     );
   });
 
-  it("the interval of a sum and of a product is inside the result of the intervals, also past the limits", () => {
+  it("the interval of a sum and of a product is inside the result of the intervals, also past the limits", async () => {
     const inside = (x: Interval, y: Interval): boolean => x !== null && y !== null && y[0] <= x[0] && x[1] <= y[1];
-    fc.assert(
+    await fc.assert(
       fc.property(anyRational, anyRational, (a, b) => {
         const [x, y] = [enclose(a), enclose(b)];
         const sum = INTERVAL_ADD.op.apply(x, y);
