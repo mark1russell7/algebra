@@ -101,6 +101,20 @@ export const LEVELS: Readonly<Record<Level, LevelSpecification>> = {
     ],
     laws: [],
   },
+  "boolean-algebra": {
+    level: "boolean-algebra",
+    below: ["bounded-lattice"],
+    operations: ["complement"],
+    parts: [],
+    laws: ["distributive", "complementClosed", "complementMeets", "complementJoins"],
+  },
+  choice: {
+    level: "choice",
+    below: ["bounded-lattice"],
+    operations: ["next", "previous"],
+    parts: [{ field: "names", level: "codec", laws: [] }],
+    laws: ["distributive", "total", "nextCovers", "previousCovers"],
+  },
   "normal-subgroup": {
     level: "normal-subgroup",
     below: [],

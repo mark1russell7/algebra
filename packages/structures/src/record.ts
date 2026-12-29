@@ -15,6 +15,7 @@ import { CODEC_CLAIMS, decoded, refused } from "./json.ts";
 import { RATIONAL_ADD, RATIONAL_LATTICE, RATIONAL_TEXT, RATIONALS } from "./rationals.ts";
 import type {
   AnyStructure,
+  BooleanAlgebra,
   BoundedLattice,
   Carrier,
   Codec,
@@ -62,7 +63,12 @@ type OneOperationOf<F extends Fields, R> = WhenAll<
   WhenAll<F, CommutativeClaim, CommutativeClaim, unknown> &
   WhenAll<F, IdempotentClaim, IdempotentClaim, unknown>;
 
-type OrderOf<F extends Fields, R> = WhenAll<F, BoundedLattice<any>, BoundedLattice<R>, WhenAll<F, Lattice<any>, Lattice<R>, Order<R>>>;
+type OrderOf<F extends Fields, R> = WhenAll<
+  F,
+  BooleanAlgebra<any>,
+  BooleanAlgebra<R>,
+  WhenAll<F, BoundedLattice<any>, BoundedLattice<R>, WhenAll<F, Lattice<any>, Lattice<R>, Order<R>>>
+>;
 
 type RingOf<F extends Fields, R> = WhenAll<F, CommutativeRing<any>, CommutativeRing<R>, Ring<R>>;
 

@@ -1,23 +1,21 @@
 /**
- * The booleans: a bounded lattice under and and or, and a ring under exclusive or and and. The carrier has two values,
+ * The booleans: a finite set with the names `false` and `true`. They are a boolean algebra under and, or and not, and a
+ * ring under exclusive or and and. The carrier has two values,
  * so the runner examines each tuple.
  *
  * @packageDocumentation
  */
+import { finiteSet } from "./choice.ts";
 import { plainCodec } from "./json.ts";
-import type { BoundedLattice, Carrier, Codec, Commutative, Group, Monoid, Ring, Semilattice } from "./structure.ts";
+import type { BooleanAlgebra, BoundedLattice, Carrier, Choice, Codec, Commutative, Group, Monoid, Ring, Semilattice, Unary } from "./structure.ts";
+
+const TRUTH: Choice<boolean> = finiteSet("B", [
+  ["false", false],
+  ["true", true],
+]);
 
 /** The carrier of the booleans. */
-export const BOOLEANS: Carrier<boolean> = {
-  name: "B",
-  description: "the values false and true",
-  exact: true,
-  equals: (a, b) => a === b,
-  contains: (a) => typeof a === "boolean",
-  sample: (random) => random.chance(0.5),
-  show: (a) => `${a}`,
-  elements: [false, true],
-};
+export const BOOLEANS: Carrier<boolean> = TRUTH.carrier;
 
 /** The booleans as JSON booleans. The texts "true" and "false" are not booleans. */
 export const BOOLEAN_JSON: Codec<boolean> = plainCodec(BOOLEANS, ["true", "false", "", 0, 1, null, []]);
@@ -92,3 +90,18 @@ export const BOOLEAN_LATTICE: BoundedLattice<boolean> = {
     distributive: true,
   },
 };
+
+/** The not of the booleans. */
+export const BOOLEAN_NOT: Unary<boolean> = { name: "not", symbol: "¬", arity: 1, apply: (a) => !a };
+
+/** The boolean algebra of the booleans: and, or and not. */
+export const BOOLEAN_ALGEBRA: BooleanAlgebra<boolean> = {
+  ...BOOLEAN_LATTICE,
+  level: "boolean-algebra",
+  name: "B (and, or, not)",
+  complement: BOOLEAN_NOT,
+  claims: { ...BOOLEAN_LATTICE.claims, distributive: true, complementClosed: true, complementMeets: true, complementJoins: true },
+};
+
+/** The booleans as a finite set. The first of two values is their and, and the second is their or. */
+export const BOOLEAN_CHOICE: Choice<boolean> = { ...TRUTH, name: "B (false, true)", meet: BOOLEAN_AND, join: BOOLEAN_OR };

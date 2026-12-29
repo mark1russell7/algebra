@@ -4,14 +4,18 @@ export type {
   ActionLaw,
   AnyStructure,
   Binary,
+  BooleanAlgebra,
   BoundedLattice,
   Carrier,
+  Choice,
+  ChoiceLaw,
   Claims,
   Codec,
   CodecLaw,
   Commutative,
   CommutativeIdeal,
   CommutativeRing,
+  ComplementLaw,
   Constant,
   Construction,
   ContainerLaw,
@@ -72,7 +76,9 @@ export {
   RATIONALS,
 } from "./rationals.ts";
 export { integersMod, isPrime, MAX_MODULUS, primeField } from "./integers-mod.ts";
-export { BOOLEAN_AND, BOOLEAN_JSON, BOOLEAN_LATTICE, BOOLEAN_OR, BOOLEAN_RING, BOOLEAN_XOR, BOOLEANS } from "./booleans.ts";
+export { choice, finiteSet, SIZE } from "./choice.ts";
+export type { Named } from "./choice.ts";
+export { BOOLEAN_ALGEBRA, BOOLEAN_AND, BOOLEAN_CHOICE, BOOLEAN_JSON, BOOLEAN_LATTICE, BOOLEAN_NOT, BOOLEAN_OR, BOOLEAN_RING, BOOLEAN_XOR, BOOLEANS } from "./booleans.ts";
 export { DOUBLE_ADD, DOUBLE_LATTICE, DOUBLE_MAX, DOUBLE_MIN, DOUBLES, ORDERED_DOUBLES } from "./doubles.ts";
 export { INTEGER_ADD, INTEGER_LATTICE, INTEGER_MUL, INTEGER_RING, INTEGER_TEXT, INTEGERS } from "./integers.ts";
 export type { Permutation } from "./permutations.ts";

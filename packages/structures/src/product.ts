@@ -6,7 +6,7 @@
  */
 import { actOnParts, carrierOfParts } from "./factors.ts";
 import type { Shape } from "./factors.ts";
-import type { AnyStructure, BoundedLattice, Group, Lattice, Magma, Monoid, Order, Ring, Semigroup, UnitalMagma } from "./structure.ts";
+import type { AnyStructure, BooleanAlgebra, BoundedLattice, Group, Lattice, Magma, Monoid, Order, Ring, Semigroup, UnitalMagma } from "./structure.ts";
 
 /** A value of a product. */
 export type Pair<A, B> = readonly [A, B];
@@ -21,7 +21,7 @@ const PAIR: Shape = {
 
 /**
  * This function gives the product of two structures. The operations act on each side of a pair. The result has the
- * highest level that both factors reach, without `field`: a pair with a zero side has no inverse.
+ * highest level that both factors reach, without `field` and `choice`. A pair with a zero side has no inverse, and two lists have no one next value.
  *
  * @param a - The first factor.
  * @param b - The second factor.
@@ -29,6 +29,7 @@ const PAIR: Shape = {
  * refutations are empty: a refuted law of a factor is only not claimed.
  * @throws TypeError when the factors are not of one family: one operation, a ring, or an order.
  */
+export function product<A, B>(a: BooleanAlgebra<A>, b: BooleanAlgebra<B>): BooleanAlgebra<Pair<A, B>>;
 export function product<A, B>(a: BoundedLattice<A>, b: BoundedLattice<B>): BoundedLattice<Pair<A, B>>;
 export function product<A, B>(a: Lattice<A>, b: Lattice<B>): Lattice<Pair<A, B>>;
 export function product<A, B>(a: Order<A>, b: Order<B>): Order<Pair<A, B>>;

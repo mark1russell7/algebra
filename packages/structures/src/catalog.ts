@@ -5,7 +5,8 @@
  * @packageDocumentation
  */
 import { ONE, ZERO, fromNumber } from "@mark1russell7/rational";
-import { BOOLEAN_LATTICE, BOOLEAN_RING } from "./booleans.ts";
+import { BOOLEAN_ALGEBRA, BOOLEAN_CHOICE, BOOLEAN_LATTICE, BOOLEAN_RING } from "./booleans.ts";
+import { SIZE } from "./choice.ts";
 import { DOUBLE_ADD, DOUBLE_LATTICE } from "./doubles.ts";
 import { integersMod, primeField } from "./integers-mod.ts";
 import { LAW_NAMES, LAWS } from "./laws.ts";
@@ -78,6 +79,9 @@ export const CATALOG: readonly AnyStructure[] = [
   primeField(7n),
   BOOLEAN_RING,
   BOOLEAN_LATTICE,
+  BOOLEAN_ALGEBRA,
+  BOOLEAN_CHOICE,
+  SIZE,
   DOUBLE_ADD,
   DOUBLE_LATTICE,
   INTEGER_RING,

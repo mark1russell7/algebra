@@ -8,7 +8,9 @@ import { structuralEquals, showValue, throughJson } from "./equality.ts";
 import { sharedOperations } from "./shared.ts";
 import type {
   Action,
+  BooleanAlgebra,
   BoundedLattice,
+  Choice,
   Codec,
   Field,
   Functor,
@@ -57,6 +59,8 @@ export interface LevelShapes<T> {
   readonly order: Order<T>;
   readonly lattice: Lattice<T>;
   readonly "bounded-lattice": BoundedLattice<T>;
+  readonly "boolean-algebra": BooleanAlgebra<T>;
+  readonly choice: Choice<T>;
   readonly "normal-subgroup": NormalSubgroup<T>;
   readonly ideal: Ideal<T>;
   readonly "structure-map": StructureMap<T, any>;
@@ -171,6 +175,16 @@ const caseOf = (sum: TaggedSum<any>, tag: string): TaggedSum<any>["cases"][strin
 
 const same = <T>(structure: { readonly carrier: { readonly equals: (a: T, b: T) => boolean } }, a: T, b: T): boolean =>
   structure.carrier.equals(a, b);
+
+/**
+ * This function tells if `found` is the nearest value to `a` on one side. It tests one other value `b` at a time. With
+ * no nearest value, no `b` is on that side.
+ */
+const isNearest = <T>(s: Choice<T>, a: T, found: T | undefined, b: T, before: (x: T, y: T) => boolean): boolean => {
+  const beyond = before(a, b) && !same(s, a, b);
+  if (found === undefined) return !beyond;
+  return s.carrier.contains(found) && before(a, found) && !same(s, a, found) && (!beyond || before(found, b));
+};
 
 /** The laws, by name. */
 export const LAWS: Readonly<Record<LawName, AnyLaw>> = {
@@ -407,6 +421,51 @@ export const LAWS: Readonly<Record<LawName, AnyLaw>> = {
       const join = s.join.op.apply;
       return same(s, meet(a, join(b, c)), join(meet(a, b), meet(a, c)));
     },
+  }),
+  complementClosed: law<"boolean-algebra", 1>({
+    name: "complementClosed",
+    level: "boolean-algebra",
+    arity: 1,
+    statement: "¬a is in the carrier",
+    preservedByProduct: true,
+    preservedByQuotient: false,
+    check: (s, [a]) => s.carrier.contains(s.complement.apply(a)),
+  }),
+  complementMeets: law<"boolean-algebra", 1>({
+    name: "complementMeets",
+    level: "boolean-algebra",
+    arity: 1,
+    statement: "a ∧ ¬a = ⊥",
+    preservedByProduct: true,
+    preservedByQuotient: false,
+    check: (s, [a]) => same(s, s.meet.op.apply(a, s.complement.apply(a)), s.join.identity.value),
+  }),
+  complementJoins: law<"boolean-algebra", 1>({
+    name: "complementJoins",
+    level: "boolean-algebra",
+    arity: 1,
+    statement: "a ∨ ¬a = ⊤",
+    preservedByProduct: true,
+    preservedByQuotient: false,
+    check: (s, [a]) => same(s, s.join.op.apply(a, s.complement.apply(a)), s.meet.identity.value),
+  }),
+  nextCovers: law<"choice", 2>({
+    name: "nextCovers",
+    level: "choice",
+    arity: 2,
+    statement: "next(a) is the least value above a, and only the last value has none",
+    preservedByProduct: false,
+    preservedByQuotient: false,
+    check: (s, [a, b]) => isNearest(s, a, s.next.apply(a), b, s.leq.apply),
+  }),
+  previousCovers: law<"choice", 2>({
+    name: "previousCovers",
+    level: "choice",
+    arity: 2,
+    statement: "previous(a) is the greatest value below a, and only the first value has none",
+    preservedByProduct: false,
+    preservedByQuotient: false,
+    check: (s, [a, b]) => isNearest(s, a, s.previous.apply(a), b, (x, y) => s.leq.apply(y, x)),
   }),
   reduceSettles: law<"normal-subgroup", 1>({
     name: "reduceSettles",

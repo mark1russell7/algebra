@@ -112,6 +112,8 @@ Each level adds to the level below. The types state this, so a `Group<T>` is ass
 | `order` | a relation that is reflexive, antisymmetric and transitive |
 | `lattice` | a meet and a join: semigroups that agree with the order |
 | `bounded-lattice` | an identity for the meet and for the join |
+| `boolean-algebra` | a complement for each value, and distributivity |
+| `choice` | a finite list with a name for each value, a total order, the next value and the value before |
 | `structure-map` | a source, a target and a map between their carriers. It claims or refutes each law of a homomorphism |
 | `homomorphism` | the map keeps each operation, identity, inverse and order that the source and the target share |
 | `codec` | the way to JSON and back, with the values that the decoder refuses |
@@ -133,7 +135,8 @@ The document [The form of a type library](https://github.com/mark1russell7/algeb
 | --- | --- | --- |
 | The rationals | `RATIONAL_FIELD`, `RATIONAL_LATTICE` (no top, no bottom), `RATIONAL_TEXT` (a codec) | exact |
 | The integers modulo `n` | `integersMod(n)` (a ring), `primeField(p)` (a field) | exact |
-| The booleans | `BOOLEAN_RING`, `BOOLEAN_LATTICE`, `BOOLEAN_JSON` (a codec) | exact |
+| The booleans | `BOOLEAN_RING`, `BOOLEAN_LATTICE`, `BOOLEAN_ALGEBRA`, `BOOLEAN_CHOICE` (a finite set), `BOOLEAN_JSON` (a codec) | exact |
+| Lists of names | `SIZE` (small, medium, large) | exact |
 | The integers | `INTEGER_RING`, `INTEGER_LATTICE` (no top, no bottom), `INTEGER_TEXT` (a codec) | exact |
 | The doubles | `DOUBLE_ADD`, `DOUBLE_MIN`, `DOUBLE_MAX`, `DOUBLE_LATTICE` | `Object.is` |
 | Maps, an action, a sum and a monad | `residueMap(n)`, `INTEGER_SCALING`, `OPTIONAL_INTEGER`, `INTEGER_LISTS` | exact |
@@ -205,6 +208,27 @@ match(value, { none: () => "none" }); // an error of the compiler: the case `som
 
 - `sumCodec(union, codecs)` takes one codec for each case. The JSON has the fields `tag` and `value`. The decoder refuses a tag with no case, and its error lists the cases.
 - `match` throws a `RangeError` for a tag with no function, also for the tag `constructor`, which each object inherits.
+
+## Finite sets
+
+`choice(name, names)` makes a finite set from a list of names, for example the options of a select field. The order is the order of the list. The type of a value is the union of the names.
+
+```ts
+import { choice } from "@mark1russell7/structures/catalog";
+
+const size = choice("size", ["small", "medium", "large"]);
+size.next.apply("small"); // "medium"
+size.previous.apply("small"); // undefined
+size.names.decode.apply("huge"); // { tag: "err", error: '"huge" is not a name of size: small, medium, large' }
+```
+
+- The meet of two values is the first of the two in the list, and the join is the second.
+- The next value of the last value is `undefined`. The value before the first value is `undefined` too.
+- `finiteSet(name, [[name, value], …])` gives each name its own value. A value is a text, a boolean, a `bigint` or `null`.
+- An empty list, and a name or a value that is there two times, throw a `RangeError`.
+- A record of finite sets is a bounded lattice. It has no next value, because two lists have no one next pair.
+
+The booleans are one example: `BOOLEAN_CHOICE` has the names `false` and `true`. The first of two booleans is their and, and the second is their or. `BOOLEAN_ALGEBRA` adds the not, with its laws.
 
 ## Constructions
 

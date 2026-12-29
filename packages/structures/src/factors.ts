@@ -118,17 +118,19 @@ const ordered = (shape: Shape, factors: readonly Wide[], carrier: Carrier<Wide>)
   if (!all(factors, "meet")) return order;
   const meet = oneOperation(shape, each(factors, "meet"), carrier);
   const join = oneOperation(shape, each(factors, "join"), carrier);
+  const complemented = all(factors, "complement");
   return {
     ...order,
-    level: "identity" in meet && "identity" in join ? "bounded-lattice" : "lattice",
+    level: complemented ? "boolean-algebra" : "identity" in meet && "identity" in join ? "bounded-lattice" : "lattice",
     meet,
     join,
+    ...(complemented ? { complement: unary(shape, each(factors, "complement")) } : {}),
   };
 };
 
 /**
  * This function gives the structure that acts on each part of a value. It has the highest level that all factors
- * reach, without `field`: a pair with a zero side has no inverse.
+ * reach, without `field` and `choice`. A pair with a zero side has no inverse, and two lists have no one next value.
  *
  * @param shape - How a value holds its parts.
  * @param factors - The structures of the parts. There is at least one.
