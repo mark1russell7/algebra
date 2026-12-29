@@ -1083,7 +1083,7 @@ type ReadingFields = {
 type RecordOf<F extends Fields> = { readonly [K in keyof F]: ValueOf<F[K]>; };
 
 ### ./catalog#RecordStructure
-type RecordStructure<F extends Fields> = [keyof F] extends [never] ? never : WhenAll<F, Order<any>, OrderOf<F, RecordOf<F>>, WhenAll<F, Ring<any>, RingOf<F, RecordOf<F>>, WhenAll<F, Codec<any>, Codec<RecordOf<F>>, WhenAll<F, Magma<any>, OneOperationOf<F, RecordOf<F>>, never>>>>;
+type RecordStructure<F extends Fields> = [keyof F] extends [never] ? AnyStructure : WhenAll<F, Order<any>, OrderOf<F, RecordOf<F>>, WhenAll<F, Ring<any>, RingOf<F, RecordOf<F>>, WhenAll<F, Codec<any>, Codec<RecordOf<F>>, WhenAll<F, Magma<any>, OneOperationOf<F, RecordOf<F>>, AnyStructure>>>>;
 
 ### ./catalog#RecordStructures
 type RecordStructures<F extends FieldTypes> = { readonly [Name in keyof F[keyof F]["structures"] & string]: RecordStructure<{ readonly [K in keyof F]: F[K]["structures"][Name]; }>; };

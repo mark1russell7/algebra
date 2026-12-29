@@ -38,7 +38,7 @@ import {
   sum,
   sumCodec,
 } from "./catalog-entry.ts";
-import type { AnyStructure, BoundedLattice, Codec, Commutative, Fields, Group, Lattice, LawName, Lens, Magma, Monoid, Order, Ring, Semigroup, Tagged, TaggedSum, UnitalMagma } from "./catalog-entry.ts";
+import type { AnyStructure, BoundedLattice, Codec, Commutative, Fields, FieldTypes, Group, Lattice, LawName, Lens, Magma, Monoid, Order, Ring, Semigroup, Tagged, TaggedSum, UnitalMagma } from "./catalog-entry.ts";
 
 const failures = (structure: AnyStructure): readonly string[] =>
   checkClaims(structure)
@@ -116,12 +116,19 @@ describe("the level of a record", () => {
 
   it("of fields that come from data has no known level in the types", () => {
     const fromData: Fields = { x: INTEGER_ADD };
+    const structure = record("r", fromData);
+    expectTypeOf(structure).toEqualTypeOf<AnyStructure>();
     // @ts-expect-error the levels of the fields are not known
-    expect(record("r", fromData).inverse).toBeDefined();
+    expect(structure.inverse).toBeDefined();
+    // @ts-expect-error the compiler does not take the record for a group
+    const wrong: Group<{ readonly x: bigint }> = structure;
+    expect(wrong.level).toBe("group");
+    const types: FieldTypes = { x: { domain: INTEGERS, structures: { add: INTEGER_ADD } } };
+    expectTypeOf(recordType("r", types).structures["add"]).toEqualTypeOf<AnyStructure | undefined>();
   });
 
   it("refuses fields of two families, and a record with no field", () => {
-    expectTypeOf(() => record("r", { x: RATIONAL_ORDER, y: RATIONAL_ADD })).returns.toBeNever();
+    expectTypeOf(() => record("r", { x: RATIONAL_ORDER, y: RATIONAL_ADD })).returns.toEqualTypeOf<AnyStructure>();
     expect(() => record("r", { x: RATIONAL_ORDER, y: RATIONAL_ADD })).toThrow("no record r of x (order) and y (group)");
     expect(() => record("r", { x: RATIONAL_TEXT, y: RATIONAL_ADD })).toThrow(TypeError);
     expect(() => record("r", {})).toThrow(RangeError);

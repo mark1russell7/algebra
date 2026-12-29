@@ -189,7 +189,7 @@ record("reading", { count: INTEGER_ADD, final: BOOLEAN_AND }).inverse; // an err
 - Its field `lenses` has one lens for each field. A lens reads the field with `get` and makes a changed record with `set`. It obeys the three laws of a lens, and the old record keeps its values.
 - A record of codecs is a codec. The JSON has one entry for each field. The decoder refuses a missing field, a field too many and a wrong value.
 - A field can have the name `__proto__` or `constructor`. It goes to JSON and back as each other field does.
-- A record of fields of two families, for example an order and a group, throws a `TypeError`. Its type is `never`.
+- A record of fields of two families, for example an order and a group, throws a `TypeError`. Its type is `AnyStructure`, so the compiler refuses each operation of the result.
 - A record type is the type of a field too, so records nest.
 
 `READING` is one complete record type. Its fields share a lattice and a codec. One field has no add, so the record has none.

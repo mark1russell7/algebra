@@ -73,16 +73,21 @@ type OrderOf<F extends Fields, R> = WhenAll<
 type RingOf<F extends Fields, R> = WhenAll<F, CommutativeRing<any>, CommutativeRing<R>, Ring<R>>;
 
 /**
- * The structure of a record: the highest level that each field has. The type is `never` for a record with no field, and
- * for fields of two families.
+ * The structure of a record: the highest level that each field has. The type is `AnyStructure` when the types of the
+ * fields do not tell one family, for example for fields that come from data. The compiler then refuses each operation.
  */
 export type RecordStructure<F extends Fields> = [keyof F] extends [never]
-  ? never
+  ? AnyStructure
   : WhenAll<
       F,
       Order<any>,
       OrderOf<F, RecordOf<F>>,
-      WhenAll<F, Ring<any>, RingOf<F, RecordOf<F>>, WhenAll<F, Codec<any>, Codec<RecordOf<F>>, WhenAll<F, Magma<any>, OneOperationOf<F, RecordOf<F>>, never>>>
+      WhenAll<
+        F,
+        Ring<any>,
+        RingOf<F, RecordOf<F>>,
+        WhenAll<F, Codec<any>, Codec<RecordOf<F>>, WhenAll<F, Magma<any>, OneOperationOf<F, RecordOf<F>>, AnyStructure>>
+      >
     >;
 
 /** A name that needs no quotes in the text of a record. */
