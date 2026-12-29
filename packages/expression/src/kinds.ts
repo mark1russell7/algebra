@@ -29,7 +29,7 @@ import { staticNode, staticNum, staticVar } from "./static-bound.ts";
 import type { StaticBound, StaticCell } from "./static-bound.ts";
 import { combine, numSummary, varSummary } from "./summary.ts";
 import type { KindName, NodeData, Summary } from "./summary.ts";
-import { flatten, tapeNode, tapeNum, tapeOf, tapeVar } from "./tape.ts";
+import { plainOf, flatten, tapeNode, tapeNum, tapeOf, tapeVar } from "./tape.ts";
 import type { Tape, TapeTree } from "./tape.ts";
 
 /** The verb that gives the summary of a node. */
@@ -308,16 +308,81 @@ function closureFunction(doc: Document, options: CompileFloatOptions, summary: R
   });
 }
 
+/** The options of `compileTape`. */
+export interface CompileTapeOptions extends CompileFloatOptions {
+  /**
+   * The bound of the error of each result. The default is `true`. With `false`, the compiled function is a
+   * `PlainFunction`: it gives only the value, and it does no work for a bound.
+   */
+  readonly bounds?: boolean;
+}
+
+/**
+ * A document compiled with the bound off. A result is a float value that states no error. For a claim about the error, use
+ * `compileTape` with the bound on at the point, or `staticBound` one time for a box of points.
+ */
+export interface PlainFunction {
+  /** The names of the variables, in the order of the values of `evaluate`. */
+  readonly variables: readonly string[];
+  readonly engine: "tape";
+  /** The mark of a function with no bound. */
+  readonly bounds: false;
+  /**
+   * This function gives the float value at one point. It is the value of `compileFloat`.
+   *
+   * @param values - The value of each variable, in the order of `variables`.
+   * @returns The value, with no bound of its error.
+   */
+  evaluate(values: ArrayLike<number>): number;
+  /**
+   * This function gives the float value at many points. It operates one instruction over a block of points before the next
+   * instruction, so it is the form for a list of records.
+   *
+   * @param columns - One column for each variable, in the order of `variables`. A column has the values of its variable.
+   * @param out - The array of the results. Its length is the count of the points.
+   * @returns The array `out`.
+   */
+  evaluateColumns(columns: readonly Float64Array[], out: Float64Array): Float64Array;
+}
+
 /**
  * This function compiles a document one time into a flat tape of float instructions, with the verb `tape` of coeval.
  * One loop operates the tape. Each call gives the value and the bound of `compileFloat`, with no closure for a node.
  *
  * @param doc - The document. Use `documentSchema` to check a document from outside.
- * @param options - The order of the variables.
+ * @param options - The order of the variables, and the option that sets the bound off.
  * @returns The compiled function, or the error of coeval.
  */
-export function compileTape(doc: Document, options: CompileFloatOptions = {}): Result<FloatFunction> {
-  return tapeFunction(doc, options, summarize(doc));
+export function compileTape(doc: Document, options?: CompileTapeOptions & { readonly bounds?: true }): Result<FloatFunction>;
+export function compileTape(doc: Document, options: CompileTapeOptions & { readonly bounds: false }): Result<PlainFunction>;
+export function compileTape(doc: Document, options: CompileTapeOptions = {}): Result<FloatFunction> | Result<PlainFunction> {
+  return options.bounds === false ? plainFunction(doc, options) : tapeFunction(doc, options, summarize(doc));
+}
+
+/** This function gives the tape of a document with the bound off. */
+function plainFunction(doc: Document, options: CompileFloatOptions): Result<PlainFunction> {
+  const made = compileWith<TapeTree>(TAPE, doc, options);
+  if (!made.ok) return made;
+  const { variables, root } = made.value;
+  const { one, columns: over } = plainOf(root);
+  return ok({
+    variables,
+    engine: "tape",
+    bounds: false,
+    evaluate(values) {
+      checkCount(values, variables.length);
+      return one(values);
+    },
+    evaluateColumns(columns, out) {
+      checkCount(columns, variables.length);
+      for (const [i, name] of variables.entries()) {
+        const length = (columns[i] as Float64Array).length;
+        if (length < out.length) throw new RangeError(`The column of ${name} has ${length} values, and the call needs ${out.length}.`);
+      }
+      over(columns, out);
+      return out;
+    },
+  });
 }
 
 /** The tape of a document as data, with the order of its variables. */
