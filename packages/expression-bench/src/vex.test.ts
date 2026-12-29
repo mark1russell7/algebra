@@ -169,6 +169,8 @@ describe("the command", () => {
     const out = path.join(folder, "run");
     const result = start("--out", out, "--families", "vex", "--cases", "vex/s1", "--pairs", "vc,vb", "--rounds", "2", "--ms", "0.1");
     expect(result.stderr).toContain("processes");
+    // A run with an error writes no report, and its reason is in stderr.
+    expect(fs.existsSync(path.join(out, "report.json")), result.stderr).toBe(true);
     // The verdict of a run this small is noise, so the test reads only the form.
     const made = JSON.parse(fs.readFileSync(path.join(out, "report.json"), "utf8")) as VexReport;
     expect(Object.keys(made.pairs)).toEqual(["vc", "vb"]);
