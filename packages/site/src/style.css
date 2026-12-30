@@ -80,7 +80,7 @@
 }
 
 html {
-  scroll-padding-top: 64px;
+  scroll-padding-top: 16px;
 }
 
 body {
@@ -163,28 +163,12 @@ h4 {
   color: var(--muted);
 }
 
-/* The top bar. */
-.top {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
-}
-
-.top-row {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  min-height: 52px;
-  flex-wrap: wrap;
-}
-
+/* The links to the parts of the page. */
 .links {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
+  margin-bottom: 18px;
   font-size: 0.92rem;
 }
 
@@ -1354,12 +1338,6 @@ button:disabled {
 
   .legend .hint {
     margin-left: 0;
-  }
-
-  .top-row {
-    gap: 6px 16px;
-    padding-top: 8px;
-    padding-bottom: 8px;
   }
 
   .links {
