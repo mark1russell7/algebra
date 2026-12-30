@@ -7,6 +7,9 @@
   --ink: #141a2a;
   --muted: #566074;
   --line: #dde1e8;
+  /* The shared site bar (site-bar in .github/site.json) has the colors of the page, in both themes */
+  --site-bar-bg: var(--bg);
+  --site-bar-rule: var(--line);
   --accent: #23336b;
   --focus: #2a78d6;
   --good: #1f7a4d;
@@ -176,13 +179,6 @@ h4 {
   gap: 24px;
   min-height: 52px;
   flex-wrap: wrap;
-}
-
-.wordmark {
-  font: italic 600 1.55rem/1 var(--serif);
-  color: var(--ink);
-  text-decoration: none;
-  letter-spacing: 0.01em;
 }
 
 .links {
