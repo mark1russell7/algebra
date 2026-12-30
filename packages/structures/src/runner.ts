@@ -43,7 +43,7 @@ export interface LawReport<Name extends string = LawName> {
 }
 
 /** This function gives all tuples with one value of each list, in lexicographic order. */
-function* allTuples<T>(lists: readonly (readonly T[])[]): Generator<readonly T[]> {
+export function* allTuples<T>(lists: readonly (readonly T[])[]): Generator<readonly T[]> {
   const [first, ...rest] = lists;
   if (first === undefined) {
     yield [];

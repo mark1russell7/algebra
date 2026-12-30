@@ -5,20 +5,22 @@
  * @packageDocumentation
  */
 import { ONE, ZERO, fromNumber } from "@mark1russell7/rational";
-import { BOOLEAN_LATTICE, BOOLEAN_RING } from "./booleans.ts";
+import { BOOLEAN_ALGEBRA, BOOLEAN_CHOICE, BOOLEAN_LATTICE, BOOLEAN_RING } from "./booleans.ts";
+import { SIZE } from "./choice.ts";
 import { DOUBLE_ADD, DOUBLE_LATTICE } from "./doubles.ts";
 import { integersMod, primeField } from "./integers-mod.ts";
 import { LAW_NAMES, LAWS } from "./laws.ts";
 import { fieldOf, inputsOf, operationFields, partsOf } from "./levels.ts";
 import { extendFinite, extendRationals } from "./extension.ts";
 import type { RootExtension } from "./extension.ts";
-import { INTEGER_LISTS, OPTIONAL_INTEGER } from "./containers.ts";
+import { INTEGER_LISTS, OPTIONAL_INTEGER, OPTIONAL_INTEGER_JSON } from "./containers.ts";
 import { INTEGER_LATTICE, INTEGER_RING } from "./integers.ts";
 import { INTEGER_SCALING, residueMap } from "./maps.ts";
 import { alternatingSubgroup, symmetricGroup } from "./permutations.ts";
 import { polynomial, polynomialRing } from "./polynomial-ring.ts";
 import { integerIdeal, quotientGroup, quotientRing, RATIONALS_MOD_INTEGERS } from "./quotient.ts";
 import { RATIONAL_FIELD, RATIONAL_LATTICE } from "./rationals.ts";
+import { READING } from "./record.ts";
 import type { AnyStructure, Constant, Construction, Evidence, LawName, Level, TaggedSum, Unary } from "./structure.ts";
 
 /** One operation, as text. */
@@ -77,6 +79,9 @@ export const CATALOG: readonly AnyStructure[] = [
   primeField(7n),
   BOOLEAN_RING,
   BOOLEAN_LATTICE,
+  BOOLEAN_ALGEBRA,
+  BOOLEAN_CHOICE,
+  SIZE,
   DOUBLE_ADD,
   DOUBLE_LATTICE,
   INTEGER_RING,
@@ -94,6 +99,10 @@ export const CATALOG: readonly AnyStructure[] = [
   residueMap(6n),
   INTEGER_SCALING,
   OPTIONAL_INTEGER,
+  OPTIONAL_INTEGER_JSON,
+  READING.structures.lattice,
+  READING.structures.json,
+  READING.lenses.value,
   INTEGER_LISTS,
 ];
 

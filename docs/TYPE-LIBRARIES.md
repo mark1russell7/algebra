@@ -27,11 +27,14 @@ A level is the name of a kind of structure. The type of each level is an interfa
 | Level | Fields | Laws |
 | --- | --- | --- |
 | `magma` to `bounded-lattice` | the operations of one carrier | the laws in the README of `@mark1russell7/structures` |
+| `boolean-algebra` | the fields of a `bounded-lattice`, and `complement` | the meet of a value and its complement is the bottom, and their join is the top |
+| `choice` | the fields of a `bounded-lattice`, and `next`, `previous`, `names` | `next` gives the nearest value above, and `previous` gives the nearest value below |
 | `codec` | `encode`, `decode`, `foreign` | the result of `encode` is JSON, `decode` gives the value back, and `decode` refuses each foreign value |
 | `homomorphism` | `source`, `target`, `map` | the map keeps each operation, identity, inverse and order that the two structures share |
 | `structure-map` | the same fields | the map stays in the target. It claims or refutes each other law of a homomorphism |
 | `action` | `actor`, `act`, `over` | the identity does nothing, and two steps are one step of the product. With `over`, the action keeps the add |
 | `sum` | `cases`, `tagOf` | each value has the tag of its case, and a case gives its value back |
+| `lens` | `focus`, `get`, `set` | a changed part reads back, an unchanged part changes nothing, and the last of two changes stays |
 | `functor` | `map`, `functions` | `map` keeps the identity and the composition |
 | `monad` | `of`, `flatMap`, `element`, `arrows` | the two unit laws, the associative law, and `map` agrees with `flatMap` |
 
