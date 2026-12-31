@@ -16,11 +16,11 @@
     "@mark1russell7/coeval": "^0.40.0",
     "@mark1russell7/expression": "workspace:*",
     "@mark1russell7/predicates": "workspace:*",
-    "@mark1russell7/text": "^0.0.52",
+    "@mark1russell7/text": "^0.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^8.0.0",
+    "@mark1russell7/cue": "^9.0.0",
     "@types/node": "^26.6.5",
     "@vitest/coverage-v8": "^5.0.3",
     "typescript": "^7.0.2",
