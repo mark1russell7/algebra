@@ -36,6 +36,34 @@ orient2dShiftedSign: .#orient2dShiftedSign
 orient2dSign: .#orient2dSign
 rayEdge: .#rayEdge
 
+## Names: form 2
+
+## Private declarations
+
+### ~#add
+declare function add(x: Dyadic, y: Dyadic): Dyadic;
+
+### ~#compare
+declare function compare(x: Dyadic, y: Dyadic): -1 | 0 | 1;
+
+### ~#compareBound
+declare function compareBound(bound: number, x: Dyadic): -1 | 0 | 1;
+
+### ~#fromFloat
+declare function fromFloat(x: number): Dyadic;
+
+### ~#mul
+declare function mul(x: Dyadic, y: Dyadic): Dyadic;
+
+### ~#neg
+declare function neg(x: Dyadic): Dyadic;
+
+### ~#sign
+declare function sign(x: Dyadic): -1 | 0 | 1;
+
+### ~#sub
+declare function sub(x: Dyadic, y: Dyadic): Dyadic;
+
 ## Declarations
 
 ### .#Dyadic

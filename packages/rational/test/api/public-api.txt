@@ -52,6 +52,14 @@ RATIONAL_TEXT: ./structure#RATIONAL_TEXT
 RATIONAL_UNITS: ./structure#RATIONAL_UNITS
 TYPES: ./structure#TYPES
 
+## Names: form 2
+
+Decoded: @mark1russell7/integer/structure#Decoded
+Draw: @mark1russell7/integer/structure#Draw
+INTEGERS: @mark1russell7/integer/structure#INTEGERS
+INTEGER_LATTICE: @mark1russell7/integer/structure#INTEGER_LATTICE
+INTEGER_RING: @mark1russell7/integer/structure#INTEGER_RING
+
 ## Declarations
 
 ### .#ONE

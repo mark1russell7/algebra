@@ -77,6 +77,8 @@ INTEGER_RING: ./structure#INTEGER_RING
 INTEGER_TEXT: ./structure#INTEGER_TEXT
 TYPES: ./structure#TYPES
 
+## Names: form 2
+
 ## Declarations
 
 ### .#Bezout

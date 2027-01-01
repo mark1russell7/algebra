@@ -41,6 +41,151 @@ RATIONAL_TO_INTERVAL_MUL: ./structure#RATIONAL_TO_INTERVAL_MUL
 TYPES: ./structure#TYPES
 enclose: ./structure#enclose
 
+## Names: form 2
+
+Decoded: @mark1russell7/integer/structure#Decoded
+Draw: @mark1russell7/integer/structure#Draw
+RATIONALS: @mark1russell7/rational/structure#RATIONALS
+RATIONAL_ADD: @mark1russell7/rational/structure#RATIONAL_ADD
+RATIONAL_LATTICE: @mark1russell7/rational/structure#RATIONAL_LATTICE
+RATIONAL_MUL: @mark1russell7/rational/structure#RATIONAL_MUL
+Rational: @mark1russell7/rational#Rational
+add in ./structure#INTERVAL_ADD: ~2#add
+add in .:ball#ball_d_exports: ~#add
+add in .:interval#interval_d_exports: ~2#add
+div in .:ball#ball_d_exports: ~#div
+div in .:interval#interval_d_exports: ~2#div
+eq in .:ball#ball_d_exports: ~#eq
+eq in .:interval#interval_d_exports: ~2#eq
+le in .:ball#ball_d_exports: ~#le
+le in .:interval#interval_d_exports: ~2#le
+lt in .:ball#ball_d_exports: ~#lt
+lt in .:interval#interval_d_exports: ~2#lt
+max in ./structure#INTERVAL_MAX: ~2#max
+max in .:ball#ball_d_exports: ~#max
+max in .:interval#interval_d_exports: ~2#max
+min in ./structure#INTERVAL_MIN: ~2#min
+min in .:ball#ball_d_exports: ~#min
+min in .:interval#interval_d_exports: ~2#min
+mul in ./structure#INTERVAL_MUL: ~2#mul
+mul in .:ball#ball_d_exports: ~#mul
+mul in .:interval#interval_d_exports: ~2#mul
+neg in .:ball#ball_d_exports: ~#neg
+neg in .:interval#interval_d_exports: ~2#neg
+pow in .:ball#ball_d_exports: ~#pow
+pow in .:interval#interval_d_exports: ~2#pow
+root in .:ball#ball_d_exports: ~#root
+root in .:interval#interval_d_exports: ~2#root
+sub in .:ball#ball_d_exports: ~#sub
+sub in .:interval#interval_d_exports: ~2#sub
+
+## Private declarations
+
+### ~#NO_CLAIM
+declare const NO_CLAIM: Ball;
+
+### ~#add
+declare function add(x: Ball, y: Ball): Ball;
+
+### ~#ball
+declare function ball(mid: number, rad?: number): Ball;
+
+### ~#claim
+declare function claim(m: number, r: number): number;
+
+### ~#div
+declare function div(x: Ball, y: Ball): Ball;
+
+### ~#eq
+declare function eq(x: Ball, y: Ball): Ball;
+
+### ~#extremeRadius
+declare function extremeRadius(sign: 1 | -1, a: number, ra: number, b: number, rb: number): number;
+
+### ~#fromInterval
+declare function fromInterval(x: Interval): Ball;
+
+### ~#le
+declare function le(x: Ball, y: Ball): Ball;
+
+### ~#lt
+declare function lt(x: Ball, y: Ball): Ball;
+
+### ~#max
+declare function max(x: Ball, y: Ball): Ball;
+
+### ~#min
+declare function min(x: Ball, y: Ball): Ball;
+
+### ~#mul
+declare function mul(x: Ball, y: Ball): Ball;
+
+### ~#neg
+declare function neg(x: Ball): Ball;
+
+### ~#pow
+declare function pow(x: Ball, n: number): Ball;
+
+### ~#productRadius
+declare function productRadius(m: number, a: number, ra: number, b: number, rb: number): number;
+
+### ~#quotientRadius
+declare function quotientRadius(q: number, a: number, ra: number, b: number, rb: number): number;
+
+### ~#root
+declare function root(x: Ball, k: number): Ball;
+
+### ~#rootRadius
+declare function rootRadius(v: number, r: number, rr: number, k: number): number;
+
+### ~#roundingBound
+declare function roundingBound(e: number, m: number): number;
+
+### ~#sub
+declare function sub(x: Ball, y: Ball): Ball;
+
+### ~#sumRadius
+declare function sumRadius(m: number, a: number, ra: number, b: number, rb: number): number;
+
+### ~#toInterval
+declare function toInterval(x: Ball): Interval;
+
+### ~2#add
+export declare function add(x: Interval, y: Interval): Interval;
+
+### ~2#div
+declare function div(x: Interval, y: Interval): Interval;
+
+### ~2#eq
+declare function eq(x: Interval, y: Interval): Interval;
+
+### ~2#le
+declare function le(x: Interval, y: Interval): Interval;
+
+### ~2#lt
+declare function lt(x: Interval, y: Interval): Interval;
+
+### ~2#max
+export declare function max(x: Interval, y: Interval): Interval;
+
+### ~2#min
+export declare function min(x: Interval, y: Interval): Interval;
+
+### ~2#mul
+export declare function mul(x: Interval, y: Interval): Interval;
+
+### ~2#neg
+declare function neg(x: Interval): Interval;
+
+### ~2#pow
+declare function pow(x: Interval, n: number): Interval;
+
+### ~2#root
+declare function root(x: Interval, k: number): Interval;
+
+### ~2#sub
+declare function sub(x: Interval, y: Interval): Interval;
+
 ## Declarations
 
 ### .#Ball
