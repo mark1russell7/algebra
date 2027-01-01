@@ -56,10 +56,14 @@ The family `vex` compares the shared evaluator with the compiler of Vex. It is t
 | Pair | The arm against the module of Vex | Bound | Limit |
 | --- | --- | --- | --- |
 | `vw` | `written`: the written function | Off | 1.1 |
+| `ve` | `emitted`: the code of `emitTape` with `bounds: false` | Off | 1.1 |
 | `vp` | `plain`: `compileTape` with `bounds: false`, one call for each record | Off | 1.1 |
 | `vc` | `columns`: `compileTape` with `bounds: false`, one call for all the records | Off | 1.1 |
 | `vb` | `bound`: the written function with a bound | On | None |
+| `vg` | `emittedBound`: the code of `emitTape` | On | None |
 | `vt` | `tape`: `compileTape` | On | None |
+
+The code of `ve` and `vg` gives the error value of Vex for a result that is not finite. Thus it can go in a module of Vex. `src/vex-random.test.ts` compares it with the module of Vex on random programs and special values.
 
 The claim with the bound off is no more time than Vex. The limit 1.1 adds a margin of 10 percent for the noise. With the bound on, the report gives only the ratio.
 
@@ -90,9 +94,22 @@ A count comes from the source of the module and from the code of the tape. It is
 - The tape computes an equal part one time. With `bounds: false`, it computes no bound and makes no result object.
 - The form over columns has no loads. It selects the operation of an instruction one time for each block of 128 records, and not one time for each record.
 
+The code of `emitTape` has the instructions of the tape. A check of the last operation that keeps a value that is not finite is sufficient, so the code has fewer checks. A test holds this table too.
+
+| Formula | Vex: finite checks | Code of `emitTape`: operations | Code of `emitTape`: finite checks |
+| --- | --- | --- | --- |
+| the amount due of an invoice line | 3 | 3 | 1 |
+| the closing balance of a loan month | 4 | 4 | 1 |
+| one step of heat at a cell | 9 | 9 | 1 |
+| the push between two nodes | 11 | 8 | 2 |
+| the distance of two points | 8 | 6 | 1 |
+| the cross product of an edge | 3 | 3 | 1 |
+| the part of an edge in a centroid | 7 | 7 | 2 |
+| the area that two boxes share | 13 | 13 | 7 |
+
 ### The limits of the family
 
-- A module of Vex examines each operation, because Vex gives an error value for a result that is not finite. The arms with the bound off do not do this. Thus `vw`, `vp` and `vc` include the cost of that check in the base only.
+- A module of Vex examines each operation, because Vex gives an error value for a result that is not finite. The arms `ve` and `vg` do this too. The other arms do not. Thus `vw`, `vp`, `vc`, `vb` and `vt` include the cost of that check in the base only.
 - The kinds of an expression have no axis, list or loop. Thus the bench covers scalar formulas, and not a sum over the records.
 
 ## Start it
@@ -104,6 +121,8 @@ gh workflow run bench-expression.yml -R mark1russell7/algebra --ref main
 ```
 
 For the formulas of Vex, add `-f families=vex -f pairs=vw,vp,vc,vb,vt -f rounds=28`. That run has 7 arms, and 28 is a multiple of 7, so each arm has each position the same number of times.
+
+For the code of `emitTape`, add `-f families=vex -f pairs=ve,vg,vc -f rounds=30`. That run has 5 arms. No kept run has `ve` and `vg` yet.
 
 The artifact `a12-bench` has `records-<pair>.jsonl`, `meta.jsonl`, `written.mjs`, `machine.txt`, `report.json` and `report.md`. The workflow keeps it for 90 days.
 

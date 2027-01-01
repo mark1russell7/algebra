@@ -9,7 +9,7 @@
  *
  * @packageDocumentation
  */
-import type { Expression } from "@mark1russell7/expression";
+import { BOUND_RULES as RULES, emitTape, type Expression } from "@mark1russell7/expression";
 
 /** The source that reads the variable at a position. */
 export type Read = (position: number) => string;
@@ -264,6 +264,9 @@ export function writtenModule(cases: readonly Written[]): string {
  * of each record. It also exports `boundOf(rootError)`, which gives a function of the records with the value and the
  * bound of each record.
  *
+ * The exports `emitted` and `emittedBoundOf(rules)` have the code that `emitTape` of the library prints. Each of them gives
+ * `VEX_ERROR` for a record with an operation whose result is not finite, as the module of Vex does.
+ *
  * The module also has the loaders of an evaluator of the library. Vex prints its reads of a field with the name of the
  * field, so a loader does too. `eachRecord(evaluate)` copies the fields of one record into one array for each call.
  * `overColumns(evaluateColumns)` copies the fields of all the records into columns, and operates them in one call.
@@ -275,6 +278,10 @@ export function recordModule(c: Written): string {
   const read: Read = (position) => `x${position}`;
   const fields = c.variables.map((name) => JSON.stringify(name));
   const loads = fields.map((name, i) => `  const x${i} = r[${name}];`).join("\n");
+  const emit = { variables: c.variables, read: (name: string): string => `r[${JSON.stringify(name)}]`, notFinite: "return VEX_ERROR;" };
+  const plain = emitTape(c.document, { ...emit, bounds: false });
+  const bound = emitTape(c.document, emit);
+  if (!plain.ok || !bound.ok) throw new RangeError(`The document of ${c.name} has no code.`);
   const test = ['typeof r !== "object"', "r === null", ...fields.map((name) => `typeof r[${name}] !== "number"`)].join(" || ");
   return [
     `// The code of ${c.name} over records. src/source.ts of @algebra/expression-bench writes this file.`,
@@ -292,6 +299,23 @@ export function recordModule(c: Written): string {
     "  for (let i = 0; i < records.length; i++) out[i] = valueOf(records[i]);",
     "  return out;",
     "}",
+    "export const VEX_ERROR = Object.freeze({ vexError: true });",
+    `function emittedValueOf(r) {\n  ${plain.value.statements.join("\n  ")}\n  return ${plain.value.value};\n}`,
+    "export function emitted(records) {",
+    "  check(records);",
+    "  const out = new Array(records.length);",
+    "  for (let i = 0; i < records.length; i++) out[i] = emittedValueOf(records[i]);",
+    "  return out;",
+    "}",
+    `export const emittedBoundOf = ({ ${RULES.join(", ")} }) => {`,
+    `function of(r) {\n  ${bound.value.statements.join("\n  ")}\n  return { value: ${bound.value.value}, error: ${bound.value.error} };\n}`,
+    "  return (records) => {",
+    "    check(records);",
+    "    const out = new Array(records.length);",
+    "    for (let i = 0; i < records.length; i++) out[i] = of(records[i]);",
+    "    return out;",
+    "  };",
+    "};",
     "export const boundOf = (rootError) => {",
     `function boundedOf(r) {\n${loads}\n${boundBody(c.document, c.variables, read)}\n}`,
     "  return (records) => {",

@@ -17,7 +17,10 @@ describe("the kept run of the family vex", () => {
   const aa = records("aa");
 
   it("gives the same verdicts from its raw records", () => {
-    for (const pair of PLAIN_PAIRS) {
+    // The run is older than the pair ve.
+    const pairs = PLAIN_PAIRS.filter((pair) => kept.pairs[pair] !== undefined);
+    expect(pairs).toEqual(["vw", "vp", "vc"]);
+    for (const pair of pairs) {
       const made = report(records(pair), aa, VEX_LIMIT);
       expect(JSON.parse(JSON.stringify(made)), pair).toEqual(kept.pairs[pair]);
     }
