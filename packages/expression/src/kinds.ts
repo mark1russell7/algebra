@@ -266,14 +266,19 @@ function checkCount(values: ArrayLike<unknown>, count: number): void {
 
 /**
  * This function compiles a document one time for float evaluation. Each call gives a value and a bound of its error. A
- * result is not a value alone at any time. A document with more than `TAPE_ABOVE` nodes gets the tape, and a smaller
- * document gets the closures. The two forms give the same value and the same bound.
+ * document with more than `TAPE_ABOVE` nodes gets the tape, and a smaller document gets the closures. The two forms give
+ * the same value and the same bound.
+ *
+ * With `bounds: false`, a result is a value alone, and its type has no field `error`. That form is a tape for each size.
  *
  * @param doc - The document. Use `documentSchema` to check a document from outside.
- * @param options - The order of the variables.
+ * @param options - The order of the variables, and the option that sets the bound off.
  * @returns The compiled function, or the error of coeval.
  */
-export function compileFloat(doc: Document, options: CompileFloatOptions = {}): Result<FloatFunction> {
+export function compileFloat(doc: Document, options?: CompileTapeOptions & { readonly bounds?: true }): Result<FloatFunction>;
+export function compileFloat(doc: Document, options: CompileTapeOptions & { readonly bounds: false }): Result<PlainFunction>;
+export function compileFloat(doc: Document, options: CompileTapeOptions = {}): Result<FloatFunction> | Result<PlainFunction> {
+  if (options.bounds === false) return plainFunction(doc, options);
   const summary = summarize(doc);
   if (!summary.ok) return summary;
   return nodesOf(summary.value) > TAPE_ABOVE ? tapeFunction(doc, options, summary) : closureFunction(doc, options, summary);
@@ -308,7 +313,7 @@ function closureFunction(doc: Document, options: CompileFloatOptions, summary: R
   });
 }
 
-/** The options of `compileTape`. */
+/** The options of `compileFloat` and `compileTape`. */
 export interface CompileTapeOptions extends CompileFloatOptions {
   /**
    * The bound of the error of each result. The default is `true`. With `false`, the compiled function is a
