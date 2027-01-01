@@ -289,6 +289,190 @@ sumCodec: ./catalog#sumCodec
 symmetricGroup: ./catalog#symmetricGroup
 withoutZero: ./catalog#withoutZero
 
+## Names: form 2
+
+BoundedLattice in .#booleanLattice: .#BoundedLattice
+BoundedLattice in .#numberLattice: .#BoundedLattice
+BoundedLattice in ./catalog#BOOLEAN_LATTICE: ./catalog#BoundedLattice
+BoundedLattice in ./catalog#BooleanAlgebra: ./catalog#BoundedLattice
+BoundedLattice in ./catalog#Choice: ./catalog#BoundedLattice
+BoundedLattice in ./catalog#DOUBLE_LATTICE: ./catalog#BoundedLattice
+BoundedLattice in ./catalog#LevelShapes: ./catalog#BoundedLattice
+BoundedLattice in ./catalog#ReadingFields: ./catalog#BoundedLattice
+BoundedLattice in ./catalog#product: ./catalog#BoundedLattice
+BoundedLattice in ./laws#checkBoundedLattice: .#BoundedLattice
+BoundedLattice in ~#OrderOf: ./catalog#BoundedLattice
+Decoded: @mark1russell7/integer/structure#Decoded
+Functor in .#Monad: .#Functor
+Functor in ./catalog#LevelShapes: ./catalog#Functor
+Functor in ./catalog#Monad: ./catalog#Functor
+Functor in ./catalog#Structure: ./catalog#Functor
+Functor in ./laws#checkFunctor: .#Functor
+Group in .#bigintSum: .#Group
+Group in .#sumMonoid: .#Group
+Group in .#xorGroup: .#Group
+Group in ./catalog#BOOLEAN_XOR: ./catalog#Group
+Group in ./catalog#Field: ./catalog#Group
+Group in ./catalog#INTEGER_ADD: ./catalog#Group
+Group in ./catalog#Ideal: ./catalog#Group
+Group in ./catalog#LevelShapes: ./catalog#Group
+Group in ./catalog#NormalSubgroup: ./catalog#Group
+Group in ./catalog#RATIONALS_MOD_INTEGERS: ./catalog#Group
+Group in ./catalog#RATIONAL_ADD: ./catalog#Group
+Group in ./catalog#RATIONAL_UNITS: ./catalog#Group
+Group in ./catalog#Ring: ./catalog#Group
+Group in ./catalog#alternatingSubgroup: ./catalog#Group
+Group in ./catalog#listedNormalSubgroup: ./catalog#Group
+Group in ./catalog#normalSubgroupOf: ./catalog#Group
+Group in ./catalog#product: ./catalog#Group
+Group in ./catalog#quotientGroup: ./catalog#Group
+Group in ./catalog#symmetricGroup: ./catalog#Group
+Group in ./laws#checkGroup: .#Group
+Group in ~#NumberField: ./catalog#Group
+Group in ~#OneOperationOf: ./catalog#Group
+Lattice in .#BoundedLattice: .#Lattice
+Lattice in .#latticeOfOrder: .#Lattice
+Lattice in .#sortedSetLattice: .#Lattice
+Lattice in ./catalog#BoundedLattice: ./catalog#Lattice
+Lattice in ./catalog#INTEGER_LATTICE: ./catalog#Lattice
+Lattice in ./catalog#LevelShapes: ./catalog#Lattice
+Lattice in ./catalog#RATIONAL_LATTICE: ./catalog#Lattice
+Lattice in ./catalog#product: ./catalog#Lattice
+Lattice in ./laws#checkLattice: .#Lattice
+Lattice in ~#NumberField: ./catalog#Lattice
+Lattice in ~#OrderOf: ./catalog#Lattice
+Monad in .#arrayMonad: .#Monad
+Monad in ./catalog#INTEGER_LISTS: ./catalog#Monad
+Monad in ./catalog#LevelShapes: ./catalog#Monad
+Monad in ./catalog#listMonad: ./catalog#Monad
+Monad in ./laws#checkMonad: .#Monad
+Monoid in .#Group: .#Monoid
+Monoid in .#allMonoid: .#Monoid
+Monoid in .#anyMonoid: .#Monoid
+Monoid in .#arrayMonoid: .#Monoid
+Monoid in .#bigintProduct: .#Monoid
+Monoid in .#dualMonoid: .#Monoid
+Monoid in .#fold: .#Monoid
+Monoid in .#foldMap: .#Monoid
+Monoid in .#maxMonoid: .#Monoid
+Monoid in .#minMonoid: .#Monoid
+Monoid in .#pairMonoid: .#Monoid
+Monoid in .#productMonoid: .#Monoid
+Monoid in .#recordMonoid: .#Monoid
+Monoid in .#sortedUnionMonoid: .#Monoid
+Monoid in .#stringMonoid: .#Monoid
+Monoid in .#structMonoid: .#Monoid
+Monoid in ./catalog#Action: ./catalog#Monoid
+Monoid in ./catalog#BOOLEAN_AND: ./catalog#Monoid
+Monoid in ./catalog#BOOLEAN_OR: ./catalog#Monoid
+Monoid in ./catalog#BoundedLattice: ./catalog#Monoid
+Monoid in ./catalog#CommutativeRing: ./catalog#Monoid
+Monoid in ./catalog#DOUBLE_MAX: ./catalog#Monoid
+Monoid in ./catalog#DOUBLE_MIN: ./catalog#Monoid
+Monoid in ./catalog#Field: ./catalog#Monoid
+Monoid in ./catalog#Group: ./catalog#Monoid
+Monoid in ./catalog#INTEGER_MUL: ./catalog#Monoid
+Monoid in ./catalog#LevelShapes: ./catalog#Monoid
+Monoid in ./catalog#RATIONAL_MUL: ./catalog#Monoid
+Monoid in ./catalog#Ring: ./catalog#Monoid
+Monoid in ./catalog#product: ./catalog#Monoid
+Monoid in ./laws#checkMonoid: .#Monoid
+Monoid in ~#OneOperationOf: ./catalog#Monoid
+Order in .#bigintOrder: .#Order
+Order in .#booleanOrder: .#Order
+Order in .#latticeOfOrder: .#Order
+Order in .#maxSemigroup: .#Order
+Order in .#minSemigroup: .#Order
+Order in .#numberOrder: .#Order
+Order in .#orderBy: .#Order
+Order in .#reverseOrder: .#Order
+Order in .#sortedSetLattice: .#Order
+Order in .#sortedUnionMonoid: .#Order
+Order in .#stringOrder: .#Order
+Order in .#thenOrder: .#Order
+Order in ./catalog#Lattice: ./catalog#Order
+Order in ./catalog#LevelShapes: ./catalog#Order
+Order in ./catalog#RATIONAL_ORDER: ./catalog#Order
+Order in ./catalog#RecordStructure: ./catalog#Order
+Order in ./catalog#Structure: ./catalog#Order
+Order in ./catalog#product: ./catalog#Order
+Order in ./laws#checkOrder: .#Order
+Order in ~#OrderOf: ./catalog#Order
+Random: @mark1russell7/rigor-generators#Random
+Random$1: @mark1russell7/rigor-generators#Random
+Rational: @mark1russell7/rational#Rational
+Semigroup in .#Monoid: .#Semigroup
+Semigroup in .#dualSemigroup: .#Semigroup
+Semigroup in .#firstSemigroup: .#Semigroup
+Semigroup in .#lastSemigroup: .#Semigroup
+Semigroup in .#maxSemigroup: .#Semigroup
+Semigroup in .#minSemigroup: .#Semigroup
+Semigroup in .#recordMonoid: .#Semigroup
+Semigroup in ./catalog#Lattice: ./catalog#Semigroup
+Semigroup in ./catalog#LevelShapes: ./catalog#Semigroup
+Semigroup in ./catalog#Monoid: ./catalog#Semigroup
+Semigroup in ./catalog#RATIONAL_MAX: ./catalog#Semigroup
+Semigroup in ./catalog#RATIONAL_MIN: ./catalog#Semigroup
+Semigroup in ./catalog#product: ./catalog#Semigroup
+Semigroup in ./laws#checkSemigroup: .#Semigroup
+Semigroup in ~#OneOperationOf: ./catalog#Semigroup
+
+## Private declarations
+
+### ~#BoundedLevel
+type BoundedLevel = "bounded-lattice" | "boolean-algebra" | "choice";
+
+### ~#CommutativeClaim
+interface CommutativeClaim {
+  readonly claims: {
+    readonly commutative: true;
+  };
+}
+
+### ~#CongruenceLaw
+type CongruenceLaw = "reduceSettles" | "memberAgrees" | "congruentLeft" | "congruentRight" | "absorbsLeft" | "absorbsRight";
+
+### ~#IdempotentClaim
+interface IdempotentClaim {
+  readonly claims: {
+    readonly idempotent: true;
+  };
+}
+
+### ~#LatticeLaw
+type LatticeLaw = "reflexive" | "antisymmetric" | "transitive" | "meetAgrees" | "joinAgrees" | "meetAbsorbs" | "joinAbsorbs";
+
+### ~#MagmaLaw
+type MagmaLaw = "closed" | "associative" | "commutative" | "idempotent" | "leftIdentity" | "rightIdentity" | "inverseClosed" | "leftInverse" | "rightInverse";
+
+### ~#NumberField
+type NumberField<T> = FieldType<T, {
+  readonly add: Commutative<Group<T>>;
+  readonly lattice: Lattice<T>;
+  readonly json: Codec<T>;
+}>;
+
+### ~#OneOperationOf
+type OneOperationOf<F extends Fields, R> = WhenAll<F, Group<any>, Group<R>, WhenAll<F, Monoid<any>, Monoid<R>, WhenAll<F, Semigroup<any>, Semigroup<R>, WhenAll<F, UnitalMagma<any>, UnitalMagma<R>, Magma<R>>>>> & WhenAll<F, CommutativeClaim, CommutativeClaim, unknown> & WhenAll<F, IdempotentClaim, IdempotentClaim, unknown>;
+
+### ~#OptionalMagmaLaw
+type OptionalMagmaLaw = "associative" | "commutative" | "idempotent";
+
+### ~#OrderLaw
+type OrderLaw = "reflexive" | "antisymmetric" | "transitive" | "total" | "meetAgrees" | "joinAgrees" | "meetAbsorbs" | "joinAbsorbs" | "distributive";
+
+### ~#OrderOf
+type OrderOf<F extends Fields, R> = WhenAll<F, BooleanAlgebra<any>, BooleanAlgebra<R>, WhenAll<F, BoundedLattice<any>, BoundedLattice<R>, WhenAll<F, Lattice<any>, Lattice<R>, Order<R>>>>;
+
+### ~#RingLaw
+type RingLaw = "leftDistributive" | "rightDistributive" | "noZeroDivisors" | "nontrivial" | "unitsAreNonzero" | "unitsAgree";
+
+### ~#RingOf
+type RingOf<F extends Fields, R> = WhenAll<F, CommutativeRing<any>, CommutativeRing<R>, Ring<R>>;
+
+### ~#WhenAll
+type WhenAll<F extends Fields, S, Yes, No> = [F[keyof F]] extends [S] ? Yes : No;
+
 ## Declarations
 
 ### .#BoundedLattice
