@@ -176,3 +176,24 @@ Each limit holds on all 176 cases, as the prediction asked. The share of wrong c
 The inputs `seeds` and `families` of the workflow select the cases, for example `seeds=25-72` and `families=small`. The report groups the pair `ft` by the count of the nodes.
 
 To examine only the format of the records, start a small run: `node src/bench.ts --out <folder> --rounds 3 --ms 1 --cases <2 names>`.
+
+## The kept run of Vex
+
+The folder `results/2026-12-29-vex/` keeps run 52532059069 of 2026-12-29 on `001dcb8`, with 28 rounds on an AMD EPYC 9V74. Pull request #325 merged that code with no change. The folder has no module of a case, because the bench writes each module again.
+
+A ratio is the time of the arm over the time of the module of Vex 0.20.5. The A/A band is [0.997, 1.003].
+
+| Pair | Bound | Median ratio | Smallest and largest case | Verdict for the limit 1.1 |
+| --- | --- | --- | --- | --- |
+| `vw` | Off | 0.255 | 0.175 to 0.423 | Each of the 8 cases is within. |
+| `vp` | Off | 2.185 | 1.586 to 2.586 | Each of the 8 cases is beyond. |
+| `vc` | Off | 0.942 | 0.699 to 1.028 | Each of the 8 cases is within. |
+| `vb` | On | 1.214 | 0.714 to 1.531 | No limit |
+| `vt` | On | 3.950 | 3.139 to 4.725 | No limit |
+
+- The form of `compileTape` over columns is within the limit on each formula. The largest upper end of a case is 1.044, in `vex/s6`.
+- One call of `compileTape` for each record is not within the limit. It selects each operation again for each record.
+- The prediction of 2026-12-29 is correct in its two claims.
+- The prediction of 2026-12-22 is wrong for the bound. It gave a median from 1.5 to 4 for `vb`, and a median above 5 for `vt`. The two are faster.
+
+`src/kept-run.test.ts` computes the verdicts again from the kept records. It also compares the hashes of the run with the records and the values of the present code.
