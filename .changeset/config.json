@@ -21,6 +21,7 @@
     "@algebra/rational-bench",
     "@algebra/site",
     "@mark1russell7/expression",
-    "@mark1russell7/predicate-census"
+    "@mark1russell7/predicate-census",
+    "@procedures/structures"
   ]
 }

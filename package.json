@@ -50,7 +50,8 @@
       "!packages/expression-corpus",
       "!packages/polynomial",
       "!packages/predicate-census",
-      "!packages/site"
+      "!packages/site",
+      "!packages/structures-procedures"
     ],
     "includePrivate": true
   },

@@ -4,7 +4,11 @@
  *
  * @packageDocumentation
  */
+import type { Decoded } from "@mark1russell7/integer/structure";
 import type { Random } from "@mark1russell7/rigor-generators";
+
+// The result of a decoder has one declaration, in the lowest package with a codec. docs/TYPE-LIBRARIES.md gives the reason.
+export type { Decoded };
 
 /**
  * A set of values. The function `equals` is exact: it has no tolerance. The doubles use `Object.is` for this reason.
@@ -399,9 +403,6 @@ export interface Homomorphism<A, B> extends StructureMap<A, B> {
 
 /** A value of JSON. */
 export type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json };
-
-/** The result of a decoder. It has the form of `Result` of `@mark1russell7/optional`. */
-export type Decoded<T> = { readonly tag: "ok"; readonly value: T } | { readonly tag: "err"; readonly error: string };
 
 /** A way to JSON and back, with no loss. A text is JSON too, so a pair of `parse` and `toString` is a codec. */
 export interface Codec<T> {

@@ -40,6 +40,7 @@ export const LAYERS: readonly Layer[] = [
       "@algebra/predicates-bench",
       "@algebra/rational-bench",
       "@algebra/site",
+      "@procedures/structures",
     ],
   },
 ];

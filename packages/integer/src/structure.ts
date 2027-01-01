@@ -16,7 +16,11 @@ export interface Draw {
   int(min: number, max: number): number;
 }
 
-/** The result of a decoder: a value, or the reason of a refusal. */
+/**
+ * The result of a decoder: a value, or the reason of a refusal. It has the form of `Result<T, string>` of
+ * `@mark1russell7/optional`. This is its one declaration, and `@mark1russell7/structures/catalog`
+ * exports it from here.
+ */
 export type Decoded<T> = { readonly tag: "ok"; readonly value: T } | { readonly tag: "err"; readonly error: string };
 
 const EDGES: readonly bigint[] = [0n, 1n, -1n, 2n, -2n];
