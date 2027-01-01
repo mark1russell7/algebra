@@ -67,6 +67,17 @@ assertPackage(checkPackage(manifest, entry));
 
 The packages integer, rational and interval are below structures, so they cannot import it. Their entries are plain data with no type of the form. The compiler and the check examine them in the tests of structures.
 
+## The result of a decoder
+
+A decoder gives a `Decoded<T>`: a value, or the reason of a refusal. The type has one declaration, in `@mark1russell7/integer/structure`. Rational, interval and structures import it from there, and `@mark1russell7/structures/catalog` exports it again.
+
+The type has the form of `Result<T, string>` of `@mark1russell7/optional`, but it is not an import of that type. There are two reasons:
+
+- The package integer has no runtime dependency, because its entry `/unit-fractions` runs with no install. One small type is no reason to end this rule.
+- The tests of optional use structures. An import in the other direction makes a cycle between the two repositories, and then each release can wait for the other one.
+
+A type test in `packages/structures-procedures` holds that the two types are equal. That package is above all the others, so its import makes no cycle.
+
 ## The check
 
 `checkPackage` gives the problems as text, and one report for each law. `assertPackage` throws when there is a problem. The check examines these points:
@@ -77,6 +88,8 @@ The packages integer, rational and interval are below structures, so they cannot
 - Each structure has the operations and the claims of its level.
 - Each claimed law holds on seeded samples. A small finite domain gets each tuple.
 - Each refutation breaks its law.
+
+The procedure `structures.checkPackage` gives the same report as one typed call. The README of `packages/structures-procedures` tells how to use it.
 
 The check also follows the parts, for example the two sides of a map. Its result over an infinite domain is a test on samples, not a proof.
 

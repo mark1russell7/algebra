@@ -127,7 +127,7 @@ DOUBLE_ADD: ./catalog#DOUBLE_ADD
 DOUBLE_LATTICE: ./catalog#DOUBLE_LATTICE
 DOUBLE_MAX: ./catalog#DOUBLE_MAX
 DOUBLE_MIN: ./catalog#DOUBLE_MIN
-type Decoded: ./catalog#Decoded
+type Decoded: @mark1russell7/integer/structure#Decoded (external)
 type DomainLaw: ./catalog#DomainLaw
 type Evidence: ./catalog#Evidence
 type Field: ./catalog#Field
@@ -661,15 +661,6 @@ export declare const DOUBLE_MAX: Semilattice<Monoid<number>>;
 
 ### ./catalog#DOUBLE_MIN
 export declare const DOUBLE_MIN: Semilattice<Monoid<number>>;
-
-### ./catalog#Decoded
-export type Decoded<T> = {
-  readonly tag: "ok";
-  readonly value: T;
-} | {
-  readonly tag: "err";
-  readonly error: string;
-};
 
 ### ./catalog#DomainLaw
 type DomainLaw = "sampleIsMember" | "equalsItself" | "showAgrees";
