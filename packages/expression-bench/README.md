@@ -124,6 +124,8 @@ For the formulas of Vex, add `-f families=vex -f pairs=vw,vp,vc,vb,vt -f rounds=
 
 For the code of `emitTape`, add `-f families=vex -f pairs=ve,vg,vc -f rounds=30`. That run has 5 arms. No kept run has `ve` and `vg` yet.
 
+The input `pairs` has a default for the corpus only, so a run of the family `vex` always names its pairs. `notes/bounds-off.patch` has a default for the two.
+
 The artifact `a12-bench` has `records-<pair>.jsonl`, `meta.jsonl`, `written.mjs`, `machine.txt`, `report.json` and `report.md`. The workflow keeps it for 90 days.
 
 ## The kept run
