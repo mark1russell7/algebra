@@ -1,5 +1,17 @@
 # @mark1russell7/structures
 
+## 0.3.0
+
+### Minor Changes
+
+- 52ef116: The type `Decoded` has one declaration, in `@mark1russell7/integer/structure`. The entry `/catalog` of `@mark1russell7/structures` exports it from there, and its copy goes. The form of the type does not change, so no caller changes its code. The version of `@mark1russell7/structures` is MINOR, because the API check cannot compare a type of another package. By the version rule, this MINOR has breaking changes, but no known caller breaks.
+
+### Patch Changes
+
+- Updated dependencies [52ef116]
+  - @mark1russell7/integer@0.1.5
+  - @mark1russell7/rational@0.1.9
+
 ## 0.2.0
 
 ### Minor Changes
