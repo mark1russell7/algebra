@@ -46,7 +46,6 @@
       "!packages/*-bench",
       "!packages/bigfloat",
       "!packages/evaluator-select",
-      "!packages/expression",
       "!packages/expression-corpus",
       "!packages/polynomial",
       "!packages/predicate-census",

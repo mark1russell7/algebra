@@ -1,0 +1,684 @@
+# The public API of @mark1russell7/expression
+#
+# The names of each entry of the exports field, and the declaration of each name, without comments
+# and private members. The command `api-report check` compares this file with the built .d.ts files.
+# To accept a change of the API, start the build, then `api-report update`, and review the diff.
+
+## . (build/index.d.ts): names
+
+BALL: .#BALL
+BIGFLOAT: .#BIGFLOAT
+BOUND_RULES: .#BOUND_RULES
+type Ball: @mark1russell7/interval#Ball (external)
+type BallCell: .#BallCell
+type BallFunction: .#BallFunction
+type BallInput: .#BallInput
+type BallRun: .#BallRun
+type BigEnclosure: .#BigEnclosure
+type BigInput: .#BigInput
+type BigInterval: .#BigInterval
+type BigfloatCell: .#BigfloatCell
+type BigfloatClaim: .#BigfloatClaim
+type BigfloatFunction: .#BigfloatFunction
+type BigfloatResult: .#BigfloatResult
+type BigfloatRun: .#BigfloatRun
+type Binary: .#Binary
+type BoundRule: .#BoundRule
+type Comparison: .#Comparison
+type ComparisonKind: .#ComparisonKind
+type CompileFloatOptions: .#CompileFloatOptions
+type CompileTapeOptions: .#CompileTapeOptions
+DEGENERATE_CONSTANTS: .#DEGENERATE_CONSTANTS
+type Document: .#Document
+EXACT: .#EXACT
+EXACT_BITS: .#EXACT_BITS
+type EmitOptions: .#EmitOptions
+type EmittedBound: .#EmittedBound
+type EmittedValue: .#EmittedValue
+type Enclosure: .#Enclosure
+type ExactCell: .#ExactCell
+type ExactFunction: .#ExactFunction
+type ExactResult: .#ExactResult
+type ExactRun: .#ExactRun
+type Expression: .#Expression
+type ExpressionKind: .#ExpressionKind
+FLOAT: .#FLOAT
+type FloatCell: .#FloatCell
+type FloatEngine: .#FloatEngine
+type FloatFunction: .#FloatFunction
+type FloatResult: .#FloatResult
+type FloatRun: .#FloatRun
+type GenerateOptions: .#GenerateOptions
+INTERVAL: .#INTERVAL
+type InnerKind: .#InnerKind
+type Interval: @mark1russell7/interval#Interval (external)
+type IntervalCell: .#IntervalCell
+type IntervalFunction: .#IntervalFunction
+type IntervalInput: .#IntervalInput
+type IntervalRun: .#IntervalRun
+KINDS: .#KINDS
+type KindName: .#KindName
+type Monoid: @mark1russell7/structures#Monoid (external)
+NO_CLAIM: .#NO_CLAIM
+type Nary: .#Nary
+type Neg: .#Neg
+type NodeData: .#NodeData
+type Num: .#Num
+type PlainFunction: .#PlainFunction
+type Pow: .#Pow
+type Random: .#Random
+type Root: .#Root
+SHAPES: .#SHAPES
+STATIC: .#STATIC
+SUMMARY: .#SUMMARY
+type Shape: .#Shape
+type StaticBound: .#StaticBound
+type StaticCell: .#StaticCell
+type StaticFunction: .#StaticFunction
+type StaticRun: .#StaticRun
+type SummarizeOptions: .#SummarizeOptions
+type Summary: .#Summary
+TAPE: .#TAPE
+TAPE_ABOVE: .#TAPE_ABOVE
+TAPE_OPS: .#TAPE_OPS
+type Tape: .#Tape
+type TapeOp: .#TapeOp
+type TapeProgram: .#TapeProgram
+type Truth: .#Truth
+UNIT_ROUNDOFF: .#UNIT_ROUNDOFF
+VARIABLE_NAME: .#VARIABLE_NAME
+type Var: .#Var
+ballNode: .#ballNode
+ballNum: .#ballNum
+ballVar: .#ballVar
+bigfloatNode: .#bigfloatNode
+bigfloatNum: .#bigfloatNum
+bigfloatVar: .#bigfloatVar
+combine: .#combine
+comparisonSchema: .#comparisonSchema
+compileBall: .#compileBall
+compileBigfloat: .#compileBigfloat
+compileClosures: .#compileClosures
+compileExact: .#compileExact
+compileFloat: .#compileFloat
+compileInterval: .#compileInterval
+compileStatic: .#compileStatic
+compileTape: .#compileTape
+costMonoid: .#costMonoid
+decideBall: .#decideBall
+decideBigfloat: .#decideBigfloat
+decideInterval: .#decideInterval
+documentSchema: .#documentSchema
+emitTape: .#emitTape
+exactNode: .#exactNode
+exactNum: .#exactNum
+exactVar: .#exactVar
+expressionMachine: .#expressionMachine
+expressionSchema: .#expressionSchema
+expressionWorld: .#expressionWorld
+floatNode: .#floatNode
+floatNum: .#floatNum
+floatRoot: @mark1russell7/interval#floatRoot (external)
+floatVar: .#floatVar
+freeMonoid: .#freeMonoid
+interval: @mark1russell7/interval#interval (external)
+intervalNode: .#intervalNode
+intervalNum: .#intervalNum
+intervalVar: .#intervalVar
+nodesOf: .#nodesOf
+numSummary: .#numSummary
+random: .#random
+randomComparison: .#randomComparison
+randomExpression: .#randomExpression
+rootError: .#rootError
+staticBound: .#staticBound
+staticNode: .#staticNode
+staticNum: .#staticNum
+staticVar: .#staticVar
+summarize: .#summarize
+tapeProgram: .#tapeProgram
+varSummary: .#varSummary
+
+## ./bounds (build/bounds.d.ts): names
+
+close: ./bounds#close
+comparisonError: ./bounds#comparisonError
+divError: ./bounds#divError
+mulError: ./bounds#mulError
+rootError: .#rootError
+sqrtError: ./bounds#sqrtError
+
+## Declarations
+
+### .#BALL
+export declare const BALL = "ball";
+
+### .#BIGFLOAT
+export declare const BIGFLOAT = "bigfloat";
+
+### .#BOUND_RULES
+export declare const BOUND_RULES: readonly BoundRule[];
+
+### .#BallCell
+interface BallCell {
+  readonly run: BallRun;
+  readonly rad: number;
+}
+
+### .#BallFunction
+interface BallFunction {
+  readonly variables: readonly string[];
+  evaluate(values: ArrayLike<BallInput>): Ball;
+}
+
+### .#BallInput
+type BallInput = number | Ball;
+
+### .#BallRun
+type BallRun = (values: ArrayLike<BallInput>) => number;
+
+### .#BigEnclosure
+type BigEnclosure = BigInterval | null | typeof NO_CLAIM;
+
+### .#BigInput
+type BigInput = number | BigFloat | Rational;
+
+### .#BigInterval
+interface BigInterval {
+  readonly low: BigFloat;
+  readonly high: BigFloat;
+}
+
+### .#BigfloatCell
+interface BigfloatCell {
+  readonly run: BigfloatRun;
+}
+
+### .#BigfloatClaim
+interface BigfloatClaim extends BigInterval {
+  readonly error: BigFloat;
+}
+
+### .#BigfloatFunction
+interface BigfloatFunction {
+  readonly variables: readonly string[];
+  evaluate(values: ArrayLike<BigInput>, precision: number): BigfloatResult;
+}
+
+### .#BigfloatResult
+type BigfloatResult = BigfloatClaim | Exclude<BigEnclosure, BigInterval>;
+
+### .#BigfloatRun
+type BigfloatRun = (values: ArrayLike<BigInput>, precision: number) => BigEnclosure;
+
+### .#Binary
+interface Binary {
+  readonly type: "sub" | "div";
+  readonly value: readonly [Expression, Expression];
+}
+
+### .#BoundRule
+type BoundRule = "close" | "mulError" | "divError" | "sqrtError" | "rootError" | "comparisonError";
+
+### .#Comparison
+interface Comparison {
+  readonly type: "lt" | "le" | "eq";
+  readonly value: readonly [Expression, Expression];
+}
+
+### .#ComparisonKind
+export type ComparisonKind = "lt" | "le" | "eq";
+
+### .#CompileFloatOptions
+interface CompileFloatOptions {
+  readonly variables?: readonly string[];
+}
+
+### .#CompileTapeOptions
+interface CompileTapeOptions extends CompileFloatOptions {
+  readonly bounds?: boolean;
+}
+
+### .#DEGENERATE_CONSTANTS
+export declare const DEGENERATE_CONSTANTS: readonly number[];
+
+### .#Document
+type Document = Expression | Comparison;
+
+### .#EXACT
+export declare const EXACT = "exact";
+
+### .#EXACT_BITS
+export declare const EXACT_BITS = 4096;
+
+### .#EmitOptions
+interface EmitOptions extends CompileFloatOptions {
+  readonly bounds?: boolean;
+  readonly read?: (name: string, position: number) => string;
+  readonly prefix?: string;
+  readonly notFinite?: string;
+}
+
+### .#EmittedBound
+interface EmittedBound extends Omit<EmittedValue, "bounds"> {
+  readonly bounds: true;
+  readonly error: string;
+  readonly rules: readonly BoundRule[];
+}
+
+### .#EmittedValue
+interface EmittedValue {
+  readonly variables: readonly string[];
+  readonly bounds: false;
+  readonly statements: readonly string[];
+  readonly value: string;
+}
+
+### .#Enclosure
+type Enclosure = Interval$1 | typeof NO_CLAIM;
+
+### .#ExactCell
+interface ExactCell {
+  readonly run: ExactRun;
+}
+
+### .#ExactFunction
+interface ExactFunction {
+  readonly variables: readonly string[];
+  evaluate(values: ArrayLike<number>): ExactResult;
+}
+
+### .#ExactResult
+type ExactResult = Rational | null | typeof NO_CLAIM;
+
+### .#ExactRun
+type ExactRun = (values: ArrayLike<number>) => ExactResult;
+
+### .#Expression
+type Expression = Num | Var | Nary | Binary | Neg | Pow | Root;
+
+### .#ExpressionKind
+export type ExpressionKind = "num" | "var" | "add" | "sub" | "mul" | "div" | "neg" | "pow" | "root" | "min" | "max";
+
+### .#FLOAT
+export declare const FLOAT = "float";
+
+### .#FloatCell
+export interface FloatCell {
+  readonly run: FloatRun;
+  readonly error: number;
+}
+
+### .#FloatEngine
+type FloatEngine = "closures" | "tape";
+
+### .#FloatFunction
+interface FloatFunction {
+  readonly variables: readonly string[];
+  readonly engine: FloatEngine;
+  evaluate(values: ArrayLike<number>): FloatResult;
+}
+
+### .#FloatResult
+export interface FloatResult {
+  readonly value: number;
+  readonly error: number;
+}
+
+### .#FloatRun
+export type FloatRun = (values: ArrayLike<number>) => number;
+
+### .#GenerateOptions
+interface GenerateOptions {
+  readonly maxDepth?: number;
+  readonly variables?: readonly string[];
+  readonly degenerate?: number;
+  readonly kinds?: readonly InnerKind[];
+  readonly exponents?: readonly [number, number];
+}
+
+### .#INTERVAL
+export declare const INTERVAL = "interval";
+
+### .#InnerKind
+type InnerKind = "add" | "sub" | "mul" | "div" | "neg" | "pow" | "root" | "min" | "max";
+
+### .#IntervalCell
+interface IntervalCell {
+  readonly run: IntervalRun;
+}
+
+### .#IntervalFunction
+interface IntervalFunction {
+  readonly variables: readonly string[];
+  evaluate(values: ArrayLike<IntervalInput>): Enclosure;
+}
+
+### .#IntervalInput
+type IntervalInput = number | readonly [number, number];
+
+### .#IntervalRun
+type IntervalRun = (values: ArrayLike<IntervalInput>) => Enclosure;
+
+### .#KINDS
+export declare const KINDS: readonly KindName[];
+
+### .#KindName
+export type KindName = ExpressionKind | ComparisonKind;
+
+### .#NO_CLAIM
+export declare const NO_CLAIM = "no claim";
+
+### .#Nary
+interface Nary {
+  readonly type: "add" | "mul" | "min" | "max";
+  readonly value: readonly [Expression, Expression, ...Expression[]];
+}
+
+### .#Neg
+interface Neg {
+  readonly type: "neg";
+  readonly value: Expression;
+}
+
+### .#NodeData
+export interface NodeData {
+  readonly exp?: number;
+  readonly index?: number;
+}
+
+### .#Num
+interface Num {
+  readonly type: "num";
+  readonly value: number;
+}
+
+### .#PlainFunction
+interface PlainFunction {
+  readonly variables: readonly string[];
+  readonly engine: "tape";
+  readonly bounds: false;
+  evaluate(values: ArrayLike<number>): number;
+  evaluateColumns(columns: readonly Float64Array[], out: Float64Array): Float64Array;
+}
+
+### .#Pow
+interface Pow {
+  readonly type: "pow";
+  readonly value: {
+    readonly base: Expression;
+    readonly exp: number;
+  };
+}
+
+### .#Random
+type Random = () => number;
+
+### .#Root
+interface Root {
+  readonly type: "root";
+  readonly value: {
+    readonly radicand: Expression;
+    readonly index: number;
+  };
+}
+
+### .#SHAPES
+export declare const SHAPES: Readonly<Record<KindName, Shape>>;
+
+### .#STATIC
+export declare const STATIC = "static";
+
+### .#SUMMARY
+export declare const SUMMARY = "summary";
+
+### .#Shape
+type Shape = NonNullable<Kind["parts"]>;
+
+### .#StaticBound
+interface StaticBound {
+  readonly enclosure: Enclosure;
+  readonly error: number;
+}
+
+### .#StaticCell
+interface StaticCell {
+  readonly run: StaticRun;
+}
+
+### .#StaticFunction
+interface StaticFunction {
+  readonly variables: readonly string[];
+  evaluate(box: ArrayLike<IntervalInput>): StaticBound;
+}
+
+### .#StaticRun
+type StaticRun = (box: ArrayLike<IntervalInput>) => StaticBound;
+
+### .#SummarizeOptions
+interface SummarizeOptions {
+  readonly bounds?: Readonly<Record<string, Interval$1 & readonly [number, number]>>;
+}
+
+### .#Summary
+export interface Summary {
+  readonly free: readonly string[];
+  readonly degree: number | null;
+  readonly bounds: Interval;
+  readonly cost: Readonly<Record<string, number>>;
+}
+
+### .#TAPE
+export declare const TAPE = "tape";
+
+### .#TAPE_ABOVE
+export declare const TAPE_ABOVE = 10;
+
+### .#TAPE_OPS
+export declare const TAPE_OPS: Readonly<Record<TapeOp, number>>;
+
+### .#Tape
+interface Tape {
+  readonly loads: Int32Array;
+  readonly code: Int32Array;
+  readonly values: Float64Array;
+  readonly root: number;
+}
+
+### .#TapeOp
+type TapeOp = "ADD" | "SUB" | "MUL" | "DIV" | "NEG" | "LEAST" | "MOST" | "ONE" | "SQRT" | "ROOT" | "LT" | "LE" | "EQ" | "WIDTH";
+
+### .#TapeProgram
+interface TapeProgram {
+  readonly variables: readonly string[];
+  readonly tape: Tape;
+}
+
+### .#Truth
+type Truth = boolean | "undecided";
+
+### .#UNIT_ROUNDOFF
+export declare const UNIT_ROUNDOFF: number;
+
+### .#VARIABLE_NAME
+export declare const VARIABLE_NAME: RegExp;
+
+### .#Var
+interface Var {
+  readonly type: "var";
+  readonly value: string;
+}
+
+### .#ballNode
+export declare function ballNode(kind: KindName, parts: readonly BallCell[], data?: NodeData): BallCell;
+
+### .#ballNum
+export declare function ballNum(value: number): BallCell;
+
+### .#ballVar
+export declare function ballVar(index: number): BallCell;
+
+### .#bigfloatNode
+export declare function bigfloatNode(kind: KindName, parts: readonly BigfloatCell[], data?: NodeData): BigfloatCell;
+
+### .#bigfloatNum
+export declare function bigfloatNum(value: number): BigfloatCell;
+
+### .#bigfloatVar
+export declare function bigfloatVar(index: number): BigfloatCell;
+
+### .#combine
+export declare function combine(kind: KindName, parts: readonly Summary[], data?: NodeData): Summary;
+
+### .#comparisonSchema
+export declare const comparisonSchema: z.ZodType<Comparison>;
+
+### .#compileBall
+export declare function compileBall(doc: Document, options?: CompileFloatOptions): Result<BallFunction>;
+
+### .#compileBigfloat
+export declare function compileBigfloat(doc: Document, options?: CompileFloatOptions): Result<BigfloatFunction>;
+
+### .#compileClosures
+export declare function compileClosures(doc: Document, options?: CompileFloatOptions): Result<FloatFunction>;
+
+### .#compileExact
+export declare function compileExact(doc: Document, options?: CompileFloatOptions): Result<ExactFunction>;
+
+### .#compileFloat
+export declare function compileFloat(doc: Document, options?: CompileTapeOptions & {
+  readonly bounds?: true;
+}): Result<FloatFunction>;
+export declare function compileFloat(doc: Document, options: CompileTapeOptions & {
+  readonly bounds: false;
+}): Result<PlainFunction>;
+
+### .#compileInterval
+export declare function compileInterval(doc: Document, options?: CompileFloatOptions): Result<IntervalFunction>;
+
+### .#compileStatic
+export declare function compileStatic(doc: Document, options?: CompileFloatOptions): Result<StaticFunction>;
+
+### .#compileTape
+export declare function compileTape(doc: Document, options?: CompileTapeOptions & {
+  readonly bounds?: true;
+}): Result<FloatFunction>;
+export declare function compileTape(doc: Document, options: CompileTapeOptions & {
+  readonly bounds: false;
+}): Result<PlainFunction>;
+
+### .#costMonoid
+export declare const costMonoid: Monoid<Readonly<Record<string, number>>>;
+
+### .#decideBall
+export declare function decideBall(ball: Ball): Truth;
+
+### .#decideBigfloat
+export declare function decideBigfloat(result: BigEnclosure): Truth;
+
+### .#decideInterval
+export declare function decideInterval(result: Enclosure): Truth;
+
+### .#documentSchema
+export declare const documentSchema: z.ZodType<Document>;
+
+### .#emitTape
+export declare function emitTape(doc: Document, options?: EmitOptions & {
+  readonly bounds?: true;
+}): Result<EmittedBound>;
+export declare function emitTape(doc: Document, options: EmitOptions & {
+  readonly bounds: false;
+}): Result<EmittedValue>;
+
+### .#exactNode
+export declare function exactNode(kind: KindName, parts: readonly ExactCell[], data?: NodeData): ExactCell;
+
+### .#exactNum
+export declare function exactNum(value: number): ExactCell;
+
+### .#exactVar
+export declare function exactVar(index: number): ExactCell;
+
+### .#expressionMachine
+export declare const expressionMachine: Machine;
+
+### .#expressionSchema
+export declare const expressionSchema: z.ZodType<Expression>;
+
+### .#expressionWorld
+export declare const expressionWorld: World;
+
+### .#floatNode
+export declare function floatNode(kind: KindName, parts: readonly FloatCell[], data?: NodeData): FloatCell;
+
+### .#floatNum
+export declare function floatNum(value: number): FloatCell;
+
+### .#floatVar
+export declare function floatVar(index: number): FloatCell;
+
+### .#freeMonoid
+export declare const freeMonoid: Monoid<readonly string[]>;
+
+### .#intervalNode
+export declare function intervalNode(kind: KindName, parts: readonly IntervalCell[], data?: NodeData): IntervalCell;
+
+### .#intervalNum
+export declare function intervalNum(value: number): IntervalCell;
+
+### .#intervalVar
+export declare function intervalVar(index: number): IntervalCell;
+
+### .#nodesOf
+export declare function nodesOf(summary: Summary): number;
+
+### .#numSummary
+export declare function numSummary(value: number): Summary;
+
+### .#random
+export declare function random(seed: number): Random;
+
+### .#randomComparison
+export declare function randomComparison(rnd: Random, options?: GenerateOptions): Comparison;
+
+### .#randomExpression
+export declare function randomExpression(rnd: Random, options?: GenerateOptions): Expression;
+
+### .#rootError
+export declare function rootError(v: number, r: number, er: number, k: number): number;
+
+### .#staticBound
+export declare function staticBound(doc: Document, options?: SummarizeOptions): Result<StaticBound>;
+
+### .#staticNode
+export declare function staticNode(kind: KindName, parts: readonly StaticCell[], data?: NodeData): StaticCell;
+
+### .#staticNum
+export declare function staticNum(value: number): StaticCell;
+
+### .#staticVar
+export declare function staticVar(index: number): StaticCell;
+
+### .#summarize
+export declare function summarize(doc: Document, options?: SummarizeOptions): Result<Summary>;
+
+### .#tapeProgram
+export declare function tapeProgram(doc: Document, options?: CompileFloatOptions): Result<TapeProgram>;
+
+### .#varSummary
+export declare function varSummary(name: string, bounds?: Interval): Summary;
+
+### ./bounds#close
+export declare function close(v: number, p: number): number;
+
+### ./bounds#comparisonError
+export declare function comparisonError(kind: "lt" | "le" | "eq", a: number, ea: number, b: number, eb: number): number;
+
+### ./bounds#divError
+export declare function divError(v: number, ea: number, b: number, eb: number): number;
+
+### ./bounds#mulError
+export declare function mulError(v: number, a: number, ea: number, b: number, eb: number): number;
+
+### ./bounds#sqrtError
+export declare function sqrtError(v: number, r: number, er: number): number;

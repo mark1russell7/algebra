@@ -40,9 +40,9 @@ describe("the layers of the packages", () => {
     const findings = layerFindings(up);
     assert.equal(findings.length, 1);
     assert.match(findings[0]!, /bigfloat \(layer 1\) imports @mark1russell7\/structures \(layer 3\)/);
-    // This import also makes a cycle, and rational is published and expression is private: 3 findings.
+    // This import also makes a cycle: 2 findings.
     const all = layerFindings(changed("@mark1russell7/rational", (m) => ({ ...m, dependencies: { ...m.dependencies, "@mark1russell7/expression": "workspace:*" } })));
-    assert.equal(all.length, 3);
+    assert.equal(all.length, 2);
   });
 
   it("allows a test import to a higher layer, but not a cycle", () => {
