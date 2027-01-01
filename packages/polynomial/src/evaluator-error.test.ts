@@ -67,7 +67,7 @@ function rationalOf(x: BigInterval["low"]): Rational | undefined {
 const show = (r: Rational): string => Q.toString(r);
 
 /** This function gives the law of a float engine: `|value - exact| <= error`. */
-function floatLaw(compile: typeof compileFloat) {
+function floatLaw(compile: typeof compileClosures) {
   return (doc: Document): Check => {
     const f = made(compile(doc));
     const check: Check = {
