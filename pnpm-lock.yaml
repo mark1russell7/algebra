@@ -281,7 +281,7 @@ importers:
         version: 0.2.51
       '@mark1russell7/text':
         specifier: ^0.2.0
-        version: 0.2.0
+        version: 0.2.1
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^9.0.0
@@ -321,7 +321,7 @@ importers:
         version: 0.2.51
       '@mark1russell7/text':
         specifier: ^0.2.0
-        version: 0.2.0
+        version: 0.2.1
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^9.0.0
@@ -438,7 +438,7 @@ importers:
         version: 0.2.51
       '@mark1russell7/text':
         specifier: ^0.2.0
-        version: 0.2.0
+        version: 0.2.1
       '@mark1russell7/vex':
         specifier: ^0.20.5
         version: 0.20.5(zod@4.6.7)
@@ -536,7 +536,7 @@ importers:
         version: 0.2.13
       '@mark1russell7/text':
         specifier: ^0.2.0
-        version: 0.2.0
+        version: 0.2.1
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^9.0.0
@@ -684,7 +684,7 @@ importers:
         version: 0.2.51
       '@mark1russell7/text':
         specifier: ^0.2.0
-        version: 0.2.0
+        version: 0.2.1
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^9.0.0
@@ -715,7 +715,7 @@ importers:
         version: link:../predicates
       '@mark1russell7/text':
         specifier: ^0.2.0
-        version: 0.2.0
+        version: 0.2.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -776,7 +776,7 @@ importers:
         version: 0.5.7(esbuild@0.28.2)
       '@mark1russell7/text':
         specifier: ^0.2.0
-        version: 0.2.0
+        version: 0.2.1
       robust-predicates:
         specifier: ^3.0.3
         version: 3.0.3
@@ -835,7 +835,7 @@ importers:
         version: 0.5.7(esbuild@0.28.2)
       '@mark1russell7/text':
         specifier: ^0.2.0
-        version: 0.2.0
+        version: 0.2.1
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^9.0.0
@@ -875,7 +875,7 @@ importers:
         version: link:../rational
       '@mark1russell7/text':
         specifier: ^0.2.0
-        version: 0.2.0
+        version: 0.2.1
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^9.0.0
@@ -1866,8 +1866,8 @@ packages:
     resolution: {integrity: sha512-IwKQHx9U+k5AbEzZ8q4CxImQCuYXSFhvzMOSgy5UGYrZRIBO9RES7SYrXDrKqQFtMl5qD2QbibffevUPsrUW+A==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/text@0.2.0':
-    resolution: {integrity: sha512-RwATyhH9VchY4BdPh46isz+Zi7ebZwF89JcvKnZ+Cr4ie/FAPZSpfZu50ziHxtnLCzAxgNddit0CuYDPZs5TEQ==}
+  '@mark1russell7/text@0.2.1':
+    resolution: {integrity: sha512-ct6MZyZMu8jAWH3JRGx63sjQpZUOKxOOSA89kZKAuyslBkJfV1/PUQ9GwoLfd578hJTAVNXuIMpdli1kuIdGkg==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/vex-compiler@0.20.5':
@@ -3518,7 +3518,7 @@ snapshots:
 
   '@mark1russell7/cue@9.0.0':
     dependencies:
-      '@mark1russell7/text': 0.2.0
+      '@mark1russell7/text': 0.2.1
 
   '@mark1russell7/files@0.0.13': {}
 
@@ -3648,7 +3648,7 @@ snapshots:
       '@mark1russell7/optional': 1.12.0
       '@mark1russell7/rigor-generators': 0.3.2
       '@mark1russell7/rigor-statistics': 0.2.53
-      '@mark1russell7/text': 0.2.0
+      '@mark1russell7/text': 0.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/context-async-hooks': 3.2.0(@opentelemetry/api@1.10.0)
@@ -3739,7 +3739,7 @@ snapshots:
 
   '@mark1russell7/text@0.0.6': {}
 
-  '@mark1russell7/text@0.2.0': {}
+  '@mark1russell7/text@0.2.1': {}
 
   '@mark1russell7/vex-compiler@0.20.5(zod@4.6.7)':
     dependencies:
