@@ -382,16 +382,16 @@ importers:
         specifier: ^0.40.0
         version: 0.40.0(zod@4.6.7)
       '@mark1russell7/interval':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../interval
       '@mark1russell7/rational':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../rational
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.13
       '@mark1russell7/structures':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../structures
       zod:
         specifier: ^4.6.7
