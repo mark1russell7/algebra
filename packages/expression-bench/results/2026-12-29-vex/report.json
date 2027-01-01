@@ -1,0 +1,864 @@
+{
+  "pairs": {
+    "vw": {
+      "limit": 1.1,
+      "all": {
+        "outcome": "within",
+        "reason": "The largest bound of a case within is 0.4269 in the case \"vex/s6\", and it is at most the limit 1.1.",
+        "band": {
+          "cases": 8,
+          "kind": "median",
+          "noise": 0.0030367506275410868,
+          "low": 0.9969678556357752,
+          "high": 1.0030413662256856,
+          "median": 1.0000289232314628
+        },
+        "medianRatio": 0.25520812893550204,
+        "cases": [
+          {
+            "case": "vex/s1",
+            "ratio": 0.41434264782846947,
+            "rounds": 28,
+            "low": 0.4113620112232003,
+            "high": 0.41751870631887267,
+            "coverage": 0.964301861822605,
+            "bound": 0.4187885336108628,
+            "floor": 0.4101147022192137,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s2",
+            "ratio": 0.346402493943409,
+            "rounds": 28,
+            "low": 0.342930332454299,
+            "high": 0.3486173050815299,
+            "coverage": 0.964301861822605,
+            "bound": 0.34967757797889437,
+            "floor": 0.34189051817942595,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s3",
+            "ratio": 0.21139976750421416,
+            "rounds": 28,
+            "low": 0.2096738099274058,
+            "high": 0.2122590945185327,
+            "coverage": 0.964301861822605,
+            "bound": 0.21290465215969598,
+            "floor": 0.20903804866630887,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s4",
+            "ratio": 0.17496446607248672,
+            "rounds": 28,
+            "low": 0.17409396607173924,
+            "high": 0.1754252114666119,
+            "coverage": 0.964301861822605,
+            "bound": 0.17595874377990023,
+            "floor": 0.17356608803366927,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s5",
+            "ratio": 0.25015461692461,
+            "rounds": 28,
+            "low": 0.24949265761371955,
+            "high": 0.251248478335138,
+            "coverage": 0.964301861822605,
+            "bound": 0.2520126169714014,
+            "floor": 0.24873615985802064,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s6",
+            "ratio": 0.4232471742710284,
+            "rounds": 28,
+            "low": 0.41843506362796906,
+            "high": 0.4255786975117389,
+            "coverage": 0.964301861822605,
+            "bound": 0.42687303818872235,
+            "floor": 0.41716630810799543,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s7",
+            "ratio": 0.26026164094639404,
+            "rounds": 28,
+            "low": 0.2577682911069023,
+            "high": 0.26113037529647465,
+            "coverage": 0.964301861822605,
+            "bound": 0.26192456840040196,
+            "floor": 0.2569867004357466,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s8",
+            "ratio": 0.20871445229357238,
+            "rounds": 28,
+            "low": 0.2062576846547669,
+            "high": 0.21340214655370543,
+            "coverage": 0.964301861822605,
+            "bound": 0.21405118063472267,
+            "floor": 0.2056322815786629,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          }
+        ]
+      },
+      "families": [
+        {
+          "family": "vex",
+          "outcome": "within",
+          "reason": "The largest bound of a case within is 0.4269 in the case \"vex/s6\", and it is at most the limit 1.1.",
+          "band": {
+            "cases": 8,
+            "kind": "median",
+            "noise": 0.0030367506275410868,
+            "low": 0.9969678556357752,
+            "high": 1.0030413662256856,
+            "median": 1.0000289232314628
+          },
+          "medianRatio": 0.25520812893550204,
+          "cases": [
+            {
+              "case": "vex/s1",
+              "ratio": 0.41434264782846947,
+              "rounds": 28,
+              "low": 0.4113620112232003,
+              "high": 0.41751870631887267,
+              "coverage": 0.964301861822605,
+              "bound": 0.4187885336108628,
+              "floor": 0.4101147022192137,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s2",
+              "ratio": 0.346402493943409,
+              "rounds": 28,
+              "low": 0.342930332454299,
+              "high": 0.3486173050815299,
+              "coverage": 0.964301861822605,
+              "bound": 0.34967757797889437,
+              "floor": 0.34189051817942595,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s3",
+              "ratio": 0.21139976750421416,
+              "rounds": 28,
+              "low": 0.2096738099274058,
+              "high": 0.2122590945185327,
+              "coverage": 0.964301861822605,
+              "bound": 0.21290465215969598,
+              "floor": 0.20903804866630887,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s4",
+              "ratio": 0.17496446607248672,
+              "rounds": 28,
+              "low": 0.17409396607173924,
+              "high": 0.1754252114666119,
+              "coverage": 0.964301861822605,
+              "bound": 0.17595874377990023,
+              "floor": 0.17356608803366927,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s5",
+              "ratio": 0.25015461692461,
+              "rounds": 28,
+              "low": 0.24949265761371955,
+              "high": 0.251248478335138,
+              "coverage": 0.964301861822605,
+              "bound": 0.2520126169714014,
+              "floor": 0.24873615985802064,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s6",
+              "ratio": 0.4232471742710284,
+              "rounds": 28,
+              "low": 0.41843506362796906,
+              "high": 0.4255786975117389,
+              "coverage": 0.964301861822605,
+              "bound": 0.42687303818872235,
+              "floor": 0.41716630810799543,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s7",
+              "ratio": 0.26026164094639404,
+              "rounds": 28,
+              "low": 0.2577682911069023,
+              "high": 0.26113037529647465,
+              "coverage": 0.964301861822605,
+              "bound": 0.26192456840040196,
+              "floor": 0.2569867004357466,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s8",
+              "ratio": 0.20871445229357238,
+              "rounds": 28,
+              "low": 0.2062576846547669,
+              "high": 0.21340214655370543,
+              "coverage": 0.964301861822605,
+              "bound": 0.21405118063472267,
+              "floor": 0.2056322815786629,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            }
+          ]
+        }
+      ]
+    },
+    "vp": {
+      "limit": 1.1,
+      "all": {
+        "outcome": "beyond",
+        "reason": "8 of 8 cases are above the limit 1.1. The first is \"vex/s1\".",
+        "band": {
+          "cases": 8,
+          "kind": "median",
+          "noise": 0.0030367506275410868,
+          "low": 0.9969678556357752,
+          "high": 1.0030413662256856,
+          "median": 1.0000289232314628
+        },
+        "medianRatio": 2.1845594941024578,
+        "cases": [
+          {
+            "case": "vex/s1",
+            "ratio": 2.5517497774111555,
+            "rounds": 28,
+            "low": 2.523593698483155,
+            "high": 2.572335654613458,
+            "coverage": 0.964301861822605,
+            "bound": 2.580159069394526,
+            "floor": 2.515941798072706,
+            "noise": 0.0030367506275410868,
+            "outcome": "beyond"
+          },
+          {
+            "case": "vex/s2",
+            "ratio": 2.2885975341067892,
+            "rounds": 28,
+            "low": 2.2729617975402823,
+            "high": 2.312881848103641,
+            "coverage": 0.964301861822605,
+            "bound": 2.319916168840465,
+            "floor": 2.2660698492357723,
+            "noise": 0.0030367506275410868,
+            "outcome": "beyond"
+          },
+          {
+            "case": "vex/s3",
+            "ratio": 2.104886313929057,
+            "rounds": 28,
+            "low": 2.0941293922871536,
+            "high": 2.117260098636044,
+            "coverage": 0.964301861822605,
+            "bound": 2.1236994619910274,
+            "floor": 2.0877796896523724,
+            "noise": 0.0030367506275410868,
+            "outcome": "beyond"
+          },
+          {
+            "case": "vex/s4",
+            "ratio": 1.5857787880212084,
+            "rounds": 28,
+            "low": 1.5779476327995727,
+            "high": 1.5930505423041528,
+            "coverage": 0.964301861822605,
+            "bound": 1.5978955924193268,
+            "floor": 1.5731630677777375,
+            "noise": 0.0030367506275410868,
+            "outcome": "beyond"
+          },
+          {
+            "case": "vex/s5",
+            "ratio": 1.732724551238913,
+            "rounds": 28,
+            "low": 1.7267467680033748,
+            "high": 1.7389103750346497,
+            "coverage": 0.964301861822605,
+            "bound": 1.7441990383187744,
+            "floor": 1.72151102252233,
+            "noise": 0.0030367506275410868,
+            "outcome": "beyond"
+          },
+          {
+            "case": "vex/s6",
+            "ratio": 2.5858316181748524,
+            "rounds": 28,
+            "low": 2.5671125230924186,
+            "high": 2.599956983640527,
+            "coverage": 0.964301861822605,
+            "bound": 2.6078644049988067,
+            "floor": 2.559328667323193,
+            "noise": 0.0030367506275410868,
+            "outcome": "beyond"
+          },
+          {
+            "case": "vex/s7",
+            "ratio": 2.2291596796572484,
+            "rounds": 28,
+            "low": 2.2141841705371084,
+            "high": 2.240683322945977,
+            "coverage": 0.964301861822605,
+            "bound": 2.2474980615268416,
+            "floor": 2.2074704444830586,
+            "noise": 0.0030367506275410868,
+            "outcome": "beyond"
+          },
+          {
+            "case": "vex/s8",
+            "ratio": 2.139959308547667,
+            "rounds": 28,
+            "low": 2.09709847660031,
+            "high": 2.1605784681731386,
+            "coverage": 0.964301861822605,
+            "bound": 2.167149578554184,
+            "floor": 2.090739771273262,
+            "noise": 0.0030367506275410868,
+            "outcome": "beyond"
+          }
+        ]
+      },
+      "families": [
+        {
+          "family": "vex",
+          "outcome": "beyond",
+          "reason": "8 of 8 cases are above the limit 1.1. The first is \"vex/s1\".",
+          "band": {
+            "cases": 8,
+            "kind": "median",
+            "noise": 0.0030367506275410868,
+            "low": 0.9969678556357752,
+            "high": 1.0030413662256856,
+            "median": 1.0000289232314628
+          },
+          "medianRatio": 2.1845594941024578,
+          "cases": [
+            {
+              "case": "vex/s1",
+              "ratio": 2.5517497774111555,
+              "rounds": 28,
+              "low": 2.523593698483155,
+              "high": 2.572335654613458,
+              "coverage": 0.964301861822605,
+              "bound": 2.580159069394526,
+              "floor": 2.515941798072706,
+              "noise": 0.0030367506275410868,
+              "outcome": "beyond"
+            },
+            {
+              "case": "vex/s2",
+              "ratio": 2.2885975341067892,
+              "rounds": 28,
+              "low": 2.2729617975402823,
+              "high": 2.312881848103641,
+              "coverage": 0.964301861822605,
+              "bound": 2.319916168840465,
+              "floor": 2.2660698492357723,
+              "noise": 0.0030367506275410868,
+              "outcome": "beyond"
+            },
+            {
+              "case": "vex/s3",
+              "ratio": 2.104886313929057,
+              "rounds": 28,
+              "low": 2.0941293922871536,
+              "high": 2.117260098636044,
+              "coverage": 0.964301861822605,
+              "bound": 2.1236994619910274,
+              "floor": 2.0877796896523724,
+              "noise": 0.0030367506275410868,
+              "outcome": "beyond"
+            },
+            {
+              "case": "vex/s4",
+              "ratio": 1.5857787880212084,
+              "rounds": 28,
+              "low": 1.5779476327995727,
+              "high": 1.5930505423041528,
+              "coverage": 0.964301861822605,
+              "bound": 1.5978955924193268,
+              "floor": 1.5731630677777375,
+              "noise": 0.0030367506275410868,
+              "outcome": "beyond"
+            },
+            {
+              "case": "vex/s5",
+              "ratio": 1.732724551238913,
+              "rounds": 28,
+              "low": 1.7267467680033748,
+              "high": 1.7389103750346497,
+              "coverage": 0.964301861822605,
+              "bound": 1.7441990383187744,
+              "floor": 1.72151102252233,
+              "noise": 0.0030367506275410868,
+              "outcome": "beyond"
+            },
+            {
+              "case": "vex/s6",
+              "ratio": 2.5858316181748524,
+              "rounds": 28,
+              "low": 2.5671125230924186,
+              "high": 2.599956983640527,
+              "coverage": 0.964301861822605,
+              "bound": 2.6078644049988067,
+              "floor": 2.559328667323193,
+              "noise": 0.0030367506275410868,
+              "outcome": "beyond"
+            },
+            {
+              "case": "vex/s7",
+              "ratio": 2.2291596796572484,
+              "rounds": 28,
+              "low": 2.2141841705371084,
+              "high": 2.240683322945977,
+              "coverage": 0.964301861822605,
+              "bound": 2.2474980615268416,
+              "floor": 2.2074704444830586,
+              "noise": 0.0030367506275410868,
+              "outcome": "beyond"
+            },
+            {
+              "case": "vex/s8",
+              "ratio": 2.139959308547667,
+              "rounds": 28,
+              "low": 2.09709847660031,
+              "high": 2.1605784681731386,
+              "coverage": 0.964301861822605,
+              "bound": 2.167149578554184,
+              "floor": 2.090739771273262,
+              "noise": 0.0030367506275410868,
+              "outcome": "beyond"
+            }
+          ]
+        }
+      ]
+    },
+    "vc": {
+      "limit": 1.1,
+      "all": {
+        "outcome": "within",
+        "reason": "The largest bound of a case within is 1.0439 in the case \"vex/s6\", and it is at most the limit 1.1.",
+        "band": {
+          "cases": 8,
+          "kind": "median",
+          "noise": 0.0030367506275410868,
+          "low": 0.9969678556357752,
+          "high": 1.0030413662256856,
+          "median": 1.0000289232314628
+        },
+        "medianRatio": 0.9421499534482259,
+        "cases": [
+          {
+            "case": "vex/s1",
+            "ratio": 0.9872054063302541,
+            "rounds": 28,
+            "low": 0.974726276948946,
+            "high": 1.0123061645992062,
+            "coverage": 0.964301861822605,
+            "bound": 1.0153849583782715,
+            "floor": 0.9717707661616334,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s2",
+            "ratio": 0.9261323824722334,
+            "rounds": 28,
+            "low": 0.9166759944797028,
+            "high": 0.9489009178920148,
+            "coverage": 0.964301861822605,
+            "bound": 0.9517868730952137,
+            "floor": 0.913896500529221,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s3",
+            "ratio": 0.918568722417983,
+            "rounds": 28,
+            "low": 0.9092982680618197,
+            "high": 0.9284507310065049,
+            "coverage": 0.964301861822605,
+            "bound": 0.9312744897020012,
+            "floor": 0.9065411444429167,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s4",
+            "ratio": 0.6991875552578517,
+            "rounds": 28,
+            "low": 0.6900643948134024,
+            "high": 0.7064308015440507,
+            "coverage": 0.964301861822605,
+            "bound": 0.7085793163246508,
+            "floor": 0.6879720199477167,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s5",
+            "ratio": 0.7592243274103296,
+            "rounds": 28,
+            "low": 0.7513899897365267,
+            "high": 0.7704244229964643,
+            "coverage": 0.964301861822605,
+            "bound": 0.772767565816009,
+            "floor": 0.7491116668138121,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s6",
+            "ratio": 1.0280095509488636,
+            "rounds": 28,
+            "low": 1.0143114646071554,
+            "high": 1.0407347910330873,
+            "coverage": 0.964301861822605,
+            "bound": 1.0439000466764312,
+            "floor": 1.011235925816178,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s7",
+            "ratio": 0.9705535027791495,
+            "rounds": 28,
+            "low": 0.9560675623945463,
+            "high": 0.984535918033925,
+            "coverage": 0.964301861822605,
+            "bound": 0.9875302523230078,
+            "floor": 0.9531686275234135,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          },
+          {
+            "case": "vex/s8",
+            "ratio": 0.9581675244242185,
+            "rounds": 28,
+            "low": 0.9411599892780889,
+            "high": 0.9765835363409092,
+            "coverage": 0.964301861822605,
+            "bound": 0.9795536845248971,
+            "floor": 0.9383062563207654,
+            "noise": 0.0030367506275410868,
+            "outcome": "within"
+          }
+        ]
+      },
+      "families": [
+        {
+          "family": "vex",
+          "outcome": "within",
+          "reason": "The largest bound of a case within is 1.0439 in the case \"vex/s6\", and it is at most the limit 1.1.",
+          "band": {
+            "cases": 8,
+            "kind": "median",
+            "noise": 0.0030367506275410868,
+            "low": 0.9969678556357752,
+            "high": 1.0030413662256856,
+            "median": 1.0000289232314628
+          },
+          "medianRatio": 0.9421499534482259,
+          "cases": [
+            {
+              "case": "vex/s1",
+              "ratio": 0.9872054063302541,
+              "rounds": 28,
+              "low": 0.974726276948946,
+              "high": 1.0123061645992062,
+              "coverage": 0.964301861822605,
+              "bound": 1.0153849583782715,
+              "floor": 0.9717707661616334,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s2",
+              "ratio": 0.9261323824722334,
+              "rounds": 28,
+              "low": 0.9166759944797028,
+              "high": 0.9489009178920148,
+              "coverage": 0.964301861822605,
+              "bound": 0.9517868730952137,
+              "floor": 0.913896500529221,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s3",
+              "ratio": 0.918568722417983,
+              "rounds": 28,
+              "low": 0.9092982680618197,
+              "high": 0.9284507310065049,
+              "coverage": 0.964301861822605,
+              "bound": 0.9312744897020012,
+              "floor": 0.9065411444429167,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s4",
+              "ratio": 0.6991875552578517,
+              "rounds": 28,
+              "low": 0.6900643948134024,
+              "high": 0.7064308015440507,
+              "coverage": 0.964301861822605,
+              "bound": 0.7085793163246508,
+              "floor": 0.6879720199477167,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s5",
+              "ratio": 0.7592243274103296,
+              "rounds": 28,
+              "low": 0.7513899897365267,
+              "high": 0.7704244229964643,
+              "coverage": 0.964301861822605,
+              "bound": 0.772767565816009,
+              "floor": 0.7491116668138121,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s6",
+              "ratio": 1.0280095509488636,
+              "rounds": 28,
+              "low": 1.0143114646071554,
+              "high": 1.0407347910330873,
+              "coverage": 0.964301861822605,
+              "bound": 1.0439000466764312,
+              "floor": 1.011235925816178,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s7",
+              "ratio": 0.9705535027791495,
+              "rounds": 28,
+              "low": 0.9560675623945463,
+              "high": 0.984535918033925,
+              "coverage": 0.964301861822605,
+              "bound": 0.9875302523230078,
+              "floor": 0.9531686275234135,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            },
+            {
+              "case": "vex/s8",
+              "ratio": 0.9581675244242185,
+              "rounds": 28,
+              "low": 0.9411599892780889,
+              "high": 0.9765835363409092,
+              "coverage": 0.964301861822605,
+              "bound": 0.9795536845248971,
+              "floor": 0.9383062563207654,
+              "noise": 0.0030367506275410868,
+              "outcome": "within"
+            }
+          ]
+        }
+      ]
+    },
+    "vb": {
+      "outcome": "slower",
+      "medianRatio": 1.2142825668951973,
+      "families": [
+        {
+          "family": "vex",
+          "outcome": "slower",
+          "medianRatio": 1.2142825668951973
+        }
+      ]
+    },
+    "vt": {
+      "outcome": "slower",
+      "medianRatio": 3.950014711961307,
+      "families": [
+        {
+          "family": "vex",
+          "outcome": "slower",
+          "medianRatio": 3.950014711961307
+        }
+      ]
+    }
+  },
+  "cases": {
+    "vex/s1": {
+      "formula": "the amount due of an invoice line",
+      "records": "43e9ed11162bd8f3",
+      "values": "f6ca906a7fb8ec81",
+      "counts": {
+        "vex": {
+          "operations": 3,
+          "finiteChecks": 3,
+          "fieldReads": 3
+        },
+        "tree": {
+          "instructions": 6
+        },
+        "tape": {
+          "loads": 3,
+          "instructions": 3
+        }
+      }
+    },
+    "vex/s2": {
+      "formula": "the closing balance of a loan month",
+      "records": "be8240128d21557b",
+      "values": "1f0659d947bc5635",
+      "counts": {
+        "vex": {
+          "operations": 4,
+          "finiteChecks": 4,
+          "fieldReads": 5
+        },
+        "tree": {
+          "instructions": 8
+        },
+        "tape": {
+          "loads": 4,
+          "instructions": 4
+        }
+      }
+    },
+    "vex/s3": {
+      "formula": "one step of heat at a cell",
+      "records": "f65c251aaea72af1",
+      "values": "87adb99497a419c9",
+      "counts": {
+        "vex": {
+          "operations": 9,
+          "finiteChecks": 9,
+          "fieldReads": 9
+        },
+        "tree": {
+          "instructions": 14
+        },
+        "tape": {
+          "loads": 5,
+          "instructions": 9
+        }
+      }
+    },
+    "vex/s4": {
+      "formula": "the push between two nodes",
+      "records": "dbd0bb17405b28ed",
+      "values": "2907ef8151823ed1",
+      "counts": {
+        "vex": {
+          "operations": 11,
+          "finiteChecks": 11,
+          "fieldReads": 11
+        },
+        "tree": {
+          "instructions": 16
+        },
+        "tape": {
+          "loads": 5,
+          "instructions": 8
+        }
+      }
+    },
+    "vex/s5": {
+      "formula": "the distance of two points",
+      "records": "354c31d9c2665c07",
+      "values": "95d54db9de987de2",
+      "counts": {
+        "vex": {
+          "operations": 8,
+          "finiteChecks": 8,
+          "fieldReads": 8
+        },
+        "tree": {
+          "instructions": 12
+        },
+        "tape": {
+          "loads": 4,
+          "instructions": 6
+        }
+      }
+    },
+    "vex/s6": {
+      "formula": "the cross product of an edge",
+      "records": "1fa4bc8b186b7c13",
+      "values": "42f06a2231ead9ab",
+      "counts": {
+        "vex": {
+          "operations": 3,
+          "finiteChecks": 3,
+          "fieldReads": 4
+        },
+        "tree": {
+          "instructions": 7
+        },
+        "tape": {
+          "loads": 4,
+          "instructions": 3
+        }
+      }
+    },
+    "vex/s7": {
+      "formula": "the part of an edge in a centroid",
+      "records": "453b14e81d770839",
+      "values": "c2ae45abb820e0ad",
+      "counts": {
+        "vex": {
+          "operations": 7,
+          "finiteChecks": 7,
+          "fieldReads": 7
+        },
+        "tree": {
+          "instructions": 12
+        },
+        "tape": {
+          "loads": 5,
+          "instructions": 7
+        }
+      }
+    },
+    "vex/s8": {
+      "formula": "the area that two boxes share",
+      "records": "a0552936e4ccde93",
+      "values": "f85a92be0f8476f0",
+      "counts": {
+        "vex": {
+          "operations": 13,
+          "finiteChecks": 13,
+          "fieldReads": 12
+        },
+        "tree": {
+          "instructions": 21
+        },
+        "tape": {
+          "loads": 8,
+          "instructions": 13
+        }
+      }
+    }
+  }
+}

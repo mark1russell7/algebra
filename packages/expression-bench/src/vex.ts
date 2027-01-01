@@ -135,17 +135,17 @@ export function vexModule(c: VexCase): string {
   return made.source;
 }
 
-/** An arm of the family `vex`: the module of Vex, a written function, or a form of `compileTape`. */
-export type VexArm = "vex" | "written" | "plain" | "columns" | "bound" | "tape";
+/** An arm of the family `vex`: the module of Vex, a written function, the code of `emitTape`, or a form of `compileTape`. */
+export type VexArm = "vex" | "written" | "emitted" | "plain" | "columns" | "bound" | "emittedBound" | "tape";
 
 /**
- * The pairs of the family `vex`. Arm `a` of each pair is the module of Vex, and the table gives arm `b`. The first three
- * have the bound off, and the last two have it on.
+ * The pairs of the family `vex`. Arm `a` of each pair is the module of Vex, and the table gives arm `b`. The pairs of
+ * `PLAIN_PAIRS` have the bound off, and the others have it on.
  */
-export const VEX_PAIRS: Readonly<Record<VexPair, VexArm>> = { vw: "written", vp: "plain", vc: "columns", vb: "bound", vt: "tape" };
+export const VEX_PAIRS: Readonly<Record<VexPair, VexArm>> = { vw: "written", ve: "emitted", vp: "plain", vc: "columns", vb: "bound", vg: "emittedBound", vt: "tape" };
 
 /** The name of a pair of the family `vex`. */
-export type VexPair = "vw" | "vp" | "vc" | "vb" | "vt";
+export type VexPair = "vw" | "ve" | "vp" | "vc" | "vb" | "vg" | "vt";
 
 /** The pairs with the bound off. The claim of A10 has a limit for them. */
-export const PLAIN_PAIRS: readonly VexPair[] = ["vw", "vp", "vc"];
+export const PLAIN_PAIRS: readonly VexPair[] = ["vw", "ve", "vp", "vc"];

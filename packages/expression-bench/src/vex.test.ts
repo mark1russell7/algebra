@@ -4,7 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { corpusCase, SEEDS } from "@algebra/expression-corpus";
-import { compileTape, rootError } from "@mark1russell7/expression";
+import { compileTape, emitTape, rootError } from "@mark1russell7/expression";
+import * as rules from "@mark1russell7/expression/bounds";
 import type { PairedTime } from "@mark1russell7/rigor-bench";
 import { benchEnv } from "@mark1russell7/rigor-bench/fresh";
 import { app, type Expr, lit, ref } from "@mark1russell7/vex";
@@ -27,7 +28,7 @@ const ARMS: readonly VexArm[] = ["vex", ...Object.values(VEX_PAIRS)];
 async function armsOf(c: VexCase): Promise<Record<VexArm, OverRecords>> {
   const vex = await load<RecordModule>(moduleFile(c.name, "vex"), vexModule(c));
   const shared = await load<RecordModule>(moduleFile(c.name, "shared"), recordModule(c));
-  return Object.fromEntries(ARMS.map((arm) => [arm, armOver(arm, arm === "vex" ? vex : shared, c.document, { compileTape, rootError })])) as Record<VexArm, OverRecords>;
+  return Object.fromEntries(ARMS.map((arm) => [arm, armOver(arm, arm === "vex" ? vex : shared, c.document, { compileTape, rootError, rules })])) as Record<VexArm, OverRecords>;
 }
 
 describe("the family vex", () => {
@@ -58,8 +59,9 @@ describe("the family vex", () => {
         expect(valuesHash(got), `${c.name} ${arm}`).toBe(valuesHash(want));
         expect(sumOf(got)).toBe(want.reduce((a, b) => a + b, 0));
       }
-      // The two arms with the bound on give the same bound, and each bound is finite.
+      // The arms with the bound on give the same bound, and each bound is finite.
       const bound = arms.bound(records);
+      expect(arms.emittedBound(records), c.name).toStrictEqual(bound);
       expect(bound, c.name).toStrictEqual(arms.tape(records));
       expect(bound.every((r) => typeof r === "object" && Number.isFinite(r.error)), c.name).toBe(true);
     }
@@ -76,7 +78,7 @@ describe("the family vex", () => {
   it("has no arm with an unknown name", async () => {
     const c = vexCase(1);
     const shared = await load<RecordModule>(moduleFile(c.name, "shared"), recordModule(c));
-    expect(() => armOver("other" as VexArm, shared, c.document, { compileTape, rootError })).toThrow(RangeError);
+    expect(() => armOver("other" as VexArm, shared, c.document, { compileTape, rootError, rules })).toThrow(RangeError);
   });
 });
 
@@ -99,6 +101,33 @@ describe("the work of one record", () => {
     for (const [name, operations, reads, , loads, instructions] of rows as [string, number, number, number, number, number][]) {
       expect(instructions, name).toBeLessThanOrEqual(operations);
       expect(loads, name).toBeLessThanOrEqual(reads);
+    }
+  });
+});
+
+describe("the code of emitTape for one record", () => {
+  it("has fewer checks of a finite number than the module of Vex, and not more operations", () => {
+    const rows = FORMULAS.map((f, i) => {
+      const c = vexCase(i + 1);
+      const made = emitTape(c.document, { variables: c.variables, bounds: false, notFinite: "return VEX_ERROR;" });
+      if (!made.ok) throw new Error(made.error.reason);
+      const checks = made.value.statements.filter((s) => s.startsWith("if (")).length;
+      return [f.name, workOf(c).vex.operations, made.value.statements.length - checks - c.variables.length, checks];
+    });
+    // Vex examines each operation, so its count of checks is its count of operations.
+    expect(rows).toEqual([
+      ["the amount due of an invoice line", 3, 3, 1],
+      ["the closing balance of a loan month", 4, 4, 1],
+      ["one step of heat at a cell", 9, 9, 1],
+      ["the push between two nodes", 11, 8, 2],
+      ["the distance of two points", 8, 6, 1],
+      ["the cross product of an edge", 3, 3, 1],
+      ["the part of an edge in a centroid", 7, 7, 2],
+      ["the area that two boxes share", 13, 13, 7],
+    ]);
+    for (const [name, operations, emitted, checks] of rows as [string, number, number, number][]) {
+      expect(emitted, name).toBeLessThanOrEqual(operations);
+      expect(checks, name).toBeLessThan(operations);
     }
   });
 });
@@ -226,6 +255,6 @@ describe("the command", () => {
     expect(meta[0]).toMatchObject({ processes: 8 });
     expect(meta.slice(1).map((line) => line.fields?.extra?.values)).toEqual(Array.from({ length: 8 }, () => made.cases["vex/s1"]?.values));
     expect(fs.readFileSync(path.join(out, "report.md"), "utf8")).toContain("the amount due of an invoice line");
-    expect(PLAIN_PAIRS).toEqual(["vw", "vp", "vc"]);
+    expect(PLAIN_PAIRS).toEqual(["vw", "ve", "vp", "vc"]);
   });
 });

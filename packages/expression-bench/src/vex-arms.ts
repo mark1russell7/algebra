@@ -5,6 +5,7 @@
  * @packageDocumentation
  */
 import type { compileTape, Expression, rootError } from "@mark1russell7/expression";
+import type * as boundRules from "@mark1russell7/expression/bounds";
 import { sha256Hex } from "@mark1russell7/rigor-generators";
 import type { NumberRecord, OverRecords, RecordResult, VexArm } from "./vex.ts";
 
@@ -22,6 +23,8 @@ export interface CaseFile {
 export interface RecordModule {
   readonly run: (records: unknown, vars: unknown) => readonly RecordResult[];
   readonly written: OverRecords;
+  readonly emitted: OverRecords;
+  readonly emittedBoundOf: (rules: typeof boundRules) => OverRecords;
   readonly boundOf: (root: typeof rootError) => OverRecords;
   readonly eachRecord: (evaluate: (values: Float64Array) => RecordResult) => OverRecords;
   readonly overColumns: (evaluateColumns: (columns: readonly Float64Array[], out: Float64Array) => Float64Array) => OverRecords;
@@ -31,6 +34,8 @@ export interface RecordModule {
 export interface Library {
   readonly compileTape: typeof compileTape;
   readonly rootError: typeof rootError;
+  /** The entry `/bounds`, for the code that `emitTape` prints with the bound on. */
+  readonly rules: typeof boundRules;
 }
 
 /**
@@ -48,6 +53,10 @@ export function armOver(arm: VexArm, module: RecordModule, document: Expression,
       return (records) => module.run(records, {});
     case "written":
       return module.written;
+    case "emitted":
+      return module.emitted;
+    case "emittedBound":
+      return module.emittedBoundOf(library.rules);
     case "bound":
       return module.boundOf(library.rootError);
     case "tape": {

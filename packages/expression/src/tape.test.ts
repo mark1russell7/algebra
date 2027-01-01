@@ -184,6 +184,19 @@ describe("the tape with the bound off", () => {
     }
   });
 
+  it("is also an option of compileFloat, for a small and a large document", () => {
+    const sum = (count: number): Expression => ({ type: "add", value: [x, y, ...Array.from({ length: count }, () => num(0.1))] });
+    for (const doc of [x, sum(1), sum(2 * TAPE_ABOVE)]) {
+      const off = compileFloat(doc, { variables: VARS, bounds: false });
+      const on = compileFloat(doc, { variables: VARS, bounds: true });
+      if (!off.ok || !on.ok) throw new Error("The document does not compile.");
+      const at = VARS.map((_, i) => 0.3 * (i + 1));
+      expect(off.value.bounds).toBe(false);
+      expect(off.value.evaluate(at)).toBe(on.value.evaluate(at).value);
+    }
+    expect(compileFloat(y, { variables: [VARS[0] as string], bounds: false }).ok).toBe(false);
+  });
+
   it("gives a number and no bound, and the default gives a bound", () => {
     const doc: Document = { type: "add", value: [x, num(0.1)] };
     const off = plain(doc);

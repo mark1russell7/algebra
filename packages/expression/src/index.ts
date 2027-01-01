@@ -38,6 +38,8 @@ export {
   nodesOf,
 } from "./kinds.ts";
 export type { BallFunction, BigfloatClaim, BigfloatFunction, BigfloatResult, CompileFloatOptions, CompileTapeOptions, ExactFunction, FloatEngine, FloatFunction, IntervalFunction, PlainFunction, Shape, SummarizeOptions, TapeProgram } from "./kinds.ts";
+export { BOUND_RULES, emitTape } from "./emit.ts";
+export type { BoundRule, EmitOptions, EmittedBound, EmittedValue } from "./emit.ts";
 export { TAPE_OPS } from "./tape.ts";
 export type { Tape, TapeOp } from "./tape.ts";
 export { floatNode, floatNum, floatRoot, floatVar, rootError, UNIT_ROUNDOFF } from "./float.ts";

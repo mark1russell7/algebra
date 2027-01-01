@@ -2,6 +2,17 @@
 
 This package holds the expression documents of algebra (roadmap item A1). An expression is a coeval document. Each evaluator of a later item adds a verb to its kinds. The documents do not change.
 
+```sh
+npm install @mark1russell7/expression
+```
+
+The package has ES modules and their types, and it has no side effects. It needs Node 22 or later, or a browser.
+
+| Entry | Contents |
+| --- | --- |
+| `@mark1russell7/expression` | The documents, the evaluators, the generator and `emitTape` |
+| `@mark1russell7/expression/bounds` | The rules of the error bound, for the code that `emitTape` prints |
+
 ## The kinds
 
 | Kind | Value | Meaning |
@@ -43,6 +54,27 @@ const result = summarize(doc, { bounds: { x: [0, 1] } });
 The tape gets one register for each different part of the document. Thus a part that occurs two times costs one instruction, and a call copies each variable one time.
 
 The option `bounds: false` gives a tape with no bound. Its result has the type `PlainFunction`, so a caller cannot take it for a result with a bound. `evaluate` gives a number. `evaluateColumns` takes one column for each variable and writes one value for each point. The values are the values of the tape with the bound on.
+
+`compileFloat` has the same option. With `bounds: false`, it gives the tape for each size of document.
+
+## The code of a tape
+
+`emitTape` prints a document as JavaScript statements. A compiler that prints modules puts them in a function of its own. The statements are the instructions of `compileTape`, so they give the same value and the same bound.
+
+```ts
+import { emitTape } from "@mark1russell7/expression";
+
+const doc = { type: "div", value: [{ type: "var", value: "x" }, { type: "var", value: "y" }] } as const;
+const code = emitTape(doc, { bounds: false, read: (name) => `r.${name}`, notFinite: "return ERROR;" });
+if (code.ok) {
+  // code.value.statements: ["const t0 = r.x;", "const t1 = r.y;", "const t2 = t0 / t1;", "if (t2 - t2 !== 0) return ERROR;"]
+  // code.value.value: "t2"
+}
+```
+
+- The option `bounds` is `true` by default. Then the result also has `error`, the expression of the bound, and `rules`, the functions that the module imports from the entry `/bounds`.
+- The option `notFinite` is the statement for an operation whose result is not finite. The code examines only the last operation that keeps such a value, so a formula usually has fewer checks than operations. The code does not examine a variable.
+- The text of `read` and `notFinite` goes into the code with no change. Do not put text from outside in them.
 
 ## The float evaluator
 
@@ -178,7 +210,7 @@ if (f.ok) f.value.evaluate([0.2]); // the rational of the float 0.2 plus the rat
 
 ## The arbitrary precision evaluator
 
-The verb `bigfloat` gives an interval with `BigFloat` ends of `@algebra/bigfloat` (roadmap item A7). Each call selects its precision in bits, so a caller can repeat a call at a higher precision with no new compilation.
+The verb `bigfloat` gives an interval with `BigFloat` ends of `@algebra/bigfloat` (roadmap item A7). That package is private, and the npm build of this package contains its code. Each call selects its precision in bits, so a caller can repeat a call at a higher precision with no new compilation.
 
 ```ts
 import { compileBigfloat } from "@mark1russell7/expression";
