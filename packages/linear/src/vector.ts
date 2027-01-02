@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import { type Rational, add, div, fromDecimal, fromNumber, mul, normalize, rational, ZERO } from "@mark1russell7/rational";
+import { type Rational, add, fromNumber, fromText, mul, normalize, rational, ZERO } from "@mark1russell7/rational";
 
 /** A vector of exact rationals. */
 export type Vector = readonly Rational[];
@@ -28,11 +28,7 @@ export function toRational(value: RationalInput): Rational {
     if (!Number.isFinite(value)) throw new RangeError(`linear: ${value} is not a finite number`);
     return fromNumber(value);
   }
-  if (typeof value === "string") {
-    const slash = value.indexOf("/");
-    if (slash < 0) return fromDecimal(value.trim());
-    return div(fromDecimal(value.slice(0, slash).trim()), fromDecimal(value.slice(slash + 1).trim()));
-  }
+  if (typeof value === "string") return fromText(value);
   return normalize(value);
 }
 

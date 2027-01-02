@@ -24,7 +24,7 @@ export interface Rationals {
   readonly div: (a: Rational, b: Rational) => Rational;
   readonly sub: (a: Rational, b: Rational) => Rational;
   readonly pow: (a: Rational, exponent: number) => Rational;
-  readonly cmp: (a: Rational, b: Rational) => number;
+  readonly compare: (a: Rational, b: Rational) => number;
   readonly isInteger: (a: Rational) => boolean;
   readonly toNumber: (a: Rational) => number;
 }
@@ -147,8 +147,8 @@ export function casesFor(R: Rationals): Case[] {
     c("sum-empty", () => sum([], "USD"), 0),
     c("add-h-min", () => R.toNumber(R.add(exact(1, "h", "h"), exact(30, "min", "h"))), 1.5),
     c("mean-min", () => R.toNumber(R.div(R.add(exact(60, "min", "min"), exact(2, "h", "min")), R.rational(2n))), 90),
-    c("compare-90s-1.5min", () => R.cmp(exact(90, "s", "s"), exact(1.5, "min", "s")), 0),
-    c("compare-61s-1min", () => R.cmp(exact(61, "s", "s"), exact(1, "min", "s")), 1),
+    c("compare-90s-1.5min", () => R.compare(exact(90, "s", "s"), exact(1.5, "min", "s")), 0),
+    c("compare-61s-1min", () => R.compare(exact(61, "s", "s"), exact(1, "min", "s")), 1),
     c("ns-1.5s", () => ns(1.5, "s"), 1_500_000_000),
     c("ns-200ms", () => ns(200, "ms"), 200_000_000),
     c("ns-jiffy", () => ns(1, "jiffy", 250), 4_000_000),

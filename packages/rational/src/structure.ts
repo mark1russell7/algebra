@@ -5,21 +5,15 @@
  *
  * @packageDocumentation
  */
-import { type Decoded, type Draw, INTEGER_LATTICE, INTEGER_RING, INTEGERS } from "@mark1russell7/integer/structure";
-import { ONE, ZERO, add, compare, equals, inverse, isRational, mul, neg, rational, toString } from "./rational.ts";
+import { type Decoded, type Draw, INTEGER_LATTICE, INTEGER_RING, INTEGERS, SAMPLE_BOUNDS } from "@mark1russell7/integer/structure";
+import { ONE, ZERO, add, compare, equals, fromText, inverse, isRational, max, min, mul, neg, rational, toString } from "./rational.ts";
 import type { Rational } from "./rational.ts";
 
 const EDGES: readonly Rational[] = [ZERO, ONE, neg(ONE), rational(1n, 2n), rational(-1n, 3n)];
 
-const BOUNDS: readonly number[] = [2 ** 4, 2 ** 16, 2 ** 31];
-
-/** This function draws a rational: an edge value, or a quotient of integers of up to 62 bits. */
-const sampleRational = (random: Draw): Rational => {
-  if (random.chance(0.15)) return random.pick(EDGES);
-  const bound = random.pick(BOUNDS);
-  const numerator = BigInt(random.int(-bound, bound)) * BigInt(random.int(1, bound));
-  return rational(numerator, BigInt(random.int(1, bound)));
-};
+/** This function draws a rational: an edge value, or a sample of the integers over an integer of up to 31 bits. */
+const sampleRational = (random: Draw): Rational =>
+  random.chance(0.15) ? random.pick(EDGES) : rational(INTEGERS.sample(random), BigInt(random.int(1, random.pick(SAMPLE_BOUNDS))));
 
 /** This function draws a rational that is not zero. */
 const sampleUnit = (random: Draw): Rational => {
@@ -51,32 +45,32 @@ export const NONZERO_RATIONALS = {
   show: toString as typeof toString,
 } as const;
 
-/** The parts of the text of a rational: a decimal integer, then a slash and a positive integer. */
-const QUOTIENT = /^(-?\d+)(?:\/(\d+))?$/u;
+const NOT_A_TEXT = "a rational is a text n/d in lowest terms, or the text n of an integer";
 
-/** This function reads the text that `toString` gives. It accepts a text only when `toString` gives the same text again. */
-const read = (text: string): Rational | undefined => {
-  const [, n, d = "1"] = QUOTIENT.exec(text) ?? [];
-  if (n === undefined || BigInt(d) === 0n) return undefined;
-  const value = rational(BigInt(n), BigInt(d));
-  return toString(value) === text ? value : undefined;
+/**
+ * This function reads the text that `toString` gives. It accepts a text only when `toString` gives the same text again.
+ * So it refuses a text with an exponent before `fromText` calculates a power.
+ */
+const read = (json: unknown): Decoded<Rational> => {
+  if (typeof json !== "string" || !/^-?\d+(?:\/\d+)?$/u.test(json)) return { tag: "err", error: NOT_A_TEXT };
+  try {
+    const value = fromText(json);
+    return toString(value) === json ? { tag: "ok", value } : { tag: "err", error: NOT_A_TEXT };
+  } catch (error) {
+    return { tag: "err", error: (error as RangeError).message };
+  }
 };
 
-/** The rationals as texts: `"n/d"` in lowest terms, or `"n"` for an integer. Each rational has one text, and the decoder refuses each other text. */
+/**
+ * The rationals as texts: `"n/d"` in lowest terms, or `"n"` for an integer. Each rational has one text, and the decoder
+ * refuses each other text. It also refuses a numerator or a denominator of more than `MAX_DIGITS` digits.
+ */
 export const RATIONAL_TEXT = {
   level: "codec",
   name: "Q as text",
   carrier: RATIONALS as typeof RATIONALS,
   encode: { name: "encode", symbol: "encode", arity: 1, apply: toString as typeof toString },
-  decode: {
-    name: "decode",
-    symbol: "decode",
-    arity: 1,
-    apply: (json: unknown): Decoded<Rational> => {
-      const value = typeof json === "string" ? read(json) : undefined;
-      return value === undefined ? { tag: "err", error: "a rational is a text n/d in lowest terms, or the text n of an integer" } : { tag: "ok", value };
-    },
-  },
+  decode: { name: "decode", symbol: "decode", arity: 1, apply: read as (json: unknown) => Decoded<Rational> },
   foreign: ["", "/", "1/", "/2", "2/4", "3/1", "0/5", "1/0", "1/-2", "-0", "+1/2", "01/2", "1/02", " 1/2", "1/2\n", "1 / 2", "0.5", "1/2/3", 0.5, null],
   claims: { encodesToJson: true, decodesBack: true, refusesForeign: true },
 } as const;
@@ -147,7 +141,7 @@ export const RATIONAL_MIN = {
   level: "semigroup",
   name: "Q (min)",
   carrier: RATIONALS as typeof RATIONALS,
-  op: { name: "min", symbol: "∧", arity: 2, apply: (a: Rational, b: Rational): Rational => (compare(a, b) <= 0 ? a : b) },
+  op: { name: "min", symbol: "∧", arity: 2, apply: min as typeof min },
   claims: { closed: true, associative: true, commutative: true, idempotent: true },
 } as const;
 
@@ -156,16 +150,19 @@ export const RATIONAL_MAX = {
   level: "semigroup",
   name: "Q (max)",
   carrier: RATIONALS as typeof RATIONALS,
-  op: { name: "max", symbol: "∨", arity: 2, apply: (a: Rational, b: Rational): Rational => (compare(a, b) >= 0 ? a : b) },
+  op: { name: "max", symbol: "∨", arity: 2, apply: max as typeof max },
   claims: { closed: true, associative: true, commutative: true, idempotent: true },
 } as const;
+
+/** The order test of the rationals. The order and the lattice share it. */
+const LEQ = { name: "leq", symbol: "≤", arity: 2, apply: (a: Rational, b: Rational): boolean => compare(a, b) <= 0 } as const;
 
 /** The total order of the rationals. */
 export const RATIONAL_ORDER = {
   level: "order",
   name: "Q (≤)",
   carrier: RATIONALS as typeof RATIONALS,
-  leq: { name: "leq", symbol: "≤", arity: 2, apply: (a: Rational, b: Rational): boolean => compare(a, b) <= 0 },
+  leq: LEQ as typeof LEQ,
   claims: { reflexive: true, antisymmetric: true, transitive: true, total: true },
 } as const;
 
@@ -174,7 +171,7 @@ export const RATIONAL_LATTICE = {
   level: "lattice",
   name: "Q (min, max)",
   carrier: RATIONALS as typeof RATIONALS,
-  leq: { name: "leq", symbol: "≤", arity: 2, apply: (a: Rational, b: Rational): boolean => compare(a, b) <= 0 },
+  leq: LEQ as typeof LEQ,
   meet: RATIONAL_MIN as typeof RATIONAL_MIN,
   join: RATIONAL_MAX as typeof RATIONAL_MAX,
   claims: {
@@ -190,6 +187,9 @@ export const RATIONAL_LATTICE = {
   },
 } as const;
 
+/** The map from an integer to a rational. The two homomorphisms share it. */
+const OVER_ONE = { name: "over one", symbol: "·/1", arity: 1, apply: (a: bigint): Rational => rational(a) } as const;
+
 /** The way back of an integer. A rational that is not an integer has none. */
 const wholeOf = (a: Rational): bigint | undefined => (a.d === 1n ? a.n : undefined);
 
@@ -200,7 +200,7 @@ export const INTEGER_TO_RATIONAL = {
   carrier: INTEGERS as typeof INTEGERS,
   source: INTEGER_RING as typeof INTEGER_RING,
   target: RATIONAL_FIELD as typeof RATIONAL_FIELD,
-  map: { name: "over one", symbol: "·/1", arity: 1, apply: (a: bigint): Rational => rational(a) },
+  map: OVER_ONE as typeof OVER_ONE,
   back: { name: "numerator", symbol: "n", arity: 1, apply: wholeOf as (a: Rational) => bigint | undefined },
   claims: { mapClosed: true, keepsOperations: true, keepsIdentities: true, keepsInverses: true, injective: true },
 } as const;
@@ -212,7 +212,7 @@ export const INTEGER_TO_RATIONAL_ORDER = {
   carrier: INTEGERS as typeof INTEGERS,
   source: INTEGER_LATTICE as typeof INTEGER_LATTICE,
   target: RATIONAL_LATTICE as typeof RATIONAL_LATTICE,
-  map: { name: "over one", symbol: "·/1", arity: 1, apply: (a: bigint): Rational => rational(a) },
+  map: OVER_ONE as typeof OVER_ONE,
   back: { name: "numerator", symbol: "n", arity: 1, apply: wholeOf as (a: Rational) => bigint | undefined },
   claims: { mapClosed: true, keepsOperations: true, keepsOrder: true, injective: true },
 } as const;

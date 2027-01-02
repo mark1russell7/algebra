@@ -25,7 +25,8 @@ export type Decoded<T> = { readonly tag: "ok"; readonly value: T } | { readonly 
 
 const EDGES: readonly bigint[] = [0n, 1n, -1n, 2n, -2n];
 
-const BOUNDS: readonly number[] = [2 ** 4, 2 ** 16, 2 ** 31];
+/** The bounds of the draws of the samplers of the integers and of the rationals: a small, a middle and a large one. */
+export const SAMPLE_BOUNDS: readonly number[] = [2 ** 4, 2 ** 16, 2 ** 31];
 
 /** The canonical text of an integer: no plus sign, no zero in front, and no negative zero. */
 const CANONICAL = /^(?:0|-?[1-9]\d*)$/u;
@@ -39,7 +40,7 @@ export const INTEGERS = {
   contains: (a: bigint): boolean => typeof a === "bigint",
   sample: (random: Draw): bigint => {
     if (random.chance(0.15)) return random.pick(EDGES);
-    const bound = random.pick(BOUNDS);
+    const bound = random.pick(SAMPLE_BOUNDS);
     return BigInt(random.int(-bound, bound)) * BigInt(random.int(1, bound));
   },
   show: (a: bigint): string => `${a}`,

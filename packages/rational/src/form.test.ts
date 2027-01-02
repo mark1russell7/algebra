@@ -39,12 +39,14 @@ describe("the limit of digits of fromDecimal", () => {
     }
   });
 
-  it("counts the digits of the text and the zeros of the exponent", () => {
+  it("counts the digits of the text, and the digits of the value with no exponent", () => {
     expect(fromDecimal(`1e${MAX_DIGITS - 1}`).n).toBe(10n ** BigInt(MAX_DIGITS - 1));
     expect(fromDecimal(`1e-${MAX_DIGITS - 1}`).d).toBe(10n ** BigInt(MAX_DIGITS - 1));
     expect(() => fromDecimal(`1e${MAX_DIGITS}`)).toThrow(RangeError);
     expect(() => fromDecimal(`1e-${MAX_DIGITS}`)).toThrow(RangeError);
     expect(fromDecimal("7".repeat(MAX_DIGITS)).d).toBe(1n);
+    // the digits after the point count one time
+    expect(fromDecimal(`0.${"7".repeat(MAX_DIGITS - 1)}`).d).toBe(10n ** BigInt(MAX_DIGITS - 1));
     expect(() => fromDecimal("7".repeat(MAX_DIGITS + 1))).toThrow(RangeError);
     expect(() => fromDecimal(`0.${"7".repeat(MAX_DIGITS + 1)}`)).toThrow(RangeError);
   });
@@ -84,6 +86,12 @@ describe("a record that the package did not make", () => {
     for (const value of [foreign(1, 2), foreign("1", "2"), foreign(1n, undefined), null, undefined]) {
       expect(() => normalize(value as Rational)).toThrow(TypeError);
     }
+  });
+
+  it("with plain numbers ends with an error in each function that takes a gcd", () => {
+    // without the check of the type in gcd, these calls have no end
+    for (const apply of [add, sub, mul, div]) expect(() => apply(foreign(1, 2), foreign(1, 3))).toThrow(TypeError);
+    expect(() => rational(1 as unknown as bigint, 2 as unknown as bigint)).toThrow(TypeError);
   });
 
   const unary: Readonly<Record<string, (a: Rational) => unknown>> = {

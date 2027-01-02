@@ -100,9 +100,9 @@ function ruleOf(kind: KindName, data: NodeData): (xs: readonly Rational[]) => Ex
     case "mul":
       return (xs) => xs.reduce((a, b) => Q.mul(a, b));
     case "min":
-      return (xs) => xs.reduce((a, b) => (Q.compare(a, b) <= 0 ? a : b));
+      return (xs) => xs.reduce((a, b) => Q.min(a, b));
     case "max":
-      return (xs) => xs.reduce((a, b) => (Q.compare(a, b) >= 0 ? a : b));
+      return (xs) => xs.reduce((a, b) => Q.max(a, b));
     case "div":
       return ([a, b]) => (Q.sign(b as Rational) === 0 ? null : Q.div(a as Rational, b as Rational));
     case "neg":

@@ -23,17 +23,21 @@ floor: .#floor
 fromDecimal: .#fromDecimal
 fromFloat: .#fromFloat
 fromNumber: .#fromNumber
+fromText: .#fromText
 gcd: @mark1russell7/integer#gcd (external)
-integerRoot: .#integerRoot
+integerRoot: @mark1russell7/integer#integerRoot (external)
 inverse: .#inverse
 isInteger: .#isInteger
 isRational: .#isRational
+max: .#max
+min: .#min
 mul: .#mul
 neg: .#neg
 normalize: .#normalize
 pow: .#pow
 rational: .#rational
 root: .#root
+round: .#round
 sign: .#sign
 sub: .#sub
 toNumber: .#toNumber
@@ -63,6 +67,24 @@ Draw: @mark1russell7/integer/structure#Draw
 INTEGERS: @mark1russell7/integer/structure#INTEGERS
 INTEGER_LATTICE: @mark1russell7/integer/structure#INTEGER_LATTICE
 INTEGER_RING: @mark1russell7/integer/structure#INTEGER_RING
+
+## Private declarations
+
+### ~#LEQ
+declare const LEQ: {
+  readonly name: "leq";
+  readonly symbol: "≤";
+  readonly arity: 2;
+  readonly apply: (a: Rational, b: Rational) => boolean;
+};
+
+### ~#OVER_ONE
+declare const OVER_ONE: {
+  readonly name: "over one";
+  readonly symbol: "·/1";
+  readonly arity: 1;
+  readonly apply: (a: bigint) => Rational;
+};
 
 ## Declarations
 
@@ -129,8 +151,8 @@ export declare const fromFloat: (value: number) => Rational;
 ### .#fromNumber
 export declare const fromNumber: (value: number) => Rational;
 
-### .#integerRoot
-export declare const integerRoot: (n: bigint, k: number) => bigint;
+### .#fromText
+export declare const fromText: (text: string, options?: ReadOptions) => Rational;
 
 ### .#inverse
 export declare const inverse: (a: Rational) => Rational;
@@ -140,6 +162,12 @@ export declare const isInteger: (a: Rational) => boolean;
 
 ### .#isRational
 export declare const isRational: (value: unknown) => value is Rational;
+
+### .#max
+export declare const max: (a: Rational, b: Rational) => Rational;
+
+### .#min
+export declare const min: (a: Rational, b: Rational) => Rational;
 
 ### .#mul
 export declare const mul: (a: Rational, b: Rational) => Rational;
@@ -158,6 +186,9 @@ export declare const rational: (n: bigint, d?: bigint) => Rational;
 
 ### .#root
 export declare const root: (a: Rational, k: number) => Rational | null;
+
+### .#round
+export declare const round: (a: Rational) => Rational;
 
 ### .#sign
 export declare const sign: (a: Rational) => -1 | 0 | 1;
@@ -178,12 +209,7 @@ export declare const INTEGER_TO_RATIONAL: {
   readonly carrier: typeof INTEGERS;
   readonly source: typeof INTEGER_RING;
   readonly target: typeof RATIONAL_FIELD;
-  readonly map: {
-    readonly name: "over one";
-    readonly symbol: "·/1";
-    readonly arity: 1;
-    readonly apply: (a: bigint) => Rational;
-  };
+  readonly map: typeof OVER_ONE;
   readonly back: {
     readonly name: "numerator";
     readonly symbol: "n";
@@ -206,12 +232,7 @@ export declare const INTEGER_TO_RATIONAL_ORDER: {
   readonly carrier: typeof INTEGERS;
   readonly source: typeof INTEGER_LATTICE;
   readonly target: typeof RATIONAL_LATTICE;
-  readonly map: {
-    readonly name: "over one";
-    readonly symbol: "·/1";
-    readonly arity: 1;
-    readonly apply: (a: bigint) => Rational;
-  };
+  readonly map: typeof OVER_ONE;
   readonly back: {
     readonly name: "numerator";
     readonly symbol: "n";
@@ -305,12 +326,7 @@ export declare const RATIONAL_LATTICE: {
   readonly level: "lattice";
   readonly name: "Q (min, max)";
   readonly carrier: typeof RATIONALS;
-  readonly leq: {
-    readonly name: "leq";
-    readonly symbol: "≤";
-    readonly arity: 2;
-    readonly apply: (a: Rational, b: Rational) => boolean;
-  };
+  readonly leq: typeof LEQ;
   readonly meet: typeof RATIONAL_MIN;
   readonly join: typeof RATIONAL_MAX;
   readonly claims: {
@@ -335,7 +351,7 @@ export declare const RATIONAL_MAX: {
     readonly name: "max";
     readonly symbol: "∨";
     readonly arity: 2;
-    readonly apply: (a: Rational, b: Rational) => Rational;
+    readonly apply: typeof max;
   };
   readonly claims: {
     readonly closed: true;
@@ -354,7 +370,7 @@ export declare const RATIONAL_MIN: {
     readonly name: "min";
     readonly symbol: "∧";
     readonly arity: 2;
-    readonly apply: (a: Rational, b: Rational) => Rational;
+    readonly apply: typeof min;
   };
   readonly claims: {
     readonly closed: true;
@@ -395,12 +411,7 @@ export declare const RATIONAL_ORDER: {
   readonly level: "order";
   readonly name: "Q (≤)";
   readonly carrier: typeof RATIONALS;
-  readonly leq: {
-    readonly name: "leq";
-    readonly symbol: "≤";
-    readonly arity: 2;
-    readonly apply: (a: Rational, b: Rational) => boolean;
-  };
+  readonly leq: typeof LEQ;
   readonly claims: {
     readonly reflexive: true;
     readonly antisymmetric: true;

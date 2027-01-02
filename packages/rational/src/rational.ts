@@ -2,7 +2,7 @@
  * Exact rationals over `bigint`. Each value is in lowest terms, so two equal rationals have equal fields.
  * Each operation is exact. Only `toNumber` rounds, and its result is the nearest double.
  */
-import { gcd } from "@mark1russell7/integer";
+import { bitLength, gcd, integerRoot } from "@mark1russell7/integer";
 
 /**
  * A rational number `n / d` over `bigint`. The denominator `d` is more than 0, and `gcd(n, d)` is 1.
@@ -36,6 +36,7 @@ const checked = (a: Rational): Rational => {
  * @param n - The numerator.
  * @param d - The denominator. The default is `1n`.
  * @throws RangeError when `d` is `0n`.
+ * @throws TypeError when `n` or `d` is not a `bigint`.
  */
 export const rational = (n: bigint, d: bigint = 1n): Rational => {
   if (d === 0n) throw new RangeError("a rational cannot have a zero denominator");
@@ -71,10 +72,10 @@ export const normalize = (value: Rational): Rational => {
   return rational(n, d);
 };
 
-/** The rational 1. */
-export const ONE: Rational = make(1n, 1n);
-/** The rational 0. */
-export const ZERO: Rational = make(0n, 1n);
+/** The rational 1. The record is frozen. */
+export const ONE: Rational = Object.freeze(make(1n, 1n));
+/** The rational 0. The record is frozen. */
+export const ZERO: Rational = Object.freeze(make(0n, 1n));
 
 /** The options of a function that reads a text. */
 export interface ReadOptions {
@@ -85,7 +86,7 @@ export interface ReadOptions {
   readonly maxDigits?: number;
 }
 
-/** The default limit of digits of `fromDecimal`: 10,000. The largest and the smallest doubles need fewer than 400. */
+/** The default limit of digits of `fromDecimal` and `fromText`: 10,000. The largest and the smallest doubles need fewer than 400. */
 export const MAX_DIGITS = 10_000;
 
 /** This function gives the limit of digits of the options, and it refuses a limit that is not 1 or more. */
@@ -95,11 +96,42 @@ const digitLimit = (options: ReadOptions | undefined): number => {
   return limit;
 };
 
+/** This function gives the JSON form of a text for an error. It cuts a long text, so an input cannot fill a log. */
+const quoted = (text: string): string => JSON.stringify(text.length > 40 ? `${text.slice(0, 40)}…` : text);
+
+/**
+ * This function gives `digits / 10^places` in lowest terms. The only prime factors of the denominator are 2 and 5. So
+ * the function removes these factors, and no `gcd` of two long integers is necessary.
+ *
+ * @param digits - A value above 0.
+ */
+const overPowerOfTen = (digits: bigint, places: number): Rational => {
+  const twos = Math.min(places, bitLength(digits & -digits) - 1);
+  let n = digits >> BigInt(twos);
+  // the powers 5, 5^2, 5^4 and up come first, and then the smaller powers again, so the count of divisions is small
+  const powers: bigint[] = [];
+  let fives = 0;
+  for (let power = 5n; fives + 2 ** powers.length <= places && n % power === 0n; power *= power) {
+    n /= power;
+    fives += 2 ** powers.length;
+    powers.push(power);
+  }
+  for (let i = powers.length - 1; i >= 0; i -= 1) {
+    const power = powers[i] as bigint;
+    if (fives + 2 ** i <= places && n % power === 0n) {
+      n /= power;
+      fives += 2 ** i;
+    }
+  }
+  return make(n, 5n ** BigInt(places - fives) << BigInt(places - twos));
+};
+
 /**
  * This function reads a decimal from its text, exactly. The text `"0.0254"` gives 127/5000, and `"1e-9"` gives 1/10^9.
  *
  * The cost grows with the count of digits of the value, and a short text can have a large exponent. Thus the reader has
- * a limit. It counts the digits of the text and the zeros that the exponent adds, and it does this before the power.
+ * a limit. It counts the digits of the text, and the digits of the same value with no exponent. `"1e3"` and `"1e-3"` have
+ * 4 digits each. It does this before the power. The value 0 is 0 with each exponent.
  *
  * @param text - The decimal: a sign, digits with an optional point, and an optional exponent.
  * @param options - The limit of digits. The default is `MAX_DIGITS`.
@@ -109,18 +141,36 @@ export const fromDecimal = (text: string, options?: ReadOptions): Rational => {
   const limit = digitLimit(options);
   const match = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(text.trim());
   if (match === null || (match[2] === "" && (match[3] ?? "") === "")) {
-    throw new RangeError(`not a decimal: ${text}`);
+    throw new RangeError(`not a decimal: ${quoted(text)}`);
   }
   const [, sign, whole = "", fraction = "", exponent = "0"] = match;
   const written = whole.length + fraction.length;
+  const refuse = (): never => {
+    throw new RangeError(`a decimal needs more than ${limit} digits: the option maxDigits sets the limit`);
+  };
+  if (written > limit) refuse();
+  const digits = BigInt(`${whole}${fraction}`);
+  if (digits === 0n) return ZERO;
   // an exponent past 2^53 is not exact as a number, but the limit refuses it
   const shift = Number(exponent) - fraction.length;
-  if (written > limit || written + Math.abs(shift) > limit) {
-    throw new RangeError(`a decimal needs more than ${limit} digits: the option maxDigits sets the limit`);
-  }
-  const digits = BigInt(`${whole}${fraction}`);
-  const magnitude = shift >= 0 ? rational(digits * 10n ** BigInt(shift)) : rational(digits, 10n ** BigInt(-shift));
+  if (Math.max(written + shift, 1 - shift) > limit) refuse();
+  const magnitude = shift >= 0 ? make(digits * 10n ** BigInt(shift), 1n) : overPowerOfTen(digits, -shift);
   return sign === "-" ? neg(magnitude) : magnitude;
+};
+
+/**
+ * This function reads the text of a rational: a decimal, or a quotient of two decimals with a slash. Thus `"3/4"`,
+ * `"0.75"` and `"1.5/2"` give the same value. It reads each text of `toString` that is not past the limit of digits.
+ * White space around each decimal has no effect.
+ *
+ * @param text - The decimal or the quotient.
+ * @param options - The limit of digits of each of the two decimals. The default is `MAX_DIGITS`.
+ * @throws RangeError when a part is not a decimal, when the divisor is 0, or when a part needs more digits than the limit.
+ */
+export const fromText = (text: string, options?: ReadOptions): Rational => {
+  const slash = text.indexOf("/");
+  if (slash < 0) return fromDecimal(text, options);
+  return div(fromDecimal(text.slice(0, slash), options), fromDecimal(text.slice(slash + 1), options));
 };
 
 /**
@@ -224,28 +274,6 @@ export const pow = (a: Rational, exponent: number): Rational => {
 };
 
 /**
- * This function gives the floor of the `k`-th root of `n`: the largest integer `r` with `r^k <= n`. The result is
- * exact. The search starts above the root, from the bit length of `n`, and the Newton steps go down to the root.
- *
- * @param n - A value that is not less than `0n`.
- * @param k - An integer index of 1 or more.
- * @throws RangeError when `n` is less than `0n`, or when `k` is not an integer of 1 or more.
- */
-export const integerRoot = (n: bigint, k: number): bigint => {
-  if (!Number.isInteger(k) || k < 1) throw new RangeError(`not an index of a root: ${k}`);
-  if (n < 0n) throw new RangeError("integerRoot needs a value of 0 or more");
-  if (n < 2n || k === 1) return n;
-  const K = BigInt(k);
-  // 2^ceil(bits / k) is more than the root, and from above each Newton step goes down and stays above the root
-  let x = 1n << BigInt(Math.ceil(hexBits(n) / k));
-  for (;;) {
-    const y = ((K - 1n) * x + n / x ** (K - 1n)) / K;
-    if (y >= x) return x;
-    x = y;
-  }
-};
-
-/**
  * This function gives the `k`-th root of `a` when it is a rational, and `null` when it is not. The root of a rational
  * in lowest terms is rational only when its numerator and its denominator are both `k`-th powers of integers. An odd
  * index gives the negative root of a negative value. The result is exact.
@@ -255,12 +283,12 @@ export const integerRoot = (n: bigint, k: number): bigint => {
  * @throws RangeError when `k` is not an integer of 1 or more, or when `k` is even and `a` is less than 0.
  */
 export const root = (a: Rational, k: number): Rational | null => {
-  if (!Number.isInteger(k) || k < 1) throw new RangeError(`not an index of a root: ${k}`);
   const negative = checked(a).n < 0n;
-  if (negative && k % 2 === 0) throw new RangeError("an even root of a negative value is not real");
-  const K = BigInt(k);
+  if (negative && k > 0 && k % 2 === 0) throw new RangeError("an even root of a negative value is not real");
   const n = negative ? -a.n : a.n;
+  // integerRoot examines the index
   const rn = integerRoot(n, k);
+  const K = BigInt(k);
   if (rn ** K !== n) return null;
   const rd = integerRoot(a.d, k);
   if (rd ** K !== a.d) return null;
@@ -275,8 +303,18 @@ export const compare = (a: Rational, b: Rational): -1 | 0 | 1 => {
   return left < right ? -1 : left > right ? 1 : 0;
 };
 
-/** This function is `compare`, with the name that `@mark1russell7/quantity` uses. */
+/**
+ * This function is `compare` with its old name.
+ *
+ * @deprecated Use `compare`. Version 0.3.0 removes this name.
+ */
 export const cmp: (a: Rational, b: Rational) => -1 | 0 | 1 = compare;
+
+/** This function gives the smaller of two values. It gives `a` when the two are equal. */
+export const min = (a: Rational, b: Rational): Rational => (compare(a, b) <= 0 ? a : b);
+
+/** This function gives the larger of two values. It gives `a` when the two are equal. */
+export const max = (a: Rational, b: Rational): Rational => (compare(a, b) >= 0 ? a : b);
 
 /**
  * The rationals as a ring with an order: `zero`, `one`, `add`, `sub`, `mul` and `compare`. Each operation is exact.
@@ -310,30 +348,29 @@ export const floor = (a: Rational): Rational => {
 /** This function gives the least integer that is not less than the value. The result is exact. */
 export const ceil = (a: Rational): Rational => neg(floor(neg(a)));
 
-/** This function gives the text `"n/d"`, or `"n"` for an integer. The text is exact. */
+/** This function gives the nearest integer. A value in the middle of two integers gives the even one, as `toNumber` does. */
+export const round = (a: Rational): Rational => {
+  const below = floor(a);
+  const twice = 2n * (a.n - below.n * a.d);
+  const up = twice > a.d || (twice === a.d && (below.n & 1n) === 1n);
+  return up ? make(below.n + 1n, 1n) : below;
+};
+
+/** This function gives the text `"n/d"`, or `"n"` for an integer. The text is exact, and `fromText` reads it. */
 export const toString = (a: Rational): string => (checked(a).d === 1n ? `${a.n}` : `${a.n}/${a.d}`);
 
 const SAFE = 2n ** 53n;
 
-/** This function gives a count of bits that is not less than the bit length of a positive `bigint`, and at most 3 more. */
-const hexBits = (x: bigint): number => x.toString(16).length * 4;
-
-/** This function gives `x × 2^k` with steps that stay in the range of normal doubles. */
-const scale2 = (x: number, k: number): number => {
-  while (k > 1000) {
-    x *= 2 ** 1000;
-    k -= 1000;
-  }
-  while (k < -1000) {
-    x *= 2 ** -1000;
-    k += 1000;
-  }
-  return x * 2 ** k;
-};
+/**
+ * This function gives `x × 2^k` for a result of `2^-1022` or more. The double `2 ** k` is 0 for a `k` far below 0, so a
+ * small `k` goes in two steps. The caller gives an `x` of `2^67` or more, so a large `k` gives an infinity.
+ */
+const scale2 = (x: number, k: number): number => (k < -1000 ? x * 2 ** -1000 * 2 ** (k + 1000) : x * 2 ** k);
 
 /**
  * This function gives the nearest double to the value, with ties to even. The error is at most half a unit in the last
- * place. A value past the range of the doubles gives an infinity, and a value too small gives 0 or a subnormal.
+ * place. A value past the range of the doubles gives an infinity, and a value too small gives 0 or a subnormal. A value
+ * below 0 that is too small gives `-0`, as a division of two doubles does.
  */
 export const toNumber = (a: Rational): number => {
   const negative = checked(a).n < 0n;
@@ -342,11 +379,11 @@ export const toNumber = (a: Rational): number => {
   // both fields are exact doubles, and one IEEE division rounds to the nearest double
   if (n <= SAFE && d <= SAFE) return Number(a.n) / Number(d);
   if (d === 1n) return Number(a.n);
-  const bitsN = hexBits(n);
-  const bitsD = hexBits(d);
+  const bitsN = bitLength(n);
+  const bitsD = bitLength(d);
   let value: number;
-  // the value is more than 2^(bitsN - 4 - bitsD), so a small gap of bits skips the exact test
-  if (bitsD - bitsN + 4 > 1022 && n << 1022n < d) {
+  // the value is more than 2^(bitsN - 1 - bitsD), so a small gap of bits skips the exact test
+  if (bitsD - bitsN + 1 > 1022 && n << 1022n < d) {
     // the value is less than 2^-1022: round to a whole count of the subnormal step 2^-1074, ties to even
     const scaled = n << 1074n;
     let q = scaled / d;
@@ -355,7 +392,7 @@ export const toNumber = (a: Rational): number => {
     value = Number(q) * Number.MIN_VALUE;
   } else {
     // a quotient of at least 67 bits, and a sticky bit for the remainder, give one correct rounding in Number()
-    const s = bitsD - bitsN + 70;
+    const s = bitsD - bitsN + 67;
     const top = s >= 0 ? n << BigInt(s) : n;
     const bottom = s >= 0 ? d : d << BigInt(-s);
     const q = top / bottom;

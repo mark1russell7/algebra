@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ONE, type Rational, ZERO, add, neg, rational, sub } from "./index.ts";
+import { ONE, type Rational, ZERO, add, fromDecimal, neg, rational, sub } from "./index.ts";
 
 /** The sum of the costs of the calls of `gcd`. Euclid on two values of `a` and `b` bits costs about `a · b` steps. */
 const work = vi.hoisted(() => ({ cost: 0 }));
@@ -48,5 +48,15 @@ describe("the work of a long sum", () => {
     expect(add(rational(1n, 6n), rational(1n, 3n))).toEqual(rational(1n, 2n));
     expect(sub(rational(5n, 6n), rational(5n, 6n))).toEqual(ZERO);
     expect(add(rational(1n, 2n), rational(1n, 2n))).toEqual(ONE);
+  });
+});
+
+describe("the work of a long decimal", () => {
+  it("has no gcd", () => {
+    // a gcd of Euclid on a decimal of 100,000 digits needs seconds
+    work.cost = 0;
+    const value = fromDecimal(`0.${"1234567890".repeat(900)}5`);
+    expect(work.cost).toBe(0);
+    expect(value).toEqual(rational(BigInt(`${"1234567890".repeat(900)}5`), 10n ** 9001n));
   });
 });

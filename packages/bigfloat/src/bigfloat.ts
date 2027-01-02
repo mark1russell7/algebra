@@ -12,6 +12,7 @@
  * A value is finite. This type has no infinity, no not-a-number and no negative zero, so each case without a real result
  * is a `RangeError`. An exponent past `MAX_EXPONENT` is a `RangeError` too.
  */
+import { bitLength } from "@mark1russell7/integer";
 import * as Q from "@mark1russell7/rational";
 import type { Rational } from "@mark1russell7/rational";
 
@@ -66,12 +67,6 @@ function settings(context: Context | undefined, fallback: number): Settings {
   const precision = context?.precision ?? fallback;
   if (!Number.isSafeInteger(precision) || precision < 1) throw new RangeError(`not a precision: ${precision}`);
   return { precision, rounding: context?.rounding ?? "nearest" };
-}
-
-/** This function gives the count of bits of a positive `bigint`. The hexadecimal text costs linear time. */
-function bitLength(x: bigint): number {
-  const text = x.toString(16);
-  return (text.length - 1) * 4 + 32 - Math.clz32(Number.parseInt(text[0] as string, 16));
 }
 
 /** This function gives the count of zero bits at the low end of a positive `bigint`. */

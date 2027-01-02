@@ -75,7 +75,7 @@ export const pow = (a: Rational, exponent: number): Rational => {
   return exponent < 0 ? div(ONE, raised) : raised;
 };
 /** This function gives -1, 0 or 1 for `a < b`, `a = b` or `a > b`. */
-export const cmp = (a: Rational, b: Rational): number => {
+export const compare = (a: Rational, b: Rational): number => {
   const left = a.n * b.d;
   const right = b.n * a.d;
   return left < right ? -1 : left > right ? 1 : 0;

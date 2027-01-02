@@ -11,10 +11,12 @@ CONVOLVE_LIMIT: .#CONVOLVE_LIMIT
 type Congruence: .#Congruence
 type ConvolveMethod: .#ConvolveMethod
 type ConvolveOptions: .#ConvolveOptions
+bitLength: .#bitLength
 convolve: .#convolve
 crt: .#crt
 extendedGcd: .#extendedGcd
 gcd: .#gcd
+integerRoot: .#integerRoot
 lcm: .#lcm
 mod: .#mod
 modInverse: .#modInverse
@@ -75,6 +77,7 @@ INTEGER_MIN: ./structure#INTEGER_MIN
 INTEGER_MUL: ./structure#INTEGER_MUL
 INTEGER_RING: ./structure#INTEGER_RING
 INTEGER_TEXT: ./structure#INTEGER_TEXT
+SAMPLE_BOUNDS: ./structure#SAMPLE_BOUNDS
 TYPES: ./structure#TYPES
 
 ## Names: form 2
@@ -105,6 +108,9 @@ interface ConvolveOptions {
   readonly method?: ConvolveMethod;
 }
 
+### .#bitLength
+export declare function bitLength(value: bigint): number;
+
 ### .#convolve
 export declare function convolve(a: readonly bigint[], b: readonly bigint[], options?: ConvolveOptions): bigint[];
 
@@ -116,6 +122,9 @@ export declare function extendedGcd(a: bigint, b: bigint): Bezout;
 
 ### .#gcd
 export declare function gcd(a: bigint, b: bigint): bigint;
+
+### .#integerRoot
+export declare function integerRoot(n: bigint, k: number): bigint;
 
 ### .#lcm
 export declare function lcm(a: bigint, b: bigint): bigint;
@@ -319,6 +328,9 @@ export declare const INTEGER_TEXT: {
     readonly refusesForeign: true;
   };
 };
+
+### ./structure#SAMPLE_BOUNDS
+export declare const SAMPLE_BOUNDS: readonly number[];
 
 ### ./structure#TYPES
 export declare const TYPES: readonly [{

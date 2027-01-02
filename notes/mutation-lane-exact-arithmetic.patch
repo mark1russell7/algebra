@@ -1,0 +1,37 @@
+diff --git a/mutation.json b/mutation.json
+--- a/mutation.json
++++ b/mutation.json
+@@ -9,6 +9,33 @@
+         "!src/mcp.ts"
+       ],
+       "vitestConfig": "vitest.config.ts"
++    },
++    "integer": {
++      "dir": "packages/integer",
++      "mutate": [
++        "src/**/*.ts",
++        "!src/**/*.test.ts",
++        "!src/**/*.test-helper.ts"
++      ],
++      "vitestConfig": "vitest.config.ts"
++    },
++    "predicates": {
++      "dir": "packages/predicates",
++      "mutate": [
++        "src/**/*.ts",
++        "!src/**/*.test.ts",
++        "!src/**/*.test-helper.ts"
++      ],
++      "vitestConfig": "vitest.config.ts"
++    },
++    "rational": {
++      "dir": "packages/rational",
++      "mutate": [
++        "src/**/*.ts",
++        "!src/**/*.test.ts",
++        "!src/**/*.test-helper.ts"
++      ],
++      "vitestConfig": "vitest.config.ts"
+     }
+   }
+ }
