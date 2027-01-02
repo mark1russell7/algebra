@@ -9,8 +9,10 @@
 export { toDocument, toRationalDocument } from "./document.ts";
 export { divide, gcd, monic, primitive, radical, squareFree, STEP_BITS } from "./gcd.ts";
 export type { SquareFreeFactor } from "./gcd.ts";
-export { addVerb, normalForm, POLYNOMIAL, polynomialMachine, simplify } from "./normal-form.ts";
-export type { NormalForm, PolynomialResult, VerbRules } from "./normal-form.ts";
+export { addVerb } from "@mark1russell7/expression";
+export type { VerbRules } from "@mark1russell7/expression";
+export { normalForm, POLYNOMIAL, polynomialMachine, simplify } from "./normal-form.ts";
+export type { NormalForm, PolynomialResult } from "./normal-form.ts";
 export {
   coefficientsIn,
   constant,

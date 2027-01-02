@@ -1,7 +1,6 @@
 import * as B from "@algebra/bigfloat";
 import { check, checkWorld } from "@mark1russell7/coeval";
 import * as Q from "@mark1russell7/rational";
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   BALL,
@@ -24,19 +23,11 @@ import {
   random,
   SUMMARY,
 } from "./index.ts";
-import { docs, isPoint, LONG, oracle, POINTS, randomPoint, VARS } from "./oracle.test-helper.ts";
-
-function made<T>(r: { ok: true; value: T } | { ok: false; error: { code: string; reason: string } }): T {
-  if (!r.ok) throw new Error(`${r.error.code}: ${r.error.reason}`);
-  return r.value;
-}
+import { c, docs, isPoint, LONG, made, oracle, POINTS, pow, randomPoint, root, VARS } from "./oracle.test-helper.ts";
 
 const bigOf = (doc: Document): BigfloatFunction => made(compileBigfloat(doc, { variables: VARS }));
 const intervalOf = (doc: Document): IntervalFunction => made(compileInterval(doc, { variables: VARS }));
 const x: Expression = { type: "var", value: "x" };
-const c = (value: number): Expression => ({ type: "num", value });
-const root = (radicand: Expression, index: number): Expression => ({ type: "root", value: { radicand, index } });
-const pow = (base: Expression, exp: number): Expression => ({ type: "pow", value: { base, exp } });
 
 /** This function gives the claim of a result, and it fails on another result. */
 function claimOf(r: BigfloatResult): BigfloatClaim {
@@ -123,11 +114,6 @@ describe("the verb bigfloat", () => {
       expect(Q.compare(B.toRational(r.high), want)).toBeGreaterThanOrEqual(0);
       expect(B.toNumber(r.error)).toBeLessThan(2 ** -110);
     }
-  });
-
-  it("has no eval and no new Function in the source of the evaluator", () => {
-    const text = readFileSync(new URL("./bigfloat-evaluator.ts", import.meta.url), "utf8");
-    expect(text).not.toMatch(/\beval\(|new Function/);
   });
 });
 

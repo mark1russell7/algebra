@@ -46,6 +46,12 @@ export const DEGENERATE_CONSTANTS: readonly number[] = [
   1e300,
 ];
 
+/**
+ * The near-degenerate whole numbers for an exponent or an index: one step around a power of two, and the limits of 32
+ * bits. An evaluator that keeps such a number in 32 bits reads `2^32 + 3` as 3.
+ */
+export const DEGENERATE_WHOLES: readonly number[] = [6, 63, 64, 1000, 1001, 4097, 1e6, 2 ** 31 - 1, 2 ** 31, 2 ** 31 + 1, 2 ** 32, 2 ** 32 + 2, 2 ** 32 + 3, 2 ** 53 - 1];
+
 /** The options of the generator. */
 export interface GenerateOptions {
   /** The deepest nesting of nodes. The default is 4. */
@@ -58,6 +64,13 @@ export interface GenerateOptions {
   readonly kinds?: readonly InnerKind[];
   /** The smallest and the largest exponent of `pow`. The default is -3 and 4. */
   readonly exponents?: readonly [number, number];
+  /** The smallest and the largest index of `root`. The default is 2 and 5. */
+  readonly indices?: readonly [number, number];
+  /**
+   * The chance that an exponent or an index is one of `DEGENERATE_WHOLES`. An exponent takes each sign. The default is 0,
+   * and then the generator draws no random number for this option.
+   */
+  readonly degenerateWholes?: number;
 }
 
 /** The kinds of an inner node of an expression. */
@@ -92,6 +105,11 @@ export function randomExpression(rnd: Random, options: GenerateOptions = {}): Ex
   const degenerate = options.degenerate ?? 0.25;
   const kinds = options.kinds ?? INNER;
   const [eLo, eHi] = options.exponents ?? [-3, 4];
+  const [iLo, iHi] = options.indices ?? [2, 5];
+  const wholes = options.degenerateWholes ?? 0;
+  const nearWhole = (): boolean => wholes > 0 && rnd() < wholes;
+  const exponent = (): number => (nearWhole() ? pick(rnd, DEGENERATE_WHOLES) * (rnd() < 0.5 ? -1 : 1) : int(rnd, eLo, eHi));
+  const index = (): number => (nearWhole() ? pick(rnd, DEGENERATE_WHOLES) : int(rnd, iLo, iHi));
   const make = (depth: number): Expression => {
     if (depth >= maxDepth || kinds.length === 0 || rnd() < 0.3) {
       if (variables.length > 0 && rnd() < 0.4) return { type: "var", value: pick(rnd, variables) };
@@ -113,9 +131,9 @@ export function randomExpression(rnd: Random, options: GenerateOptions = {}): Ex
       case "neg":
         return { type: "neg", value: next() };
       case "pow":
-        return { type: "pow", value: { base: next(), exp: int(rnd, eLo, eHi) } };
+        return { type: "pow", value: { base: next(), exp: exponent() } };
       case "root":
-        return { type: "root", value: { radicand: next(), index: int(rnd, 2, 5) } };
+        return { type: "root", value: { radicand: next(), index: index() } };
     }
   };
   return make(0);

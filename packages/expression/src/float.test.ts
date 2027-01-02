@@ -1,7 +1,6 @@
 import { check, checkWorld } from "@mark1russell7/coeval";
 import * as Q from "@mark1russell7/rational";
 import { median } from "@mark1russell7/rigor-statistics";
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   compileFloat,
@@ -15,7 +14,7 @@ import {
   random,
   SUMMARY,
 } from "./index.ts";
-import { docs, isPoint, LONG, oracle, POINTS, randomPoint, RUNS, VARS } from "./oracle.test-helper.ts";
+import { c, docs, isPoint, LONG, n, oracle, POINTS, randomPoint, RUNS, VARS } from "./oracle.test-helper.ts";
 
 // ---------------------------------------------------------------------------------------------------------------
 // A direct float evaluation: a structural recursion with the same operations in the same order, with no coeval.
@@ -68,9 +67,6 @@ function compiled(doc: Document): FloatFunction {
 }
 
 const call = (f: FloatFunction, at: Readonly<Record<string, number>>): FloatResult => f.evaluate(VARS.map((v) => at[v] as number));
-
-const n = (x: string): Expression => ({ type: "var", value: x });
-const c = (v: number): Expression => ({ type: "num", value: v });
 
 describe("the verb float", () => {
   it("has an evaluator for the verbs summary and float of each kind", () => {
@@ -193,13 +189,6 @@ describe("no eval", () => {
     } finally {
       g["eval"] = saved.eval;
       g["Function"] = saved.Function;
-    }
-  });
-
-  it("has no eval and no new Function in the source of the evaluator", () => {
-    for (const file of ["float.ts", "kinds.ts"]) {
-      const text = readFileSync(new URL(`./${file}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
-      expect(text).not.toMatch(/\beval\s*\(|\bnew\s+Function\b|\bFunction\s*\(/);
     }
   });
 });

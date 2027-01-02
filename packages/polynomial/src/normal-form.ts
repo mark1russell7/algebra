@@ -19,9 +19,9 @@
  *
  * @packageDocumentation
  */
-import { fail, makeContext, ok, prepare } from "@mark1russell7/coeval";
-import type { EvalInput, Kind, Machine, Result } from "@mark1russell7/coeval";
-import { expressionMachine, KINDS, NO_CLAIM } from "@mark1russell7/expression";
+import { makeContext, ok, prepare } from "@mark1russell7/coeval";
+import type { Machine, Result } from "@mark1russell7/coeval";
+import { addVerb, expressionMachine, NO_CLAIM } from "@mark1russell7/expression";
 import type { Document, Expression, KindName, NodeData } from "@mark1russell7/expression";
 import * as Q from "@mark1russell7/rational";
 import type { Rational } from "@mark1russell7/rational";
@@ -136,67 +136,6 @@ function ruleOf(kind: KindName, parts: readonly Polynomial[], data: NodeData, li
     case "var":
       throw new RangeError(`The kind ${kind} has no parts.`);
   }
-}
-
-/**
- * The rules of a verb with the three results of this module: a value, `null` for no real value, or `"no claim"`. A node
- * with a part without a real value has no real value, also when another part makes no claim. A node with a part that
- * makes no claim makes no claim.
- */
-export interface VerbRules<T> {
-  readonly constant: (value: Rational) => T;
-  readonly variable: (name: string) => T;
-  readonly node: (kind: KindName, parts: readonly T[], data: NodeData) => T | null | typeof NO_CLAIM;
-}
-
-/** This function gives the evaluator of one kind for a verb. */
-function nodeEvaluator<T>(kind: KindName, rules: VerbRules<T>) {
-  return (input: EvalInput): Result => {
-    if (kind === "num") {
-      const v = input.doc.value;
-      return typeof v === "number" && Number.isFinite(v) ? ok(rules.constant(Q.fromFloat(v))) : fail("#VALUE!", "num needs a finite number.");
-    }
-    if (kind === "var") {
-      const name = input.doc.value;
-      return typeof name === "string" ? ok(rules.variable(name)) : fail("#VALUE!", "var needs a name.");
-    }
-    const parts: T[] = [];
-    let open = false;
-    let none = false;
-    for (const part of input.parts) {
-      const r = part.evaluate();
-      if (!r.ok) return r;
-      const value = r.value as T | null | typeof NO_CLAIM;
-      if (value === null) none = true;
-      else if (value === NO_CLAIM) open = true;
-      else parts.push(value);
-    }
-    if (none) return ok(null);
-    if (open) return ok(NO_CLAIM);
-    return ok(rules.node(kind, parts, (input.data ?? {}) as NodeData));
-  };
-}
-
-/**
- * This function adds a verb to the expression kinds of a machine. The documents do not change, and each other verb
- * stays.
- *
- * @param machine - The machine.
- * @param verb - The name of the verb.
- * @param rules - The rules of the verb.
- * @returns The machine with the verb.
- */
-export function addVerb<T>(machine: Machine, verb: string, rules: VerbRules<T>): Machine {
-  const nameOf = (kind: KindName): string => `expression.${verb}.${kind}`;
-  const kindOf = (name: KindName): Kind => {
-    const kind = machine.world.kinds[name] as Kind;
-    return { ...kind, verbs: { ...kind.verbs, [verb]: nameOf(name) }, verbEffects: { ...kind.verbEffects, [verb]: [] } };
-  };
-  return {
-    ...machine,
-    world: { ...machine.world, kinds: Object.fromEntries(KINDS.map((k) => [k, kindOf(k)])) },
-    evaluators: { ...machine.evaluators, ...Object.fromEntries(KINDS.map((k) => [nameOf(k), nodeEvaluator(k, rules)])) },
-  };
 }
 
 /**

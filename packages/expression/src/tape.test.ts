@@ -2,7 +2,7 @@ import { checkWorld } from "@mark1russell7/coeval";
 import { describe, expect, it } from "vitest";
 import { compileClosures, compileFloat, compileInterval, compileTape, type Document, type Expression, expressionMachine, type FloatFunction, nodesOf, type PlainFunction, random, summarize, TAPE, TAPE_ABOVE, TAPE_OPS, tapeProgram } from "./index.ts";
 import { COLUMN_BLOCK } from "./tape.ts";
-import { docs, POINTS, randomPoint, RUNS, VARS } from "./oracle.test-helper.ts";
+import { c, docs, POINTS, randomPoint, RUNS, VARS } from "./oracle.test-helper.ts";
 
 const pair = (doc: Document): readonly [FloatFunction, FloatFunction] => {
   // The closures, by name: compileFloat gives the tape to a large document, and a tape against a tape tests nothing.
@@ -23,7 +23,6 @@ function same(doc: Document, [f, t]: readonly [FloatFunction, FloatFunction], va
 
 const x: Expression = { type: "var", value: VARS[0] as string };
 const y: Expression = { type: "var", value: VARS[1] as string };
-const num = (value: number): Expression => ({ type: "num", value });
 
 describe("the choice of compileFloat", () => {
   const sumOf = (count: number): Expression => ({ type: "add", value: [x, x, ...Array.from({ length: count - 2 }, () => x)] });
@@ -85,11 +84,11 @@ describe("the verb tape", () => {
   });
 
   const shapes: readonly Document[] = [
-    num(3),
+    c(3),
     x,
-    { type: "add", value: [x, y, num(0.1), x] },
+    { type: "add", value: [x, y, c(0.1), x] },
     { type: "mul", value: [x, y, y] },
-    { type: "min", value: [x, y, num(1)] },
+    { type: "min", value: [x, y, c(1)] },
     { type: "max", value: [y, x] },
     { type: "neg", value: x },
     { type: "sub", value: [x, y] },
@@ -118,7 +117,7 @@ describe("the verb tape", () => {
   // 32 bits hold no index of 2^31 or more: 2^32 + 3 becomes 3, and 2^31 becomes a negative number.
   it.each([2 ** 31 - 1, 2 ** 31, 2 ** 31 + 1, 2 ** 32 + 3, Number.MAX_SAFE_INTEGER])("gives the root of the index %d for each size of the document", (index) => {
     const root: Expression = { type: "root", value: { radicand: x, index } };
-    const large: Expression = { type: "add", value: [root, num(0), ...Array.from({ length: TAPE_ABOVE }, () => num(0))] };
+    const large: Expression = { type: "add", value: [root, c(0), ...Array.from({ length: TAPE_ABOVE }, () => c(0))] };
     for (const doc of [root, large]) {
       const fns = pair(doc);
       const plain = compileTape(doc, { variables: VARS, bounds: false });
@@ -152,7 +151,7 @@ describe("the verb tape", () => {
   });
 
   it("gives the same answer on a second call, because a call writes each register again", () => {
-    const [, t] = pair({ type: "add", value: [{ type: "mul", value: [x, num(3)] }, y] });
+    const [, t] = pair({ type: "add", value: [{ type: "mul", value: [x, c(3)] }, y] });
     const values = VARS.map((_, i) => i + 1.5);
     const first = t.evaluate(values);
     t.evaluate(VARS.map(() => Number.NaN));
@@ -199,13 +198,13 @@ describe("the tape with the bound off", () => {
 
   const binary = ["add", "sub", "mul", "div", "min", "max", "lt", "le", "eq"] as const;
   const shapes: readonly Document[] = [
-    num(3),
+    c(3),
     y,
     ...binary.map((type) => ({ type, value: [x, y] }) as Document),
     { type: "neg", value: x },
     ...[0, 1, 13, -7].map((exp): Document => ({ type: "pow", value: { base: x, exp } })),
     ...[2, 3, 4].map((index): Document => ({ type: "root", value: { radicand: x, index } })),
-    { type: "div", value: [{ type: "sub", value: [x, y] }, { type: "add", value: [{ type: "sub", value: [x, y] }, num(1)] }] },
+    { type: "div", value: [{ type: "sub", value: [x, y] }, { type: "add", value: [{ type: "sub", value: [x, y] }, c(1)] }] },
   ];
 
   it("gives the value of the closures at the values with no real result, for each operation", () => {
@@ -221,7 +220,7 @@ describe("the tape with the bound off", () => {
   });
 
   it("gives a number and no bound, and the default gives a bound", () => {
-    const doc: Document = { type: "add", value: [x, num(0.1)] };
+    const doc: Document = { type: "add", value: [x, c(0.1)] };
     const off = plain(doc);
     expect(off.bounds).toBe(false);
     expect(typeof off.evaluate(VARS.map(() => 0.2))).toBe("number");
@@ -253,14 +252,14 @@ describe("the size of a tape", () => {
 
   it("has one register for a part that occurs again, and for a literal that occurs again", () => {
     expect(sizes({ type: "mul", value: [d, d] })).toEqual({ loads: 2, code: 2, registers: 4 });
-    expect(sizes({ type: "add", value: [{ type: "mul", value: [d, num(2)] }, { type: "div", value: [d, num(2)] }] })).toEqual({ loads: 2, code: 4, registers: 7 });
+    expect(sizes({ type: "add", value: [{ type: "mul", value: [d, c(2)] }, { type: "div", value: [d, c(2)] }] })).toEqual({ loads: 2, code: 4, registers: 7 });
     // The two orders of a difference are two parts.
     expect(sizes({ type: "mul", value: [d, { type: "sub", value: [y, x] }] })).toEqual({ loads: 2, code: 3, registers: 5 });
   });
 
   it("has no instruction for a variable or a literal", () => {
     expect(sizes(x)).toEqual({ loads: 1, code: 0, registers: 1 });
-    expect(sizes(num(3))).toEqual({ loads: 0, code: 0, registers: 1 });
+    expect(sizes(c(3))).toEqual({ loads: 0, code: 0, registers: 1 });
     expect(sizes({ type: "add", value: [x, x] })).toEqual({ loads: 1, code: 1, registers: 2 });
   });
 });

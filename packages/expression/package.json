@@ -27,5 +27,5 @@
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   },
-  "description": "Expression documents on coeval: the kinds, a summary of each node, a zod schema and a seeded generator."
+  "description": "Expression documents on coeval: the kinds, a summary of each node, a zod schema and a seeded generator, with the evaluators float, interval, static, ball, exact and bigfloat."
 }

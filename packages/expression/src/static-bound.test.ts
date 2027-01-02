@@ -19,29 +19,15 @@ import {
   type StaticFunction,
   UNIT_ROUNDOFF,
 } from "./index.ts";
-import { docs, encloses, LONG, oracle, randomPoint, RUNS, VARS } from "./oracle.test-helper.ts";
+import { add, c, div, docs, encloses, isComparison, LONG, made, mul, n, oracle, pow, randomPoint, root, RUNS, sub, VARS } from "./oracle.test-helper.ts";
 
 type At = Readonly<Record<string, number>>;
 type Box = readonly (readonly [number, number])[];
-
-function made<T>(r: { ok: true; value: T } | { ok: false; error: { code: string; reason: string } }): T {
-  if (!r.ok) throw new Error(`${r.error.code}: ${r.error.reason}`);
-  return r.value;
-}
 
 const staticOf = (doc: Document): StaticFunction => made(compileStatic(doc, { variables: VARS }));
 const floatOf = (doc: Document): FloatFunction => made(compileFloat(doc, { variables: VARS }));
 const bound = (doc: Document, bounds: Record<string, readonly [number, number]> = {}): StaticBound => made(staticBound(doc, { bounds }));
 
-const n = (x: string): Expression => ({ type: "var", value: x });
-const c = (v: number): Expression => ({ type: "num", value: v });
-const add = (a: Expression, b: Expression): Expression => ({ type: "add", value: [a, b] });
-const sub = (a: Expression, b: Expression): Expression => ({ type: "sub", value: [a, b] });
-const mul = (a: Expression, b: Expression): Expression => ({ type: "mul", value: [a, b] });
-const div = (a: Expression, b: Expression): Expression => ({ type: "div", value: [a, b] });
-const pow = (base: Expression, exp: number): Expression => ({ type: "pow", value: { base, exp } });
-const root = (radicand: Expression, index: number): Expression => ({ type: "root", value: { radicand, index } });
-const isComparison = (doc: Document): boolean => doc.type === "lt" || doc.type === "le" || doc.type === "eq";
 const atOf = (point: readonly number[]): At => Object.fromEntries(VARS.map((v, i) => [v, point[i] as number]));
 
 /** This function gives the real error of a float value at an exact rational. */
@@ -86,7 +72,7 @@ describe("the verb static", () => {
     expect(compileStatic(doc, { variables: ["x"] }).ok).toBe(false);
     expect(() => f.evaluate([1])).toThrow(RangeError);
     expect(() => f.evaluate([[2, 1], 0])).toThrow(RangeError);
-    expect(() => bound(n("x"), { x: [2, 1] })).toThrow(RangeError);
+    expect(staticBound(n("x"), { bounds: { x: [2, 1] } })).toMatchObject({ ok: false, error: { code: "#VALUE!" } });
   });
 
   it("takes named bounds in the shape of summarize, and a variable without bounds has the whole line", () => {

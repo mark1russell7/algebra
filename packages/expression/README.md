@@ -15,7 +15,24 @@ This package holds the expression documents of algebra (roadmap item A1). An exp
 | `root` | `{ radicand, index }`, with a whole `index` of 2 or more | The real root |
 | `lt`, `le`, `eq` | a list of two expressions | A comparison |
 
-Each child is an envelope `{ type, value }`. The schema `documentSchema` refuses bare values.
+Each child is an envelope `{ type, value }`. The schema `documentSchema` refuses bare values. The table `PART_COUNTS` has the count of the parts of each kind. The schema and each verb read it.
+
+`readDocument(value)` reads a document from a value of outside, for example from parsed JSON. It gives a `Result`, and it does not throw.
+
+## A new verb
+
+`addVerb(machine, verb, rules)` adds a verb to the kinds, and the documents do not change. The rules give the value of a literal, of a variable and of a node. `addVerb` has the rule of `null` and `"no claim"`, so the rule of a node gets only values.
+
+```ts
+import { addVerb, expressionMachine } from "@mark1russell7/expression";
+
+// The count of the nodes as a verb.
+const machine = addVerb<number>(expressionMachine, "count", {
+  constant: () => 1,
+  variable: () => 1,
+  node: (_kind, parts) => parts.reduce((a, b) => a + b, 1),
+});
+```
 
 ## The walks
 
@@ -40,6 +57,8 @@ The verb `summary` gives four values for each node:
 - `degree`: an upper bound of the polynomial degree, or `null` for a node that is not a polynomial.
 - `bounds`: an interval that contains the exact real value. Each operation rounds outward, so the interval is the error bound.
 - `cost`: the count of the nodes of each kind. The sum of the counts is the monoid.
+
+Bounds that are not an interval give the error `#VALUE!` with the name of the variable. `staticBound` has the same rule.
 
 ```ts
 import { summarize } from "@mark1russell7/expression";
@@ -81,7 +100,7 @@ The bound is a running forward bound with the unit roundoff `u = 2^-53`:
 - Each node makes its float bound larger by the factor `1 + 2^-40`, so the float sum is not less than the real sum.
 - A quotient by a value whose bound holds zero gives the bound `Infinity`. An even root of a value whose bound holds a negative value does too.
 - A root of index 3 or more takes its bound from the outward powers of `interval`, not from the accuracy of `Math.pow`.
-- A comparison gives `1` or `0`. Its bound is `0` when the bounds of the two sides decide it, and `1` when they do not.
+- A comparison gives `1` or `0`. Its bound is `0` when the bounds of the two sides decide it, and `1` when they do not. It is `Infinity` when a side makes no claim.
 
 A finite bound is a claim. The expression has a real value, and the float value is at most the bound from it. The bound `Infinity` makes no claim.
 
@@ -126,7 +145,7 @@ if (f.ok) {
 - The radius adds the radius of the parts and the exact error of the rounding of the midpoint. Each operation of the radius rounds upward.
 - An exact operation has the radius zero.
 - A divisor whose ball holds zero gives the radius `Infinity`, which makes no claim. An even root of a ball that holds a negative value does too.
-- A comparison has the radius `0` when the balls decide it, and `1` when they do not. `decideBall` gives the truth value.
+- A comparison has the radius `0` when the balls decide it, and `1` when they do not. It is `Infinity` when a side makes no claim. `decideBall` gives the truth value.
 
 The source of `ball.ts` has the proof sketch of each rule. The property tests compare the interval, the ball and the bound of A3 with the exact rationals of `@mark1russell7/rational`. They also print the median width of each one.
 
@@ -153,23 +172,27 @@ const f = compileStatic(doc); // The same bound for a new box: f.value.evaluate(
 - `error` bounds the error of the float program of `compileFloat`. The rule of each node is the rule of the verb `float`, with the size of the enclosure in place of the float value.
 - A float divisor or radicand that can leave its domain gives the error `Infinity`. A float program that can overflow gives it too.
 - A root of index 3 or more gives a true enclosure and the error `Infinity`. `Math.pow` has no stated accuracy, and the walk has no float root to read.
-- A comparison has the error `0` when the float truth value is the exact truth value at each point. Else its error is `1`.
+- A comparison has the error `0` when the float truth value is the exact truth value at each point. Else its error is `1`, or `Infinity` when a side has no finite error.
 - A variable without bounds in `staticBound` has the whole line.
 
 The bound is correct but wide when the box loses a dependency. The box has one interval for each variable, and the walk does not see that two parts are the same variable. On `[1, 2]`, `x - x` has the real error 0 and the running bound `2.2e-308`, but the static bound is `1.1e-16` and the enclosure is `[-1, 1]`.
 
 The test of the corpus prints the table below. "Worst" is the static bound over the largest running bound of the points of the box. "Each" is the median over each point. "Enclosure" is the width of the enclosure over the range of the float values at the points.
 
+<!-- static-bound:start -->
+
 | Family | Box of the points: worst | Box of the points: each | Box of the points: enclosure | Narrow box: worst | Narrow box: enclosure |
 | --- | --- | --- | --- | --- | --- |
 | `small` | 1.00 | 2.10 | 1.00 | 1.00 | 1.00 |
 | `large` | no finite bound | no finite bound | no finite bound | no finite bound | no finite bound |
 | `well` | 1.00 | 75.3 | 1.00 | 1.00 | 1.00 |
-| `ill` | 1.01 | 1.03 | 1.67e14 | 1.00 | 3.75e10 |
+| `ill` | 1.01 | 1.03 | 1.67e+14 | 1.00 | 3.75e+10 |
 | `orient-random` | 2.57 | 20.3 | 3.37 | 1.00 | 1.84 |
 | `orient-near` | 2.55 | 32.3 | 3.30 | 1.00 | 1.88 |
 | `incircle-random` | 10.3 | 298 | 86.5 | 1.00 | 10.3 |
 | `incircle-near` | 11.6 | 460 | 81.7 | 1.00 | 9.16 |
+
+<!-- static-bound:end -->
 
 Each value is a median over the cases of the family. A narrow box has a radius of `2^-20` of each value. A box of one point has a median ratio of 1.0000000000000002 on the generator. The family `ill` shows dependency: its expanded form cancels, so the enclosure is much wider than the range.
 
@@ -189,7 +212,8 @@ if (f.ok) f.value.evaluate([0.2]); // the rational of the float 0.2 plus the rat
 
 - A quotient by zero and a negative power of zero give `null`: the point has no real value.
 - An even root of a negative value gives `null` too.
-- A root of a radicand other than `0`, `1` and `-1` gives `"no claim"`, because its value is not always rational. A variable that is not finite gives `"no claim"` too.
+- A root that is not rational gives `"no claim"`, for example the square root of 2. A root of a perfect power is a claim: the cube root of 27/8 is 3/2.
+- A variable that is not finite gives `"no claim"`. A value with more than `EXACT_BITS` bits gives it too.
 
 ## The arbitrary precision evaluator
 
@@ -212,6 +236,29 @@ if (f.ok) f.value.evaluate([], 256); // { low, high, error }: the error is the w
 
 At 53 bits or more, each end is at or inside the end of the verb `interval`. The property test examines this at 256 bits on the corpus.
 
+## The decisions
+
+A comparison document has the value 1 for true and 0 for false. Each evaluator has a function that reads the truth value of its result: `decideFloat`, `decideBall`, `decideInterval`, `decideExact` and `decideBigfloat`. Each one gives `true`, `false` or `"undecided"`. Only the points 1 and 0 decide.
+
+The functions `signOfFloat`, `signOfBall`, `signOfInterval`, `signOfExact` and `signOfBigfloat` give the sign that a result proves, or `"undecided"`. For a result of the verb `static`, give its field `enclosure` to `decideInterval` and `signOfInterval`.
+
+## Limits
+
+| Limit | Constant | Answer past the limit |
+| --- | --- | --- |
+| The depth of a document: 1000 steps from the root to a leaf | `DEPTH_LIMIT` | The error `#DEPTH!` of each compile function and of `readDocument`. An issue of the schema |
+| The bits of an exact value: 4096 | `EXACT_BITS` | `"no claim"` of `exact`, before the work of a large power |
+| The index of a root in `bigfloat`: 1000 | `MAX_ROOT_INDEX` | `"no claim"`. The cost of a root grows faster than the square of its index |
+| The precision of `bigfloat`: 2^19 bits | `MAX_PRECISION` | A `RangeError` |
+| The exponent of a `BigFloat`: 2^52 | `MAX_EXPONENT` of `@algebra/bigfloat` | `"no claim"` of `bigfloat` |
+| The nodes of a document on the closures: 10 | `TAPE_ABOVE` | `compileFloat` uses the tape. The results stay the same |
+
+An exponent and an index can be each whole number that a double holds. The count of the parts of a sum has no limit.
+
+A call needs one value for each variable. A call with fewer values throws a `RangeError`. A hole for a variable of the document does too, with the name of the variable. More values are legal, and the call ignores them. A name that occurs two times in the option `variables` gives the error `#NAME?`.
+
 ## The generator
 
 `randomExpression(random(seed))` makes a random expression for a property test. The same seed gives the same expression. Approximately a quarter of the literals are near-degenerate constants, for example `Number.MIN_VALUE` or `0.1`.
+
+The option `indices` gives the range of the index of a root, and `exponents` gives the range of an exponent. The option `degenerateWholes` is the chance of a whole number from `DEGENERATE_WHOLES`, for example `2^31` or `2^32 + 3`. Its default is 0.

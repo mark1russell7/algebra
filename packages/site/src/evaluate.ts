@@ -4,7 +4,7 @@
  *
  * @packageDocumentation
  */
-import { childrenOf, compileBall, compileFloat, compileInterval, decideBall, decideInterval, interval as I, NO_CLAIM, summarize } from "@mark1russell7/expression";
+import { childrenOf, compileBall, compileFloat, compileInterval, decideBall, decideExact, decideFloat, decideInterval, interval as I, signOfBall, signOfExact, signOfFloat, signOfInterval, summarize } from "@mark1russell7/expression";
 import type { Ball, Comparison, Document, Enclosure, Expression } from "@mark1russell7/expression";
 import { exactValue } from "./census.ts";
 import * as Q from "@mark1russell7/rational";
@@ -132,40 +132,14 @@ export interface Decisions {
   readonly exact: Decision | null;
 }
 
-/** This function gives the sign that an interval fixes, or `"undecided"`. */
-function intervalSign(x: readonly [number, number]): Decision {
-  if (x[0] > 0) return 1;
-  if (x[1] < 0) return -1;
-  return x[0] === 0 && x[1] === 0 ? 0 : "undecided";
-}
-
-const truth = (x: number): Decision => (x === 1 ? true : x === 0 ? false : "undecided");
-
-function floatDecision(f: FloatOutcome, comparison: boolean): Decision {
-  if (comparison) return f.error === 0 ? truth(f.value) : "undecided";
-  return f.error === 0 || Math.abs(f.value) > f.error ? (Math.sign(f.value) as -1 | 0 | 1) : "undecided";
-}
-
 function enclosureDecision(x: Enclosure, comparison: boolean): Decision {
   if (comparison) return decideInterval(x);
-  if (x === null) return "no value";
-  return x === NO_CLAIM ? "undecided" : intervalSign(x);
-}
-
-function ballDecision(x: Ball, comparison: boolean): Decision {
-  if (comparison) return decideBall(x);
-  return x.rad === 0 || Math.abs(x.mid) > x.rad ? (Math.sign(x.mid) as -1 | 0 | 1) : "undecided";
-}
-
-function boundsDecision(x: readonly [number, number] | null, comparison: boolean): Decision {
-  if (x === null) return "no value";
-  if (comparison) return x[0] === x[1] ? truth(x[0]) : "undecided";
-  return intervalSign(x);
+  return x === null ? "no value" : signOfInterval(x);
 }
 
 /**
  * This function gives the sign, or the truth value of a comparison, that each evaluator proves. A comparison uses
- * `decideInterval` and `decideBall` of A4. A ball proves a sign when `|mid| > rad`. That float comparison is exact.
+ * the decide functions of the expression package, and an expression uses its sign functions.
  *
  * @param e - The results of the evaluators.
  * @returns The answer of each evaluator.
@@ -173,11 +147,11 @@ function boundsDecision(x: readonly [number, number] | null, comparison: boolean
 export function decisions(e: Evaluation): Decisions {
   const c = e.comparison;
   return {
-    float: e.float.ok ? floatDecision(e.float.value, c) : null,
+    float: e.float.ok ? (c ? decideFloat : signOfFloat)(e.float.value) : null,
     enclosure: e.enclosure.ok ? enclosureDecision(e.enclosure.value, c) : null,
-    ball: e.ball.ok ? ballDecision(e.ball.value, c) : null,
-    interval: e.interval.ok ? boundsDecision(e.interval.value, c) : null,
-    exact: !e.exact.ok ? null : c ? truth(Q.toNumber(e.exact.value)) : Q.sign(e.exact.value),
+    ball: e.ball.ok ? (c ? decideBall : signOfBall)(e.ball.value) : null,
+    interval: e.interval.ok ? enclosureDecision(e.interval.value, c) : null,
+    exact: e.exact.ok ? (c ? decideExact : signOfExact)(e.exact.value) : null,
   };
 }
 

@@ -6,7 +6,7 @@
  * @packageDocumentation
  */
 import { compileBall, compileBigfloat, compileExact, compileFloat, compileInterval } from "@mark1russell7/expression";
-import type { CompileFloatOptions, Document } from "@mark1russell7/expression";
+import type { CompileOptions, Document } from "@mark1russell7/expression";
 import { ballClaim, exactClaim, floatClaim, intervalClaim, NOTHING, STAGES } from "./claim.ts";
 import type { Claim, Stage } from "./claim.ts";
 import { checkTolerance, meets, signOf } from "./question.ts";
@@ -43,7 +43,7 @@ export interface Stitched {
 }
 
 /** The options of `stitch`. */
-export interface StitchOptions extends CompileFloatOptions {
+export interface StitchOptions extends CompileOptions {
   /** The stages, in the order of the tries. The default is `STAGES`. */
   readonly plan?: readonly Stage[];
   /** The precisions of the stage `bigfloat`. A plan with that stage needs this option. */

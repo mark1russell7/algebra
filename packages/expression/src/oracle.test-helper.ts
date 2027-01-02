@@ -132,6 +132,9 @@ export function randomPoint(rnd: Random): Record<string, number> {
   return Object.fromEntries(VARS.map((v) => [v, value()]));
 }
 
+/** This function tells if a document is a comparison. */
+export const isComparison = (doc: Document): boolean => doc.type === "lt" || doc.type === "le" || doc.type === "eq";
+
 /** This function gives the value of a result of coeval, and it throws the error of a failed one. */
 export function made<T>(r: { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: { readonly code: string; readonly reason: string } }): T {
   if (!r.ok) throw new Error(`${r.error.code}: ${r.error.reason}`);

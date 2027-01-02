@@ -51,7 +51,7 @@ export interface FloatResult {
   readonly value: number;
   /**
    * The bound of `|value - exact|`. `Infinity` makes no claim. For a comparison, `0` tells that the bound decides the
-   * truth value, and `1` tells that it does not.
+   * truth value, and `1` tells that it does not. `Infinity` tells that a side makes no claim.
    */
   readonly error: number;
 }
@@ -265,10 +265,11 @@ function powCell(base: FloatCell, exp: number): FloatCell {
 
 /**
  * This function gives the bound of a square root. `Math.sqrt` is correctly rounded. When `er <= r`, the exact
- * radicand `R` is not negative, and `|sqrt(r) - sqrt(R)|` is at most `er / sqrt(r)` and at most `sqrt(er)`.
+ * radicand `R` is not negative, and `|sqrt(r) - sqrt(R)|` is at most `er / sqrt(r)`. The other limit, `sqrt(er)`, is never
+ * smaller, because `er <= r`.
  */
 export function sqrtError(v: number, r: number, er: number): number {
-  return !(er <= r) ? Infinity : close(v, er === 0 ? 0 : Math.min(divUp(er, v), Math.sqrt(er)));
+  return !(er <= r) ? Infinity : close(v, er === 0 ? 0 : divUp(er, v));
 }
 
 function sqrtCell(radicand: FloatCell): FloatCell {
@@ -289,7 +290,8 @@ export { floatRoot };
  * This function gives the bound of a root of index 3 or more. The exact radicand is in `[r - er, r + er]`, and the
  * root is monotone, so the outward root `interval.root` of that interval contains the exact root. The bound is the
  * largest distance from the value to an end of that interval, rounded upward. This bound does not depend on the
- * accuracy of `Math.pow`. The verb `ball` uses this function for each root.
+ * accuracy of `Math.pow`. The closures and the tape use this function. The function is `ball.rootRadius` of
+ * `@mark1russell7/interval`, with the arguments in the order of this module.
  *
  * @param v - The float root.
  * @param r - The float radicand.

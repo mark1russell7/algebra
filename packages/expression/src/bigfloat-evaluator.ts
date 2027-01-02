@@ -20,8 +20,8 @@
  * - `{ low, high }`: a claim. The expression has a real value at the point, and the value is in the interval.
  * - `null`: a claim. The point gives no real value, for example a quotient by zero.
  * - `"no claim"`: the evaluator cannot tell. A divisor or a base of a negative power that holds zero gives it. An even
- *   root of a value that can be negative gives it too. A variable that is not finite gives it, and a value past the
- *   range of a `BigFloat` does too.
+ *   root of a value that can be negative gives it too. A variable that is not finite gives it. A value past the range of
+ *   a `BigFloat` and a root with an index above `MAX_ROOT_INDEX` do too.
  *
  * A part without a real value makes the node have no real value, also when another part makes no claim.
  *
@@ -30,8 +30,7 @@
 import * as B from "@algebra/bigfloat";
 import type { BigFloat, Context, Rounding } from "@algebra/bigfloat";
 import type { Rational } from "@mark1russell7/rational";
-import type { Truth } from "./ball.ts";
-import { NO_CLAIM } from "./interval-evaluator.ts";
+import { NO_CLAIM, runParts } from "./interval-evaluator.ts";
 import type { KindName, NodeData } from "./summary.ts";
 
 /** An interval with `BigFloat` ends. */
@@ -55,6 +54,19 @@ export type BigfloatRun = (values: ArrayLike<BigInput>, precision: number) => Bi
 export interface BigfloatCell {
   readonly run: BigfloatRun;
 }
+
+/**
+ * The largest index of a root. A root of a larger index makes no claim. The root of an index `k` at a precision `p` uses
+ * integers of `k * p` bits, so its time grows faster than the square of the index. At 53 bits, a root of this index takes
+ * less than 0.1 seconds, and a root of ten times this index takes more than ten seconds.
+ */
+export const MAX_ROOT_INDEX = 1000;
+
+/**
+ * The largest precision of a call, in bits. A root of the index `MAX_ROOT_INDEX` at this precision uses integers of
+ * `2^29` bits. An integer of a JavaScript engine has at most `2^30` bits.
+ */
+export const MAX_PRECISION: number = 2 ** 19;
 
 const point = (x: BigFloat): BigInterval => ({ low: x, high: x });
 
@@ -159,9 +171,11 @@ function power(x: BigInterval, n: number, ends: Ends): BigEnclosure {
   };
 }
 
-/** The rule of a root: an even root of an interval with a negative point and a point of zero or more makes no claim. */
+/** The rule of a root: an even root of an interval with a negative point and a point of zero or more makes no claim.
+ * An index above `MAX_ROOT_INDEX` makes no claim too. */
 function rootOf(x: BigInterval, k: number, ends: Ends): BigEnclosure {
   if (k % 2 === 0 && x.low.sign < 0) return x.high.sign < 0 ? null : NO_CLAIM;
+  if (k > MAX_ROOT_INDEX) return NO_CLAIM;
   return { low: B.root(x.low, k, ends.down), high: B.root(x.high, k, ends.up) };
 }
 
@@ -217,20 +231,6 @@ function ruleOf(kind: KindName, data: NodeData): Rule {
   }
 }
 
-/** This function evaluates the parts of a node. The rule of `null` and `"no claim"` is the rule of the module. */
-function runParts(parts: readonly BigfloatCell[], values: ArrayLike<BigInput>, precision: number): BigInterval[] | null | typeof NO_CLAIM {
-  const out: BigInterval[] = [];
-  let open = false;
-  let none = false;
-  for (const part of parts) {
-    const r = part.run(values, precision);
-    if (r === null) none = true;
-    else if (r === NO_CLAIM) open = true;
-    else out.push(r);
-  }
-  return none ? null : open ? NO_CLAIM : out;
-}
-
 /**
  * This function compiles one node from the cells of its parts. It is the rule of each kind for the verb `bigfloat`. A
  * list of parts folds from the left. A comparison gives the point 1 for true, the point 0 for false, and `[0, 1]` when
@@ -246,26 +246,15 @@ export function bigfloatNode(kind: KindName, parts: readonly BigfloatCell[], dat
   const rule = ruleOf(kind, data);
   return {
     run: (values, precision) => {
-      const xs = runParts(parts, values, precision);
+      const xs = runParts(parts, (part) => part.run(values, precision));
       if (xs === null || xs === NO_CLAIM) return xs;
       try {
         return rule(xs, endsOf(precision));
       } catch (error) {
-        // only a value past the range of a `BigFloat` comes here: each other case without a value has its own rule
-        if (error instanceof RangeError) return NO_CLAIM;
+        // each other error is a fault of this package or of the call, so it goes to the caller
+        if (error instanceof B.ExponentRangeError) return NO_CLAIM;
         throw error;
       }
     },
   };
-}
-
-/**
- * This function gives the truth value of the result of a comparison document.
- *
- * @param result - The result of a comparison document.
- * @returns `true` for the point 1, `false` for the point 0, and `"undecided"` for each other result.
- */
-export function decideBigfloat(result: BigEnclosure): Truth {
-  if (result === null || result === NO_CLAIM || !B.equals(result.low, result.high)) return "undecided";
-  return result.low.sign !== 0;
 }

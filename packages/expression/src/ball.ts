@@ -63,10 +63,15 @@ export function ballNum(value: number): BallCell {
 export function ballVar(index: number): BallCell {
   const out = cell();
   out.run = (values) => {
-    const v = values[index] as BallInput;
+    const v = values[index] as BallInput | undefined;
     if (typeof v === "number") {
       out.rad = v - v === 0 ? 0 : Infinity;
       return v;
+    }
+    if (v === undefined) {
+      // a hole makes no claim here, and the compiled document then names the variable
+      out.rad = Infinity;
+      return Number.NaN;
     }
     if (!(v.rad >= 0)) throw new RangeError(`The radius of a ball must be 0 or more, not ${v.rad}.`);
     out.rad = B.claim(v.mid, v.rad);
@@ -191,9 +196,10 @@ function comparisonCell(kind: "lt" | "le" | "eq", a: BallCell, b: BallCell): Bal
   const out = cell();
   out.run = (values) => {
     const x = { mid: a.run(values), rad: a.rad };
-    const t = B[kind](x, { mid: b.run(values), rad: b.rad });
-    out.rad = t.rad;
-    return t.mid;
+    const y = { mid: b.run(values), rad: b.rad };
+    out.rad = B[kind](x, y).rad;
+    // the float truth value, also for an open side, where `ball` gives no midpoint
+    return (kind === "lt" ? x.mid < y.mid : kind === "le" ? x.mid <= y.mid : x.mid === y.mid) ? 1 : 0;
   };
   return out;
 }
@@ -237,17 +243,4 @@ export function ballNode(kind: KindName, parts: readonly BallCell[], data: NodeD
     case "var":
       throw new RangeError(`The kind ${kind} has no parts. Use ballNum or ballVar.`);
   }
-}
-
-/** A truth value of a comparison: `true`, `false`, or `"undecided"` when the evaluator cannot tell. */
-export type Truth = boolean | "undecided";
-
-/**
- * This function gives the truth value of a ball of a comparison. A radius of zero decides it.
- *
- * @param ball - The result of a comparison document.
- * @returns `true` for the midpoint `1`, `false` for `0`, and `"undecided"` for a radius above zero.
- */
-export function decideBall(ball: Ball): Truth {
-  return ball.rad === 0 ? ball.mid === 1 : "undecided";
 }

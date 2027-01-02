@@ -1,20 +1,17 @@
 /**
- * The coeval kinds of the expression documents and the machine of the verbs `summary`, `float`, `interval`, `ball`,
- * `exact` and `bigfloat`.
- * An evaluator of a later item adds its own verb to these kinds. The documents do not change.
+ * The coeval kinds of the expression documents, the machine of their verbs, and one compile function for each verb of an
+ * evaluator. The verbs are `summary`, `float`, `tape`, `interval`, `static`, `ball`, `exact` and `bigfloat`.
+ * A new evaluator adds its own verb to these kinds with `addVerb`. The documents do not change.
  *
  * @packageDocumentation
  */
 import { fail, makeContext, ok, prepare } from "@mark1russell7/coeval";
-import type { EvalInput, Kind, Machine, Result, World } from "@mark1russell7/coeval";
-
-/** The shape of the value of a kind (the field `parts` of a coeval kind). */
-export type Shape = NonNullable<Kind["parts"]>;
+import type { Machine, Result, World } from "@mark1russell7/coeval";
 import * as B from "@algebra/bigfloat";
 import type { BigFloat } from "@algebra/bigfloat";
 import { ballNode, ballNum, ballVar } from "./ball.ts";
 import type { Ball, BallCell, BallInput } from "./ball.ts";
-import { bigfloatNode, bigfloatNum, bigfloatVar } from "./bigfloat-evaluator.ts";
+import { bigfloatNode, bigfloatNum, bigfloatVar, MAX_PRECISION } from "./bigfloat-evaluator.ts";
 import type { BigEnclosure, BigfloatCell, BigInput, BigInterval } from "./bigfloat-evaluator.ts";
 import { exactNode, exactNum, exactVar } from "./exact.ts";
 import type { ExactCell, ExactResult } from "./exact.ts";
@@ -22,15 +19,20 @@ import { floatNode, floatNum, floatVar } from "./float.ts";
 import type { FloatCell, FloatResult } from "./float.ts";
 import { WHOLE } from "@mark1russell7/interval";
 import type { Interval } from "@mark1russell7/interval";
-import { intervalNode, intervalNum, intervalVar, NO_CLAIM } from "./interval-evaluator.ts";
+import { areEnds, intervalNode, intervalNum, intervalVar, NO_CLAIM } from "./interval-evaluator.ts";
 import type { Enclosure, IntervalCell, IntervalInput } from "./interval-evaluator.ts";
 import type { Document } from "./schema.ts";
+import { KINDS, SHAPES } from "./shapes.ts";
 import { staticNode, staticNum, staticVar } from "./static-bound.ts";
 import type { StaticBound, StaticCell } from "./static-bound.ts";
 import { combine, numSummary, varSummary } from "./summary.ts";
 import type { KindName, NodeData, Summary } from "./summary.ts";
+import { survey } from "./survey.ts";
+import type { Survey } from "./survey.ts";
 import { plainOf, flatten, tapeNode, tapeNum, tapeOf, tapeVar } from "./tape.ts";
 import type { Tape, TapeTree } from "./tape.ts";
+import { withVerb } from "./verb.ts";
+import type { NodeRules } from "./verb.ts";
 
 /** The verb that gives the summary of a node. */
 export const SUMMARY = "summary";
@@ -49,86 +51,30 @@ export const TAPE = "tape";
 /** The verb that compiles a node into code that gives an outward `BigFloat` interval at a precision (roadmap item A7). */
 export const BIGFLOAT = "bigfloat";
 
-/** The verbs of the compiled evaluators, which take the position of each variable from the context. */
-const COMPILED = [FLOAT, INTERVAL, BALL, EXACT, TAPE, BIGFLOAT] as const;
+type Bounds = readonly [number, number];
 
-const list: Shape = { shape: "list" };
-const term: Shape = { shape: "term" };
+/**
+ * This function reads the bounds of a variable from a record. A name that is not an own key has no bounds, so a name as
+ * `constructor` does not read the prototype of the record.
+ */
+function boundsIn(names: Readonly<Record<string, unknown>>, name: string): Result<Bounds | undefined> {
+  const given = Object.hasOwn(names, name) ? names[name] : undefined;
+  if (given === undefined) return ok(undefined);
+  const [low, high] = Array.isArray(given) && given.length === 2 ? (given as unknown[]) : [];
+  if (typeof low === "number" && typeof high === "number" && areEnds(low, high)) return ok([low, high]);
+  const text = Array.isArray(given) ? `[${given.map(String).join(", ")}]` : typeof given;
+  return fail("#VALUE!", `The bounds of the variable ${name} are not an interval: ${text}.`);
+}
 
-/** The shape of the value of each kind. */
-export const SHAPES: Readonly<Record<KindName, Shape>> = {
-  num: { shape: "number" },
-  var: { shape: "text" },
-  add: list,
-  mul: list,
-  min: list,
-  max: list,
-  sub: list,
-  div: list,
-  neg: term,
-  pow: {
-    shape: "record",
-    fields: { base: term, exp: { shape: "number", whole: true } },
-    required: ["base", "exp"],
-    closed: true,
+/** The rules of the verb `summary`. A variable reads its bounds from the context. */
+const SUMMARY_RULES: NodeRules<Summary> = {
+  num: numSummary,
+  variable(name, names) {
+    const bounds = boundsIn(names, name);
+    return bounds.ok ? ok(varSummary(name, bounds.value)) : bounds;
   },
-  root: {
-    shape: "record",
-    fields: { radicand: term, index: { shape: "number", whole: true, min: 2 } },
-    required: ["radicand", "index"],
-    closed: true,
-  },
-  lt: list,
-  le: list,
-  eq: list,
+  node: combine,
 };
-
-/** The name of each kind, in a fixed order. */
-export const KINDS = Object.keys(SHAPES) as readonly KindName[];
-
-const evaluatorName = (kind: KindName, verb: string = SUMMARY): string => `expression.${verb}.${kind}`;
-
-function kindOf(name: KindName): Kind {
-  return {
-    verbs: { [SUMMARY]: evaluatorName(name), ...Object.fromEntries([...COMPILED, STATIC].map((v) => [v, evaluatorName(name, v)])) },
-    parts: SHAPES[name],
-    pure: true,
-    verbEffects: { [SUMMARY]: [], ...Object.fromEntries([...COMPILED, STATIC].map((v) => [v, []])) },
-  };
-}
-
-/** The world of the expression kinds. */
-export const expressionWorld: World = {
-  kinds: Object.fromEntries(KINDS.map((k) => [k, kindOf(k)])),
-  defaults: {},
-};
-
-function isInterval(v: unknown): v is readonly [number, number] {
-  return Array.isArray(v) && v.length === 2 && typeof v[0] === "number" && typeof v[1] === "number" && v[0] <= v[1];
-}
-
-function summaryOfNode(kind: KindName) {
-  return (input: EvalInput): Result => {
-    if (kind === "num") {
-      const v = input.doc.value;
-      return typeof v === "number" && Number.isFinite(v) ? ok(numSummary(v)) : fail("#VALUE!", "num needs a finite number.");
-    }
-    if (kind === "var") {
-      const name = input.doc.value;
-      if (typeof name !== "string") return fail("#VALUE!", "var needs a name.");
-      const given = input.context.names[name];
-      return ok(varSummary(name, isInterval(given) ? given : undefined));
-    }
-    const parts: Summary[] = [];
-    for (const part of input.parts) {
-      const r = part.evaluate();
-      if (!r.ok) return r;
-      parts.push(r.value as Summary);
-    }
-    const data = (input.data ?? {}) as NodeData;
-    return ok(combine(kind, parts, data));
-  };
-}
 
 /** The rules of a compiled verb: a literal, a variable at a position, and a node from the cells of its parts. */
 interface CompiledRules<C> {
@@ -137,54 +83,49 @@ interface CompiledRules<C> {
   node(kind: KindName, parts: readonly C[], data: NodeData): C;
 }
 
-/** This function gives the evaluator of one kind for a compiled verb. */
-function compiledOfNode<C>(kind: KindName, rules: CompiledRules<C>) {
-  return (input: EvalInput): Result => {
-    if (kind === "num") {
-      const v = input.doc.value;
-      return typeof v === "number" && Number.isFinite(v) ? ok(rules.num(v)) : fail("#VALUE!", "num needs a finite number.");
-    }
-    if (kind === "var") {
-      const name = input.doc.value;
-      const index = typeof name === "string" ? input.context.names[name] : undefined;
-      return typeof index === "number" ? ok(rules.variable(index)) : fail("#NAME?", `The variable ${String(name)} has no position.`);
-    }
-    const parts: C[] = [];
-    for (const part of input.parts) {
-      const r = part.evaluate();
-      if (!r.ok) return r;
-      parts.push(r.value as C);
-    }
-    return ok(rules.node(kind, parts, (input.data ?? {}) as NodeData));
+/** This function gives the rules of a compiled verb. A variable reads its position from the context. */
+function positioned<C>(rules: CompiledRules<C>): NodeRules<C> {
+  return {
+    num: rules.num,
+    variable(name, names) {
+      const index = Object.hasOwn(names, name) ? names[name] : undefined;
+      return typeof index === "number" ? ok(rules.variable(index)) : fail("#NAME?", `The variable ${name} has no position.`);
+    },
+    node: rules.node,
   };
 }
 
-const STATIC_RULES: CompiledRules<StaticCell> = { num: staticNum, variable: staticVar, node: staticNode };
-
-const RULES: Readonly<Record<(typeof COMPILED)[number], CompiledRules<unknown>>> = {
-  [FLOAT]: { num: floatNum, variable: floatVar, node: (k, p, d) => floatNode(k, p as FloatCell[], d) },
-  [INTERVAL]: { num: intervalNum, variable: intervalVar, node: (k, p, d) => intervalNode(k, p as IntervalCell[], d) },
-  [BALL]: { num: ballNum, variable: ballVar, node: (k, p, d) => ballNode(k, p as BallCell[], d) },
-  [EXACT]: { num: exactNum, variable: exactVar, node: (k, p, d) => exactNode(k, p as ExactCell[], d) },
-  [TAPE]: { num: tapeNum, variable: tapeVar, node: (k, p, d) => tapeNode(k, p as TapeTree[], d) },
-  [BIGFLOAT]: { num: bigfloatNum, variable: bigfloatVar, node: (k, p, d) => bigfloatNode(k, p as BigfloatCell[], d) },
+/** The kinds with no verb. Each part of the machine comes from `withVerb`. */
+const BARE: Machine = {
+  world: { kinds: Object.fromEntries(KINDS.map((k) => [k, { verbs: {}, parts: SHAPES[k], pure: true, verbEffects: {} }])), defaults: {} },
+  evaluators: {},
 };
 
-/** The machine of the verbs `summary`, `float`, `interval`, `ball`, `exact`, `tape` and `bigfloat` for the expression kinds. */
-export const expressionMachine: Machine = {
-  world: expressionWorld,
-  evaluators: Object.fromEntries(
-    KINDS.flatMap((k) => [
-      [evaluatorName(k), summaryOfNode(k)],
-      [evaluatorName(k, STATIC), compiledOfNode(k, STATIC_RULES)],
-      ...COMPILED.map((v) => [evaluatorName(k, v), compiledOfNode(k, RULES[v])]),
-    ]),
-  ),
-};
+/** The function that adds one verb of this package. */
+type AddOwnVerb = (machine: Machine) => Machine;
+const own = <T>(verb: string, rules: NodeRules<T>): AddOwnVerb => (machine) => withVerb(machine, verb, rules);
+
+/** The machine of the eight verbs of this package for the expression kinds. Use `addVerb` to add one more. */
+export const expressionMachine: Machine = [
+  own(SUMMARY, SUMMARY_RULES),
+  own(FLOAT, positioned<FloatCell>({ num: floatNum, variable: floatVar, node: floatNode })),
+  own(TAPE, positioned<TapeTree>({ num: tapeNum, variable: tapeVar, node: tapeNode })),
+  own(INTERVAL, positioned<IntervalCell>({ num: intervalNum, variable: intervalVar, node: intervalNode })),
+  own(STATIC, positioned<StaticCell>({ num: staticNum, variable: staticVar, node: staticNode })),
+  own(BALL, positioned<BallCell>({ num: ballNum, variable: ballVar, node: ballNode })),
+  own(EXACT, positioned<ExactCell>({ num: exactNum, variable: exactVar, node: exactNode })),
+  own(BIGFLOAT, positioned<BigfloatCell>({ num: bigfloatNum, variable: bigfloatVar, node: bigfloatNode })),
+].reduce((machine, add) => add(machine), BARE);
+
+/** The world of the expression kinds, with the eight verbs. */
+export const expressionWorld: World = expressionMachine.world;
 
 /** The options of `summarize`. */
 export interface SummarizeOptions {
-  /** The bounds of each variable. A variable without bounds has the whole line. */
+  /**
+   * The bounds of each variable. A variable without bounds has the whole line. Bounds that are not an interval give the
+   * error `#VALUE!`. An interval has `low <= high`, a low bound below `Infinity` and a high bound above `-Infinity`.
+   */
   readonly bounds?: Readonly<Record<string, Interval & readonly [number, number]>>;
 }
 
@@ -193,7 +134,7 @@ export interface SummarizeOptions {
  *
  * @param doc - The document. Use `documentSchema` to check a document from outside.
  * @param options - The bounds of the variables.
- * @returns The summary, or the error of coeval.
+ * @returns The summary, or an error: the error of coeval, or `#VALUE!` for bounds that are not an interval.
  */
 export function summarize(doc: Document, options: SummarizeOptions = {}): Result<Summary> {
   // No fold: a `var` reads the bounds from the context of each evaluation, so a part must not freeze at compile time.
@@ -201,9 +142,12 @@ export function summarize(doc: Document, options: SummarizeOptions = {}): Result
   return plan.evaluate(makeContext(options.bounds ?? {})) as Result<Summary>;
 }
 
-/** The options of `compileFloat`, `compileInterval`, `compileBall`, `compileExact` and `compileBigfloat`. */
-export interface CompileFloatOptions {
-  /** The order of the values of a call. The default is the free variables, sorted. The list must have each free variable. */
+/** The options of each compile function. */
+export interface CompileOptions {
+  /**
+   * The order of the values of a call. The default is the free variables, sorted. The list must have each free variable. It
+   * can have more names, and it must not have a name two times.
+   */
   readonly variables?: readonly string[];
 }
 
@@ -237,31 +181,72 @@ export interface FloatFunction {
    * This function gives the float value and the bound of its error at one point. It uses only the result of the
    * compilation. It has no `eval`, and it does not use coeval.
    *
+   * A call throws a `RangeError` when it has fewer values than `variables`, or a hole for a variable of the document. A
+   * call can have more values, and the function ignores them. Each compiled document has this rule.
+   *
    * @param values - The value of each variable, in the order of `variables`.
    * @returns The value and the bound of its error.
    */
   evaluate(values: ArrayLike<number>): FloatResult;
 }
 
+/** A document compiled with one verb: the cell of the root, and the checks of the values of a call. */
+interface Made<C> {
+  readonly variables: readonly string[];
+  readonly root: C;
+  /** This function refuses a call with fewer values than variables. More values are legal, and the call ignores them. */
+  readonly count: (values: ArrayLike<unknown>) => void;
+  /** This function refuses a call with a hole: a variable that the document reads, with the value `undefined`. */
+  readonly holes: (values: ArrayLike<unknown>) => void;
+  /** The two checks. An evaluator that gives `Infinity` for a hole calls `holes` only then, which costs no time. */
+  readonly check: (values: ArrayLike<unknown>) => void;
+}
+
+/** The order of the variables of a compiled document. */
+interface Compiled {
+  readonly variables: readonly string[];
+}
+
+/** The fields of a compiled document that come from the cell of its root. */
+type Frame<F extends Compiled> = Omit<F, "variables">;
+
 /**
- * This function compiles a document one time with a compiled verb of coeval. It gives the order of the variables and
- * the cell of the root.
+ * This function is the frame of each compile function. It compiles a document one time with a compiled verb of coeval, and
+ * it gives the order of the variables and the functions that `build` makes from the cell of the root.
+ *
+ * @param verb - The verb.
+ * @param doc - The document.
+ * @param options - The order of the variables.
+ * @param build - The function that makes the compiled document from the cell of the root.
+ * @param known - The survey of the document. The default is a new walk.
+ * @returns The compiled document, or an error.
  */
-function compileWith<C>(verb: string, doc: Document, options: CompileFloatOptions, summary: Result<Summary> = summarize(doc)): Result<{ variables: string[]; root: C }> {
-  if (!summary.ok) return summary;
-  const variables = options.variables ?? summary.value.free;
-  const missing = summary.value.free.filter((name) => !variables.includes(name));
+function compiled<C, F extends Compiled>(verb: string, doc: Document, options: CompileOptions, build: (made: Made<C>) => Frame<F>, known: Survey = survey(doc)): Result<Frame<F> & Compiled> {
+  const { free } = known;
+  const variables = [...(options.variables ?? free)];
+  const names = new Set(variables);
+  if (names.size !== variables.length) {
+    const twice = variables.filter((name, i) => variables.indexOf(name) !== i);
+    return fail("#NAME?", `The variables have more than one position: ${[...new Set(twice)].join(", ")}.`);
+  }
+  const missing = free.filter((name) => !names.has(name));
   if (missing.length > 0) return fail("#NAME?", `The variables have no position: ${missing.join(", ")}.`);
   const positions = Object.fromEntries(variables.map((name, i) => [name, i]));
   const plan = prepare(expressionMachine, doc, { verb, fold: false });
   const made = plan.evaluate(makeContext(positions));
   if (!made.ok) return made;
-  return ok({ variables: [...variables], root: made.value as C });
-}
-
-/** This function refuses a call with fewer values than variables. */
-function checkCount(values: ArrayLike<unknown>, count: number): void {
-  if (values.length < count) throw new RangeError(`The call needs ${count} values, not ${values.length}.`);
+  const reads = free.map((name) => positions[name] as number);
+  const count = (values: ArrayLike<unknown>): void => {
+    if (values.length < variables.length) throw new RangeError(`The call needs ${variables.length} values, not ${values.length}.`);
+  };
+  const holes = (values: ArrayLike<unknown>): void => {
+    for (const i of reads) if (values[i] === undefined) throw new RangeError(`The variable ${variables[i]} has no value.`);
+  };
+  const check = (values: ArrayLike<unknown>): void => {
+    count(values);
+    holes(values);
+  };
+  return ok({ variables, ...build({ variables, root: made.value as C, count, holes, check }) });
 }
 
 /**
@@ -273,10 +258,9 @@ function checkCount(values: ArrayLike<unknown>, count: number): void {
  * @param options - The order of the variables.
  * @returns The compiled function, or the error of coeval.
  */
-export function compileFloat(doc: Document, options: CompileFloatOptions = {}): Result<FloatFunction> {
-  const summary = summarize(doc);
-  if (!summary.ok) return summary;
-  return nodesOf(summary.value) > TAPE_ABOVE ? tapeFunction(doc, options, summary) : closureFunction(doc, options, summary);
+export function compileFloat(doc: Document, options: CompileOptions = {}): Result<FloatFunction> {
+  const known = survey(doc);
+  return known.nodes > TAPE_ABOVE ? tapeFunction(doc, options, known) : closureFunction(doc, options, known);
 }
 
 /**
@@ -287,29 +271,29 @@ export function compileFloat(doc: Document, options: CompileFloatOptions = {}): 
  * @param options - The order of the variables.
  * @returns The compiled function, or the error of coeval.
  */
-export function compileClosures(doc: Document, options: CompileFloatOptions = {}): Result<FloatFunction> {
-  return closureFunction(doc, options, summarize(doc));
+export function compileClosures(doc: Document, options: CompileOptions = {}): Result<FloatFunction> {
+  return closureFunction(doc, options);
 }
 
-/** This function gives the closures of a document with a known summary. */
-function closureFunction(doc: Document, options: CompileFloatOptions, summary: Result<Summary>): Result<FloatFunction> {
-  const made = compileWith<FloatCell>(FLOAT, doc, options, summary);
-  if (!made.ok) return made;
-  const { variables, root } = made.value;
-  const run = root.run;
-  return ok({
-    variables,
-    engine: "closures",
-    evaluate(values) {
-      checkCount(values, variables.length);
-      const value = run(values);
-      return { value, error: root.error };
-    },
-  });
+/** This function gives the closures of a document. */
+function closureFunction(doc: Document, options: CompileOptions, known?: Survey): Result<FloatFunction> {
+  return compiled<FloatCell, FloatFunction>(FLOAT, doc, options, ({ root, count, holes }) => {
+    const run = root.run;
+    return {
+      engine: "closures",
+      evaluate(values) {
+        count(values);
+        const value = run(values);
+        const error = root.error;
+        if (error === Infinity) holes(values);
+        return { value, error };
+      },
+    };
+  }, known);
 }
 
 /** The options of `compileTape`. */
-export interface CompileTapeOptions extends CompileFloatOptions {
+export interface CompileTapeOptions extends CompileOptions {
   /**
    * The bound of the error of each result. The default is `true`. With `false`, the compiled function is a
    * `PlainFunction`: it gives only the value, and it does no work for a bound.
@@ -356,32 +340,30 @@ export interface PlainFunction {
 export function compileTape(doc: Document, options?: CompileTapeOptions & { readonly bounds?: true }): Result<FloatFunction>;
 export function compileTape(doc: Document, options: CompileTapeOptions & { readonly bounds: false }): Result<PlainFunction>;
 export function compileTape(doc: Document, options: CompileTapeOptions = {}): Result<FloatFunction> | Result<PlainFunction> {
-  return options.bounds === false ? plainFunction(doc, options) : tapeFunction(doc, options, summarize(doc));
+  return options.bounds === false ? plainFunction(doc, options) : tapeFunction(doc, options);
 }
 
 /** This function gives the tape of a document with the bound off. */
-function plainFunction(doc: Document, options: CompileFloatOptions): Result<PlainFunction> {
-  const made = compileWith<TapeTree>(TAPE, doc, options);
-  if (!made.ok) return made;
-  const { variables, root } = made.value;
-  const { one, columns: over } = plainOf(root);
-  return ok({
-    variables,
-    engine: "tape",
-    bounds: false,
-    evaluate(values) {
-      checkCount(values, variables.length);
-      return one(values);
-    },
-    evaluateColumns(columns, out) {
-      checkCount(columns, variables.length);
-      for (const [i, name] of variables.entries()) {
-        const length = (columns[i] as Float64Array).length;
-        if (length < out.length) throw new RangeError(`The column of ${name} has ${length} values, and the call needs ${out.length}.`);
-      }
-      over(columns, out);
-      return out;
-    },
+function plainFunction(doc: Document, options: CompileOptions): Result<PlainFunction> {
+  return compiled<TapeTree, PlainFunction>(TAPE, doc, options, ({ variables, root, check }) => {
+    const { one, columns: over } = plainOf(root);
+    return {
+      engine: "tape",
+      bounds: false,
+      evaluate(values) {
+        check(values);
+        return one(values);
+      },
+      evaluateColumns(columns, out) {
+        check(columns);
+        for (const [i, name] of variables.entries()) {
+          const length = columns[i]?.length ?? out.length;
+          if (length < out.length) throw new RangeError(`The column of ${name} has ${length} values, and the call needs ${out.length}.`);
+        }
+        over(columns, out);
+        return out;
+      },
+    };
   });
 }
 
@@ -400,25 +382,24 @@ export interface TapeProgram {
  * @param options - The order of the variables.
  * @returns The tape, or the error of coeval.
  */
-export function tapeProgram(doc: Document, options: CompileFloatOptions = {}): Result<TapeProgram> {
-  const made = compileWith<TapeTree>(TAPE, doc, options, summarize(doc));
-  return made.ok ? ok({ variables: made.value.variables, tape: flatten(made.value.root) }) : made;
+export function tapeProgram(doc: Document, options: CompileOptions = {}): Result<TapeProgram> {
+  return compiled<TapeTree, TapeProgram>(TAPE, doc, options, ({ root }) => ({ tape: flatten(root) }));
 }
 
-/** This function gives the tape of a document with a known summary. */
-function tapeFunction(doc: Document, options: CompileFloatOptions, summary: Result<Summary>): Result<FloatFunction> {
-  const made = compileWith<TapeTree>(TAPE, doc, options, summary);
-  if (!made.ok) return made;
-  const { variables, root } = made.value;
-  const run = tapeOf(root);
-  return ok({
-    variables,
-    engine: "tape",
-    evaluate(values) {
-      checkCount(values, variables.length);
-      return run(values);
-    },
-  });
+/** This function gives the tape of a document. */
+function tapeFunction(doc: Document, options: CompileOptions, known?: Survey): Result<FloatFunction> {
+  return compiled<TapeTree, FloatFunction>(TAPE, doc, options, ({ root, count, holes }) => {
+    const run = tapeOf(root);
+    return {
+      engine: "tape",
+      evaluate(values) {
+        count(values);
+        const result = run(values);
+        if (result.error === Infinity) holes(values);
+        return result;
+      },
+    };
+  }, known);
 }
 
 /** A document compiled with the verb `interval`. */
@@ -444,18 +425,13 @@ export interface IntervalFunction {
  * @param options - The order of the variables.
  * @returns The compiled function, or the error of coeval.
  */
-export function compileInterval(doc: Document, options: CompileFloatOptions = {}): Result<IntervalFunction> {
-  const made = compileWith<IntervalCell>(INTERVAL, doc, options);
-  if (!made.ok) return made;
-  const { variables, root } = made.value;
-  const run = root.run;
-  return ok({
-    variables,
+export function compileInterval(doc: Document, options: CompileOptions = {}): Result<IntervalFunction> {
+  return compiled<IntervalCell, IntervalFunction>(INTERVAL, doc, options, ({ root, check }) => ({
     evaluate(values) {
-      checkCount(values, variables.length);
-      return run(values);
+      check(values);
+      return root.run(values);
     },
-  });
+  }));
 }
 
 /** A document compiled with the verb `static`. */
@@ -480,18 +456,13 @@ export interface StaticFunction {
  * @param options - The order of the variables.
  * @returns The compiled function, or the error of coeval.
  */
-export function compileStatic(doc: Document, options: CompileFloatOptions = {}): Result<StaticFunction> {
-  const made = compileWith<StaticCell>(STATIC, doc, options);
-  if (!made.ok) return made;
-  const { variables, root } = made.value;
-  const run = root.run;
-  return ok({
-    variables,
-    evaluate(box) {
-      checkCount(box, variables.length);
-      return run(box);
+export function compileStatic(doc: Document, options: CompileOptions = {}): Result<StaticFunction> {
+  return compiled<StaticCell, StaticFunction>(STATIC, doc, options, ({ root, check }) => ({
+    evaluate(values) {
+      check(values);
+      return root.run(values);
     },
-  });
+  }));
 }
 
 /**
@@ -499,13 +470,20 @@ export function compileStatic(doc: Document, options: CompileFloatOptions = {}):
  * variable without bounds has the whole line, so its error makes no claim where a finite size is necessary.
  *
  * @param doc - The document. Use `documentSchema` to check a document from outside.
- * @param options - The bounds of the variables. An interval that is not valid throws a `RangeError`.
- * @returns The enclosure of the exact value and the bound of the float error, or the error of coeval.
+ * @param options - The bounds of the variables.
+ * @returns The enclosure of the exact value and the bound of the float error, or an error: the error of coeval, or
+ *   `#VALUE!` for bounds that are not an interval.
  */
 export function staticBound(doc: Document, options: SummarizeOptions = {}): Result<StaticBound> {
   const made = compileStatic(doc);
   if (!made.ok) return made;
-  return ok(made.value.evaluate(made.value.variables.map((name) => options.bounds?.[name] ?? WHOLE)));
+  const box: Bounds[] = [];
+  for (const name of made.value.variables) {
+    const bounds = boundsIn(options.bounds ?? {}, name);
+    if (!bounds.ok) return bounds;
+    box.push(bounds.value ?? (WHOLE as Bounds));
+  }
+  return ok(made.value.evaluate(box));
 }
 
 /** A document compiled with the verb `ball`. */
@@ -530,18 +508,18 @@ export interface BallFunction {
  * @param options - The order of the variables.
  * @returns The compiled function, or the error of coeval.
  */
-export function compileBall(doc: Document, options: CompileFloatOptions = {}): Result<BallFunction> {
-  const made = compileWith<BallCell>(BALL, doc, options);
-  if (!made.ok) return made;
-  const { variables, root } = made.value;
-  const run = root.run;
-  return ok({
-    variables,
-    evaluate(values) {
-      checkCount(values, variables.length);
-      const mid = run(values);
-      return { mid, rad: root.rad };
-    },
+export function compileBall(doc: Document, options: CompileOptions = {}): Result<BallFunction> {
+  return compiled<BallCell, BallFunction>(BALL, doc, options, ({ root, count, holes }) => {
+    const run = root.run;
+    return {
+      evaluate(values) {
+        count(values);
+        const mid = run(values);
+        const rad = root.rad;
+        if (rad === Infinity) holes(values);
+        return { mid, rad };
+      },
+    };
   });
 }
 
@@ -566,18 +544,13 @@ export interface ExactFunction {
  * @param options - The order of the variables.
  * @returns The compiled function, or the error of coeval.
  */
-export function compileExact(doc: Document, options: CompileFloatOptions = {}): Result<ExactFunction> {
-  const made = compileWith<ExactCell>(EXACT, doc, options);
-  if (!made.ok) return made;
-  const { variables, root } = made.value;
-  const run = root.run;
-  return ok({
-    variables,
+export function compileExact(doc: Document, options: CompileOptions = {}): Result<ExactFunction> {
+  return compiled<ExactCell, ExactFunction>(EXACT, doc, options, ({ root, check }) => ({
     evaluate(values) {
-      checkCount(values, variables.length);
-      return run(values);
+      check(values);
+      return root.run(values);
     },
-  });
+  }));
 }
 
 /** A claim of the verb `bigfloat`: an interval that contains the exact value, and the bound of its error. */
@@ -599,9 +572,9 @@ export interface BigfloatFunction {
    *
    * @param values - The value of each variable, in the order of `variables`. A value is a double, a `BigFloat` or a
    * `Rational`.
-   * @param precision - The precision of each operation in bits, a whole number of 1 or more.
+   * @param precision - The precision of each operation in bits, a whole number from 1 to `MAX_PRECISION`.
    * @returns A claim, `null` when the point gives no real value, or `"no claim"`.
-   * @throws RangeError when the precision is not a whole number of 1 or more.
+   * @throws RangeError when the precision is not a whole number from 1 to `MAX_PRECISION`.
    */
   evaluate(values: ArrayLike<BigInput>, precision: number): BigfloatResult;
 }
@@ -614,20 +587,16 @@ export interface BigfloatFunction {
  * @param options - The order of the variables.
  * @returns The compiled function, or the error of coeval.
  */
-export function compileBigfloat(doc: Document, options: CompileFloatOptions = {}): Result<BigfloatFunction> {
-  const made = compileWith<BigfloatCell>(BIGFLOAT, doc, options);
-  if (!made.ok) return made;
-  const { variables, root } = made.value;
-  const run = root.run;
-  return ok({
-    variables,
+export function compileBigfloat(doc: Document, options: CompileOptions = {}): Result<BigfloatFunction> {
+  return compiled<BigfloatCell, BigfloatFunction>(BIGFLOAT, doc, options, ({ root, check }) => ({
     evaluate(values, precision) {
-      checkCount(values, variables.length);
+      check(values);
       // this call refuses a bad precision also for a document that has no operation
       B.zero(precision);
-      const r = run(values, precision);
+      if (precision > MAX_PRECISION) throw new RangeError(`The precision ${precision} is above the limit ${MAX_PRECISION}.`);
+      const r = root.run(values, precision);
       if (r === null || r === NO_CLAIM) return r;
       return { low: r.low, high: r.high, error: B.sub(r.high, r.low, { precision, rounding: "up" }) };
     },
-  });
+  }));
 }

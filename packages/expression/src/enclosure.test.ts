@@ -1,8 +1,6 @@
 import { check, checkWorld } from "@mark1russell7/coeval";
 import * as Q from "@mark1russell7/rational";
-import type { Rational } from "@mark1russell7/rational";
 import { median } from "@mark1russell7/rigor-statistics";
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   BALL,
@@ -24,26 +22,16 @@ import {
   type IntervalFunction,
   NO_CLAIM,
   random,
-  type Random,
   SUMMARY,
 } from "./index.ts";
-import { docs, encloses, isPoint, LONG, oracle, POINTS, randomPoint, VARS } from "./oracle.test-helper.ts";
+import { c, docs, encloses, isComparison, isPoint, LONG, made, n, oracle, POINTS, randomPoint, VARS } from "./oracle.test-helper.ts";
 
 type At = Readonly<Record<string, number>>;
-
-function made<T>(r: { ok: true; value: T } | { ok: false; error: { code: string; reason: string } }): T {
-  if (!r.ok) throw new Error(`${r.error.code}: ${r.error.reason}`);
-  return r.value;
-}
 
 const atValues = (at: At): number[] => VARS.map((v) => at[v] as number);
 const intervalOf = (doc: Document): IntervalFunction => made(compileInterval(doc, { variables: VARS }));
 const ballOf = (doc: Document): BallFunction => made(compileBall(doc, { variables: VARS }));
 const floatOf = (doc: Document): FloatFunction => made(compileFloat(doc, { variables: VARS }));
-
-const n = (x: string): Expression => ({ type: "var", value: x });
-const c = (v: number): Expression => ({ type: "num", value: v });
-const isComparison = (doc: Document): boolean => doc.type === "lt" || doc.type === "le" || doc.type === "eq";
 
 describe("the verbs interval and ball", () => {
   it("have an evaluator for each kind", () => {
@@ -72,89 +60,6 @@ describe("the verbs interval and ball", () => {
     expect(() => intervalOf(n("x")).evaluate([[2, 1], 0, 0])).toThrow(RangeError);
     expect(() => intervalOf(n("x")).evaluate([[Number.NaN, 1], 0, 0])).toThrow(RangeError);
     expect(() => ballOf(n("x")).evaluate([{ mid: 1, rad: -1 }, 0, 0])).toThrow(RangeError);
-  });
-});
-
-// ---------------------------------------------------------------------------------------------------------------
-// The outward rounding of each operation of interval.ts, against the exact rationals.
-// ---------------------------------------------------------------------------------------------------------------
-
-/** A float of a random size and sign, with the degenerate values sometimes. */
-function randomFloat(rnd: Random): number {
-  const t = rnd();
-  if (t < 0.1) return Math.floor(rnd() * 19) - 9;
-  if (t < 0.15) return (rnd() < 0.5 ? -1 : 1) * Number.MIN_VALUE * Math.floor(1 + rnd() * 8);
-  const v = (rnd() - 0.5) * 2 ** Math.floor(rnd() * 200 - 100);
-  return v === 0 ? 1 : v;
-}
-
-const q = (x: number): Rational => Q.fromFloat(x);
-
-/**
- * This function tells if `[lo, hi]` contains `r` and each bound is at most one float step outside the rounding of `r`.
- * A float `r` must give the point.
- */
-function isOneStep(lo: number, hi: number, r: Rational): boolean {
-  const inside = Q.compare(q(lo), r) <= 0 && Q.compare(r, q(hi)) <= 0;
-  const near = Q.compare(q(I.nextUp(I.nextUp(lo))), r) > 0 && Q.compare(q(I.nextDown(I.nextDown(hi))), r) < 0;
-  const point = !Q.equals(q(lo), r) || lo === hi;
-  return inside && near && point;
-}
-
-/** This function counts the float steps from `lo` up to `hi`, to at most `limit`. */
-function steps(lo: number, hi: number, limit: number): number {
-  let k = 0;
-  for (let z = lo; z < hi && k <= limit; z = I.nextUp(z)) k++;
-  return k;
-}
-
-describe("the outward rounding of interval.ts", () => {
-  it("keeps an exact sum or product as a point, and moves an inexact one at most one step outward", () => {
-    const rnd = random(31);
-    for (let i = 0; i < 4000; i++) {
-      const a = randomFloat(rnd);
-      const b = randomFloat(rnd);
-      const s = I.add([a, a], [b, b]) as readonly [number, number];
-      if (Number.isFinite(s[0]) && Number.isFinite(s[1])) expect(isOneStep(s[0], s[1], Q.add(q(a), q(b))), `${a} + ${b}`).toBe(true);
-      const p = I.mul([a, a], [b, b]) as readonly [number, number];
-      const exact = Q.mul(q(a), q(b));
-      expect(encloses(p[0], p[1], { lo: exact, hi: exact }), `${a} * ${b}`).toBe(true);
-      // Away from underflow and overflow the error term of TwoProduct is exact, so an exact product stays a point.
-      const m = Math.abs(a * b);
-      if (m > 2 ** -900 && m < 2 ** 900) expect(isOneStep(p[0], p[1], exact), `${a} * ${b}`).toBe(true);
-    }
-  });
-
-  it("gives a quotient and a square root at most one step outward on each side", () => {
-    const rnd = random(32);
-    for (let i = 0; i < 4000; i++) {
-      const a = randomFloat(rnd);
-      const b = randomFloat(rnd) || 1;
-      const d = I.div([a, a], [b, b]) as readonly [number, number];
-      const exact = Q.div(q(a), q(b));
-      expect(encloses(d[0], d[1], { lo: exact, hi: exact }), `${a} / ${b}`).toBe(true);
-      if (Number.isFinite(d[0]) && Number.isFinite(d[1])) expect(steps(d[0], d[1], 3)).toBeLessThanOrEqual(2);
-      const m = Math.abs(a);
-      const r = I.root([m, m], 2) as readonly [number, number];
-      expect(Q.compare(Q.mul(q(r[0]), q(r[0])), q(m)) <= 0 && Q.compare(q(m), Q.mul(q(r[1]), q(r[1]))) <= 0, `sqrt ${m}`).toBe(true);
-      expect(steps(r[0], r[1], 3)).toBeLessThanOrEqual(2);
-    }
-  });
-
-  it("gives a root of index 3 or more within a few steps, not the bounds min(x, 1) and max(x, 1)", () => {
-    expect(I.root([27, 27], 3)).toEqual([3, 3]);
-    expect(I.root([-8, -8], 3)).toEqual([-2, -2]);
-    expect(I.root([16, 16], 4)).toEqual([2, 2]);
-    const rnd = random(33);
-    for (let i = 0; i < 1000; i++) {
-      const a = Math.abs(randomFloat(rnd));
-      if (a < 2 ** -300 || a > 2 ** 300) continue;
-      const k = 3 + Math.floor(rnd() * 4);
-      const r = I.root([a, a], k) as readonly [number, number];
-      const inside = Q.compare(Q.pow(q(r[0]), k), q(a)) <= 0 && Q.compare(q(a), Q.pow(q(r[1]), k)) <= 0;
-      expect(inside, `root ${k} of ${a}: ${r}`).toBe(true);
-      expect(steps(r[0], r[1], 9), `root ${k} of ${a}: ${r}`).toBeLessThanOrEqual(8);
-    }
   });
 });
 
@@ -337,12 +242,5 @@ describe("the undecided cases", () => {
     expect(decideBall(ballOf(le).evaluate([{ mid: 1, rad: 1 }, 1, 0]))).toBe("undecided");
     expect(decideInterval(intervalOf({ type: "lt", value: [zeroDivisor, c(1)] }).evaluate([3, 0, 0]))).toBe("undecided");
     expect(decideBall(ballOf({ type: "lt", value: [zeroDivisor, c(1)] }).evaluate([3, 0, 0]))).toBe("undecided");
-  });
-
-  it("has no eval and no new Function in the source of the two evaluators", () => {
-    for (const file of ["interval-evaluator.ts", "ball.ts"]) {
-      const text = readFileSync(new URL(`./${file}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
-      expect(text).not.toMatch(/\beval\s*\(|\bnew\s+Function\b|\bFunction\s*\(/);
-    }
   });
 });

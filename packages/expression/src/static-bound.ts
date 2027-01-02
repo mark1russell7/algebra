@@ -37,7 +37,7 @@ export interface StaticBound {
   /**
    * The bound of `|value - exact|` at each point of the box, for the value of `compileFloat`. `Infinity` makes no claim.
    * For a comparison, `0` tells that the float and exact truth values are the same at each point. `1` tells that they
-   * can differ.
+   * can differ. `Infinity` tells that a side makes no claim.
    */
   readonly error: number;
 }
@@ -172,8 +172,7 @@ function powerBound(base: Claim, exp: number, enclosure: Bounds): number {
 
 /**
  * This function gives the bound of a root. `Math.sqrt` is correctly rounded. Let `er` be at most the smallest exact
- * radicand `R`. Then the float radicand `r` is not negative, and `|sqrt(r) - sqrt(R)|` is at most `er / sqrt(R)` and at
- * most `sqrt(er)`. Else the float radicand can be negative, and the bound is `Infinity`. A larger index has the bound
+ * radicand `R`. Then the float radicand `r` is not negative, and `|sqrt(r) - sqrt(R)|` is at most `er / sqrt(R)`. Else the float radicand can be negative, and the bound is `Infinity`. A larger index has the bound
  * `Infinity`, because no stated accuracy of `Math.pow` exists and the walk has no float root to read.
  *
  * @param radicand - The radicand.
@@ -185,7 +184,7 @@ function rootBound(radicand: Claim, k: number, enclosure: Bounds): number {
   const er = radicand.error;
   const low = radicand.enclosure[0];
   if (k !== 2 || !(er <= low)) return Infinity;
-  const p = er === 0 ? 0 : Math.min(divUp(er, Math.sqrt(low)), Math.sqrt(er));
+  const p = er === 0 ? 0 : divUp(er, Math.sqrt(low));
   return close(magnitude(enclosure) + p, p);
 }
 

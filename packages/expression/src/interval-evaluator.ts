@@ -15,7 +15,6 @@
  *
  * @packageDocumentation
  */
-import type { Truth } from "./ball.ts";
 import { interval as I } from "@mark1russell7/interval";
 import type { Interval } from "@mark1russell7/interval";
 import type { KindName, NodeData } from "./summary.ts";
@@ -49,6 +48,16 @@ export function intervalNum(value: number): IntervalCell {
 }
 
 /**
+ * This function tells if two numbers are the ends of an interval: `low <= high`, a low bound below `Infinity` and a high
+ * bound above `-Infinity`.
+ *
+ * @param low - The low end.
+ * @param high - The high end.
+ * @returns `true` when an interval has these ends.
+ */
+export const areEnds = (low: number, high: number): boolean => low <= high && low < Infinity && high > -Infinity;
+
+/**
  * This function compiles a variable. A finite number is the interval of one point. A number that is not finite makes
  * no claim. An interval must have `low <= high`, a low bound below `Infinity` and a high bound above `-Infinity`.
  *
@@ -61,22 +70,27 @@ export function intervalVar(index: number): IntervalCell {
       const v = values[index] as IntervalInput;
       if (typeof v === "number") return v - v === 0 ? [v, v] : NO_CLAIM;
       const [low, high] = v;
-      if (!(low <= high && low < Infinity && high > -Infinity)) throw new RangeError(`[${low}, ${high}] is not an interval.`);
-      return v;
+      if (!areEnds(low, high)) throw new RangeError(`[${low}, ${high}] is not an interval.`);
+      // a copy: a caller that changes its array does not change a result
+      return [low, high];
     },
   };
 }
 
 /**
- * This function evaluates the parts of a node. A part without a real value gives `null`, and else a part without a
- * claim gives `"no claim"`.
+ * This function evaluates the parts of a node, with the one rule of the three results. A part without a real value gives
+ * `null`, also when another part makes no claim. Else a part without a claim gives `"no claim"`.
+ *
+ * @param parts - The parts.
+ * @param run - The function that gives the result of one part.
+ * @returns The values of the parts, `null` or `"no claim"`.
  */
-function runParts(parts: readonly IntervalCell[], values: ArrayLike<IntervalInput>): (readonly [number, number])[] | null | typeof NO_CLAIM {
-  const out: (readonly [number, number])[] = [];
+export function runParts<P, T>(parts: readonly P[], run: (part: P) => T | null | typeof NO_CLAIM): T[] | null | typeof NO_CLAIM {
+  const out: T[] = [];
   let open = false;
   let none = false;
   for (const part of parts) {
-    const r = part.run(values);
+    const r = run(part);
     if (r === null) none = true;
     else if (r === NO_CLAIM) open = true;
     else out.push(r);
@@ -126,7 +140,7 @@ export function intervalNode(kind: KindName, parts: readonly IntervalCell[], dat
   const rule = ruleOf(kind, data);
   return {
     run: (values) => {
-      const xs = runParts(parts, values);
+      const xs = runParts(parts, (part) => part.run(values));
       return xs === null || xs === NO_CLAIM ? xs : rule(xs);
     },
   };
@@ -160,15 +174,4 @@ function ruleOf(kind: KindName, data: NodeData): (xs: readonly (readonly [number
     case "var":
       throw new RangeError(`The kind ${kind} has no parts. Use intervalNum or intervalVar.`);
   }
-}
-
-/**
- * This function gives the truth value of the result of a comparison document.
- *
- * @param result - The result of a comparison document.
- * @returns `true` for `[1, 1]`, `false` for `[0, 0]`, and `"undecided"` for each other result.
- */
-export function decideInterval(result: Enclosure): Truth {
-  if (result === null || result === NO_CLAIM || result[0] !== result[1]) return "undecided";
-  return result[0] === 1;
 }

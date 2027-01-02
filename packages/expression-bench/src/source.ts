@@ -183,7 +183,7 @@ function divError(v, ea, b, eb) {
   return close(v, divUp(mulUp(Math.abs(v) + MIN, eb) + ea, m - eb));
 }
 function sqrtError(v, r, er) {
-  return !(er <= r) ? Infinity : close(v, er === 0 ? 0 : Math.min(divUp(er, v), Math.sqrt(er)));
+  return !(er <= r) ? Infinity : close(v, er === 0 ? 0 : divUp(er, v));
 }`;
 
 /**
