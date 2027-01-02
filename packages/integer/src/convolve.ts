@@ -1,4 +1,5 @@
 // The exact convolution of two lists of integers: the product of two polynomials with integer coefficients.
+import { bitLength } from "./root.ts";
 
 /** The method of `convolve`. The method `auto` selects `schoolbook` or `kronecker` by the limit `CONVOLVE_LIMIT`. */
 export type ConvolveMethod = "auto" | "schoolbook" | "kronecker";
@@ -61,9 +62,6 @@ function largest(list: readonly bigint[]): bigint {
   }
   return most;
 }
-
-/** This function gives the count of bits of a value that is not negative. The count for 0 is 0. */
-const bitLength = (value: bigint): number => (value === 0n ? 0 : value.toString(2).length);
 
 /**
  * This function gives the convolution of two lists that are not empty, by Kronecker substitution. Each list becomes

@@ -10,21 +10,23 @@ The prediction `algebra-A5` has two time claims:
 ## The arms
 
 - Arm `a` is the base: `robust-predicates` 3, the adaptive predicates of Shewchuk.
-- Arm `b` is the candidate: `orient2dSign` and `incircleSign` of `@mark1russell7/predicates`. These forms make no object.
+- Arm `b` is the candidate: `orient2dSign`, `incircleSign`, `orient2dShiftedSign` and `rayEdge` of `@mark1russell7/predicates`. These forms make no object.
+- `robust-predicates` has no moved points. So arm `a` adds the move with floats, and its sign can be wrong near a line.
 - The A/A pair has `robust-predicates` in its two arms. It gives the noise of the machine.
 - The sign of `orient2d` of `robust-predicates` is the negative one. `src/arms.ts` changes it, so the two arms give one sign.
 
 ## The cases
 
-`src/cases.ts` has 48 cases, 16 in each group. Each case is one batch of 1000 seeded inputs of one predicate and one family of the corpus of `@mark1russell7/predicates`.
+`src/cases.ts` has 64 cases, 16 in each group. Each case is one batch of 1000 seeded inputs of one predicate and one family of the corpus of `@mark1russell7/predicates`.
 
 | Group | The inputs |
 | --- | --- |
 | `random` | Random points in a square of the side 1, 2^10 or 2^20 |
 | `near` | Points at a few ulps from a line or from a circle |
 | `ties` | Repeated points, points on an axis line and exact collinear or cocircular points |
+| `moved` | Random points in degrees with a move of 360: the moved orientation and the test of one edge |
 
-The prediction scores only `random` and `near`. The group `ties` is an extra measure. A test examines that each case gives the same sum of signs in the two arms.
+The prediction scores only `random` and `near`. The groups `ties` and `moved` are extra measures. The kept results are older than the group `moved`. A test examines that each case gives the same sum of signs in the two arms.
 
 ## The method
 

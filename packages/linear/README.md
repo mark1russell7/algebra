@@ -8,7 +8,7 @@ A `Vector` is a list of rationals. A `Matrix` is a list of rows, and each row ha
 
 | Function | Result |
 | --- | --- |
-| `toRational(v)` | The rational of a number, a `bigint`, a decimal text or a quotient text, for example `"3/4"` |
+| `toRational(v)` | The rational of a number, a `bigint`, a decimal text, a quotient text, for example `"3/4"`, or a record `{ n, d }` |
 | `vector(values)`, `matrix(rows)` | A vector or a matrix of rationals from inputs that `toRational` reads |
 | `dot(a, b)`, `multiply(m, x)`, `transpose(m)` | The dot product, the product of a matrix and a vector, and the transpose |
 | `rref(m)` | The reduced row echelon form and the column of each pivot |

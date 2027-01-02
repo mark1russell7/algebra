@@ -3,7 +3,7 @@
  *
  * @packageDocumentation
  */
-import { type Rational, add, div, fromDecimal, fromNumber, mul, rational, ZERO } from "@mark1russell7/rational";
+import { type Rational, add, fromNumber, fromText, mul, normalize, rational, ZERO } from "@mark1russell7/rational";
 
 /** A vector of exact rationals. */
 export type Vector = readonly Rational[];
@@ -16,9 +16,11 @@ export type RationalInput = Rational | bigint | number | string;
 
 /**
  * This function gives the exact rational of an input. A number gives the decimal that JavaScript prints for it. A text is a
- * decimal or a quotient of two decimals.
+ * decimal or a quotient of two decimals. A record `{ n, d }` that is not in lowest terms gives its value in lowest terms.
  *
- * @throws {RangeError} The input is not a finite value, or the text has a zero divisor.
+ * @throws {RangeError} The input is not a finite value, or the text or the record has a zero divisor. A decimal with more
+ * digits than `MAX_DIGITS` of `@mark1russell7/rational` also gives this error.
+ * @throws {TypeError} The input is a record with a field that is not a `bigint`.
  */
 export function toRational(value: RationalInput): Rational {
   if (typeof value === "bigint") return rational(value);
@@ -26,12 +28,8 @@ export function toRational(value: RationalInput): Rational {
     if (!Number.isFinite(value)) throw new RangeError(`linear: ${value} is not a finite number`);
     return fromNumber(value);
   }
-  if (typeof value === "string") {
-    const slash = value.indexOf("/");
-    if (slash < 0) return fromDecimal(value.trim());
-    return div(fromDecimal(value.slice(0, slash).trim()), fromDecimal(value.slice(slash + 1).trim()));
-  }
-  return value;
+  if (typeof value === "string") return fromText(value);
+  return normalize(value);
 }
 
 /** This function gives a vector of exact rationals from a list of inputs. */

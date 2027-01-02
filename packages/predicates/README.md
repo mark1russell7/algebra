@@ -1,8 +1,21 @@
 # @mark1russell7/predicates
 
-This package holds the exact geometric predicates of algebra (roadmap item A5). Each predicate takes float inputs and gives the exact sign. A float filter with a stated error bound answers first. An adaptive stage over float expansions answers most of the rest. The exact sign over dyadic numbers answers the last inputs. Each result names the stage that decided it.
+Exact geometric predicates for float inputs: the orientation, the in-circle test, the intersection of two segments and the location of a point in rings. Each predicate gives the exact sign. So ties and touches are correct, and the common case is cheap.
 
-The first users are packing and highways. The census of A13 found no float sign that a user sees and that exact signs fix. The float-wrong inputs of the census were ties at a tolerance and touches. Thus this package gives correct ties and touches, with a cheap common case.
+```sh
+npm install @mark1russell7/predicates
+```
+
+```ts
+import { classifySegments, locateInRings, orient2d } from "@mark1russell7/predicates";
+
+orient2d(0, 0, 1, 0, 0, 1);                 // { sign: 1, stage: "filter" }
+orient2d(0, 0, 1, 1, 2, 2);                 // { sign: 0, stage: "exact" }
+classifySegments(0, 0, 2, 0, 2, 0, 3, 3);   // { relation: "touch", collinear: false, stage: "filter" }
+locateInRings([[[0, 0], [10, 0], [10, 10], [0, 10]]], 10, 5); // "boundary"
+```
+
+A float filter with a stated error bound answers first. An adaptive stage over float expansions answers most of the rest. The exact sign over dyadic numbers answers the last inputs.
 
 The package has no runtime dependencies. The entry `@mark1russell7/predicates/corpus` is for the tests and the benches of this workspace. It is not in the npm package.
 
@@ -17,14 +30,17 @@ The package has no runtime dependencies. The entry `@mark1russell7/predicates/co
 | `incircleSign(...)`, `incircleExact(...)` | The same sign without the stage, and the exact stage alone | Exact |
 | `classifySegments(ax, ay, bx, by, cx, cy, dx, dy)` | The relation of the closed segments `ab` and `cd`, the collinear flag and the stage | Exact |
 | `orient2dShifted(ax, ay, bx, by, cx, cy, tx, ty)` | The sign of the orientation of `a`, `b` and the moved point `c + t`, and the stage | Exact |
-| `orient2dShiftedSign(...)` | The same sign without the stage, for a hot loop | Exact |
+| `orient2dShiftedSign(...)`, `orient2dShiftedExact(...)` | The same sign without the stage, and the exact stage alone | Exact |
 | `classifySegmentsShifted(ax, ay, bx, by, cx, cy, dx, dy, tx, ty)` | The relation of the segment `ab` and the segment `cd` moved by `t` | Exact |
+| `onSegmentShifted(ax, ay, bx, by, x, y, tx, ty)` | The value `true` when the point is on the closed segment `ab` moved by `t` | Exact |
 | `compareShifted(x, t, y)` | The sign of `x + t - y` | Exact |
 | `locateInRings(rings, x, y, tx?, ty?)` | The location of the point against the rings moved by `t`: `"inside"`, `"boundary"` or `"outside"` | Exact |
 | `rayEdge(ax, ay, bx, by, x, y, tx?, ty?)` | The test of the edge `ab` moved by `t` and the ray from the point to the east: `"boundary"`, `"crosses"` or `"misses"` | Exact |
-| `dyadic` | The dyadic numbers `m * 2^e` over `bigint`: `fromFloat`, `add`, `sub`, `mul`, `sign`, `compare` | Exact |
+| `dyadic` | The dyadic numbers `m * 2^e` over `bigint`: `fromFloat`, `add`, `sub`, `mul`, `neg`, `sign`, `compare`, `compareBound` | Exact |
 
-The inputs must be finite. Each function refuses `NaN` and an infinite value with a `RangeError`.
+Five functions name the stage that decided the result: `orient2d`, `incircle`, `orient2dShifted`, `classifySegments` and `classifySegmentsShifted`. The value `stage` is `"filter"` or `"exact"`. The other functions give the answer alone.
+
+The inputs must be finite. Each function refuses `NaN` and an infinite value with a `RangeError`, and the error names the input. The error of `dyadic.fromFloat` has the value only, and `dyadic.compareBound` accepts an infinite bound.
 
 ## The signs
 
@@ -88,6 +104,7 @@ The file `src/adaptive.test.ts` compares the stage with the exact stage on near-
 
 - Each position has `x` at index 0 and `y` at index 1. The next values are free, so a GeoJSON position fits.
 - The ring closes from its last position to its first. An open ring and the same ring closed give the same location.
+- Each position must be finite, also after an edge that has the point. The error names the position, for example `rings[0][3][0]`.
 - The optional move `t = (tx, ty)` moves the rings with no rounding. The test moves the point by `-t` with the shifted forms.
 
 ```ts
@@ -127,14 +144,8 @@ The property tests compare each predicate with the exact rationals of `@mark1rus
 - near-degenerate points: ulp steps around a line or a circle,
 - exact ties: repeated points, axis lines, corners of a box,
 - tiny and huge scales, down to the subnormal floats and up to the overflow of a product,
-- the 42 real float-wrong records of the A13 census.
+- real inputs of layout engines for which the float sign is wrong.
 
 On the same corpus without the tiny and huge scales, the signs agree with `robust-predicates`. On the tiny and huge scales, `robust-predicates` gives wrong signs, because its float stage underflows or overflows.
 
-```ts
-import { orient2d, classifySegments } from "@mark1russell7/predicates";
-
-orient2d(0, 0, 1, 0, 0, 1);                 // { sign: 1, stage: "filter" }
-orient2d(0, 0, 1, 1, 2, 2);                 // { sign: 0, stage: "exact" }
-classifySegments(0, 0, 2, 0, 2, 0, 3, 3); // { relation: "touch", collinear: false, stage: "filter" }
-```
+The file `src/stages.test.ts` counts the dyadic numbers, so an adaptive stage that is off fails. The file `src/size.test.ts` holds the bytecode of each hot function below the limit of the engine for an inlined function.

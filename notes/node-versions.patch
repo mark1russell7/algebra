@@ -1,0 +1,13 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -26,6 +26,9 @@
+ jobs:
+   ci:
+     uses: mark1russell7/template/.github/workflows/reusable-ci.yml@7a8e9470b1db32c76773fb594dd023c3927456cf # main
++    with:
++      # the packages state engines.node >=22, so the tests run on the least version and on the version of the work
++      node-versions: '["22", "26"]'
+     secrets:
+       CONVENTIONS_PRIVATE_NAMES: ${{ secrets.CONVENTIONS_PRIVATE_NAMES }}
+ 

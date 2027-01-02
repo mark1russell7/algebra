@@ -10,13 +10,24 @@ export interface Bezout {
   readonly y: bigint;
 }
 
+/** This function refuses a value that is not a `bigint`. The remainder of two numbers is not equal to `0n`, so a search with numbers has no end. */
+function requireIntegers(a: bigint, b: bigint): void {
+  if (typeof a !== "bigint" || typeof b !== "bigint") throw new TypeError("a divisor needs two values of the type bigint");
+}
+
 /** This function gives the absolute value of an integer. */
 export function abs(a: bigint): bigint {
   return a < 0n ? -a : a;
 }
 
-/** This function gives the greatest common divisor of `a` and `b`. The divisor is not negative, and the divisor of 0 and 0 is 0. */
+/**
+ * This function gives the greatest common divisor of `a` and `b`. The divisor is not negative, and the divisor of 0 and 0
+ * is 0.
+ *
+ * @throws TypeError when `a` or `b` is not a `bigint`.
+ */
 export function gcd(a: bigint, b: bigint): bigint {
+  requireIntegers(a, b);
   let [r0, r1] = [abs(a), abs(b)];
   while (r1 !== 0n) [r0, r1] = [r1, r0 % r1];
   return r0;
@@ -31,8 +42,11 @@ export function lcm(a: bigint, b: bigint): bigint {
 /**
  * This function gives `gcd(a, b)` and two integers `x` and `y` with `a·x + b·y = gcd(a, b)`. The method is the
  * extended algorithm of Euclid. Each step keeps `a·s + b·t = r` for each remainder `r`, so the coefficients are exact.
+ *
+ * @throws TypeError when `a` or `b` is not a `bigint`.
  */
 export function extendedGcd(a: bigint, b: bigint): Bezout {
+  requireIntegers(a, b);
   let [r0, r1] = [a, b];
   let [s0, s1] = [1n, 0n];
   let [t0, t1] = [0n, 1n];

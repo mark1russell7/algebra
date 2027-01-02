@@ -29,9 +29,11 @@ incircle: .#incircle
 incircleExact: .#incircleExact
 incircleSign: .#incircleSign
 locateInRings: .#locateInRings
+onSegmentShifted: .#onSegmentShifted
 orient2d: .#orient2d
 orient2dExact: .#orient2dExact
 orient2dShifted: .#orient2dShifted
+orient2dShiftedExact: .#orient2dShiftedExact
 orient2dShiftedSign: .#orient2dShiftedSign
 orient2dSign: .#orient2dSign
 rayEdge: .#rayEdge
@@ -142,6 +144,9 @@ export declare function incircleSign(ax: number, ay: number, bx: number, by: num
 ### .#locateInRings
 export declare function locateInRings(rings: readonly PolygonRing[], x: number, y: number, tx?: number, ty?: number): PointLocation;
 
+### .#onSegmentShifted
+export declare function onSegmentShifted(ax: number, ay: number, bx: number, by: number, x: number, y: number, tx: number, ty: number): boolean;
+
 ### .#orient2d
 export declare function orient2d(ax: number, ay: number, bx: number, by: number, cx: number, cy: number): SignResult;
 
@@ -150,6 +155,9 @@ export declare function orient2dExact(ax: number, ay: number, bx: number, by: nu
 
 ### .#orient2dShifted
 export declare function orient2dShifted(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, tx: number, ty: number): SignResult;
+
+### .#orient2dShiftedExact
+export declare function orient2dShiftedExact(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, tx: number, ty: number): Sign;
 
 ### .#orient2dShiftedSign
 export declare function orient2dShiftedSign(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, tx: number, ty: number): Sign;

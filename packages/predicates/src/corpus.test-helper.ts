@@ -235,7 +235,7 @@ export function segmentOracle(ax: number, ay: number, bx: number, by: number, cx
   return { relation: it === 2 && iu === 2 ? "cross" : "touch", collinear };
 }
 
-/** One of the 42 real records of the A13 census: the float-wrong inputs of highways. */
+/** One real record of a census of float predicates: an input for which the float answer is wrong. The monthly study writes the file again. */
 export interface NearMiss {
   readonly fn: string;
   readonly predicate: "segmentPair" | "segmentBox" | "pointSide";

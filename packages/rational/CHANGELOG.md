@@ -40,3 +40,27 @@
 ### Patch Changes
 
 - 7896731: `gcd` is the `gcd` of `@mark1russell7/integer`, and this package exports it again. The signature and the results do not change: the divisor of `|a|` and `|b|`, not negative, and 0 for 0 and 0. `@mark1russell7/integer` is a new dependency.
+
+## 0.1.3
+
+### Patch Changes
+
+- 0bb144b: The new record `RATIONAL_RING` holds the rationals as a ring with an order, for a generic calculation.
+
+## 0.1.2
+
+### Patch Changes
+
+- daa05bc: The package exports `gcd`.
+
+## 0.1.1
+
+### Patch Changes
+
+- a6870c7: The new function `root` gives the `k`-th root of a rational when it is rational. The new function `integerRoot` gives the floor of the `k`-th root of an integer.
+
+## 0.1.0
+
+### Minor Changes
+
+- d6b0f35: The first version: exact rationals over `bigint`. They come from the rationals of `@mark1russell7/quantity`, with the same names. The new functions are `fromFloat`, `abs`, `inverse`, `compare`, `equals`, `sign` and `toString`. `toNumber` rounds the exact value one time.

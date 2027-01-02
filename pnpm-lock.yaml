@@ -230,6 +230,9 @@ importers:
 
   packages/bigfloat:
     dependencies:
+      '@mark1russell7/integer':
+        specifier: workspace:*
+        version: link:../integer
       '@mark1russell7/rational':
         specifier: workspace:*
         version: link:../rational
@@ -815,6 +818,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.0.3
         version: 5.1.2(vitest@5.1.2)
+      fast-check:
+        specifier: ^5.0.0
+        version: 5.0.1
       tsdown:
         specifier: ^0.23.4
         version: 0.23.13(publint@0.3.25)(tsx@4.23.16)(typescript@7.1.2)

@@ -119,6 +119,13 @@ function alignedIncircle(rnd: Random): Eight {
   return [unit(), unit(), unit(), unit(), unit(), unit(), small(), small()];
 }
 
+/** Points as in `alignedIncircle`, for the orientation: `a` and `b` are near 1 or -1, and `c` is near the half ulp of 1. */
+function alignedOrient(rnd: Random): Six {
+  const unit = (): number => (rnd() < 0.5 ? -1 : 1) * (1 + 2 * U * Math.floor(rnd() * 6));
+  const small = (): number => (rnd() < 0.5 ? -1 : 1) * (1 - rnd() * 2 ** -6) * U;
+  return [unit(), unit(), unit(), unit(), small(), small()];
+}
+
 describe("the float pairs of Shewchuk", () => {
   it("give the exact error of each operation", () => {
     const rnd = random(11);
@@ -207,6 +214,45 @@ describe("the guard of the expansion stages", () => {
     expect(refused).toBeGreaterThan(C.RUNS / 2);
   });
 
+  // Each value is a multiple of 2^-1074, so a product of this value and a fraction rounds.
+  const tiny = 2 ** -1073;
+
+  it.each([0, 1, 2, 3, 4, 5])("examines the input %s of orient2d, where a tiny value decides the sign", (index) => {
+    // Three points of the diagonal. The tiny value moves one of them off the line, and its products with the differences
+    // round to one value. So the expansion stage gives 0 for it.
+    const line = [[0, 0], [1, 1], [1 - 2 ** -10, 1 - 2 ** -10]];
+    const first = index >> 1;
+    const points = [0, 1, 2].map((i) => [...(line[(i + 3 - first) % 3] as number[])]);
+    (points[first] as number[])[index & 1] = tiny;
+    const p = points.flat() as Six;
+    expect(orientAdaptive(...p)).toBe(0);
+    expect(orient2d(...p)).toEqual({ sign: C.orientOracle(...p), stage: "exact" });
+    expect(orient2d(...p).sign).not.toBe(0);
+  });
+
+  it.each([0, 1, 2, 3, 4, 5, 6, 7])("examines the input %s of incircle, where a tiny value decides the sign", (index) => {
+    // The points (0, h), b, c and 0 are on one circle, and the tiny value moves one point off it.
+    const axis = index & 1;
+    const place = index >> 1;
+    // In the last two circles, two points are equal. Then a move of the point 0 does not change the sign 0.
+    const circles = [[-46, 29, -30, 29, -16], [-6, -19, 3, 0, -6], [-28, 0, -28, 8, -1]] as const;
+    for (const [h, bx, by, cx, cy] of place === 3 ? circles.slice(0, 1) : circles) {
+      // The coordinate of the tiny value is 0 before the move: the x of the point (0, h), or the x or the y of 0.
+      const circle = [[0, h], [bx, by], [cx, cy], [0, 0]].map((v) => v.map((x) => x / 32));
+      const points = [0, 1, 2].map((i) => (place === 3 ? circle[i] : circle[(i + 3 - place) % 3]) as number[]);
+      points.push(circle[3] as number[]);
+      // With the two axes in the other order, the point (0, h) is (h, 0), and the sign turns.
+      const p = points.map((v) => (axis === 0 ? [...v] : [v[1], v[0]])) as number[][];
+      (p[place] as number[])[axis] = tiny;
+      const input = p.flat() as Eight;
+      const exact = C.incircleOracle(...input);
+      expect(exact).not.toBe(0);
+      expect(incircle(...input)).toEqual({ sign: exact, stage: "exact" });
+      // The stage without its guard gives 0 for a tiny value in a, b or c. For d it gives no answer.
+      expect(incircleAdaptive(...input)).toBe(place === 3 ? UNDECIDED : 0);
+    }
+  });
+
   it("keeps the signs at the ends of the range", () => {
     const [t, h] = [EXPANSION_MIN, EXPANSION_MAX];
     expect(orientAdaptive(0, 0, t, 0, 0, t)).toBe(1);
@@ -275,7 +321,8 @@ describe("the adaptive stage of orient2d", () => {
     const h = new Float64Array(4);
     let worstB = 0;
     let worstC = 0;
-    const inputs = [...C.points("near", 7, C.orientInput), ...C.points("ties", 8, C.orientInput), ...Array.from({ length: C.RUNS }, () => mixedOrient(rnd))];
+    let worstSmall = 0;
+    const inputs = [...C.points("near", 7, C.orientInput), ...C.points("ties", 8, C.orientInput), ...Array.from({ length: C.RUNS }, () => mixedOrient(rnd)), ...Array.from({ length: 20 * C.RUNS }, () => alignedOrient(rnd))];
     for (const p of inputs.filter(inGuard)) {
       const [ax, ay, bx, by, cx, cy] = p;
       const [acx, bcx, acy, bcy] = [ax - cx, bx - cx, ay - cy, by - cy];
@@ -294,10 +341,14 @@ describe("the adaptive stage of orient2d", () => {
       const errorC = magnitude(D.sub(exact, F(r)));
       expect(D.compareBound(bound, errorC)).toBeGreaterThanOrEqual(0);
       if (bound > 0) worstC = Math.max(worstC, ratio(errorC, bound));
+      // Where `r` is almost 0, the error is a part of the first term of the bound alone.
+      if (Math.abs(r) < 2 ** -20 * U * sum) worstSmall = Math.max(worstSmall, ratio(errorC, U * U * sum));
     }
-    console.log(`orient2d: the largest error over its bound: stage B ${worstB.toFixed(4)}, stage C ${worstC.toFixed(4)}`);
-    expect(worstB).toBeGreaterThan(0);
-    expect(worstC).toBeGreaterThan(0);
+    console.log(`orient2d: the largest error over its bound: stage B ${worstB.toFixed(4)}, stage C ${worstC.toFixed(4)}, and ${worstSmall.toFixed(4)} u^2 of the sum`);
+    // The inputs are near the largest error of each term. So this test sees a much smaller bound.
+    expect(worstB).toBeGreaterThan(0.45);
+    expect(worstC).toBeGreaterThan(0.09);
+    expect(worstSmall).toBeGreaterThan(1);
   });
 });
 
@@ -364,6 +415,7 @@ describe("the adaptive stage of incircle", () => {
     const h = new Float64Array(INCIRCLE_COMPONENTS);
     let worstB = 0;
     let worstC = 0;
+    let worstSmall = 0;
     const inputs = [...C.points("near", 10, C.incircleInput), ...C.points("ties", 11, C.incircleInput), ...Array.from({ length: C.RUNS }, () => mixedIncircle(rnd)), ...Array.from({ length: 20 * C.RUNS }, () => alignedIncircle(rnd))];
     for (const p of inputs.filter(inGuard)) {
       const [ax, ay, bx, by, cx, cy, dx, dy] = p;
@@ -384,11 +436,21 @@ describe("the adaptive stage of incircle", () => {
       const errorC = magnitude(D.sub(exact, F(r)));
       expect(D.compareBound(bound, errorC)).toBeGreaterThanOrEqual(0);
       if (bound > 0) worstC = Math.max(worstC, ratio(errorC, bound));
+      if (Math.abs(r) < 2 ** -20 * U * permanent) worstSmall = Math.max(worstSmall, ratio(errorC, U * U * permanent));
     }
-    console.log(`incircle: the largest error over its bound: stage B ${worstB.toFixed(4)}, stage C ${worstC.toFixed(4)}`);
+    console.log(`incircle: the largest error over its bound: stage B ${worstB.toFixed(4)}, stage C ${worstC.toFixed(4)}, and ${worstSmall.toFixed(4)} u^2 of the permanent`);
     // The aligned points reach a third of the stated bound. So this test sees a bound of a quarter of the stated value.
     expect(worstB).toBeGreaterThan(0.3);
-    expect(worstC).toBeGreaterThan(0);
+    expect(worstC).toBeGreaterThan(0.09);
+    expect(worstSmall).toBeGreaterThan(2);
+  });
+
+  it("states the bounds of stage C above the values of their proofs", () => {
+    // The proofs give 43 u^2 and 114 u^2, and (19 + 18u) u for the result. The measured errors above are much smaller,
+    // because the proofs use a simple estimate. So these limits hold the constants, and the errors hold the proofs.
+    expect(ORIENT_STAGE_C).toBeGreaterThan(43 * U * U);
+    expect(INCIRCLE_STAGE_C).toBeGreaterThan(114 * U * U);
+    expect(RESULT_BOUND).toBeGreaterThan((19 + 18 * U) * U);
   });
 
   it("states a bound of stage C below the bound of stage B", () => {
