@@ -1,6 +1,6 @@
 import { checkWorld } from "@mark1russell7/coeval";
 import { describe, expect, it } from "vitest";
-import { compileClosures, compileFloat, compileTape, type Document, type Expression, expressionMachine, type FloatFunction, nodesOf, type PlainFunction, random, summarize, TAPE, TAPE_ABOVE, TAPE_OPS, tapeProgram } from "./index.ts";
+import { compileClosures, compileFloat, compileInterval, compileTape, type Document, type Expression, expressionMachine, type FloatFunction, nodesOf, type PlainFunction, random, summarize, TAPE, TAPE_ABOVE, TAPE_OPS, tapeProgram } from "./index.ts";
 import { COLUMN_BLOCK } from "./tape.ts";
 import { docs, POINTS, randomPoint, RUNS, VARS } from "./oracle.test-helper.ts";
 
@@ -113,6 +113,42 @@ describe("the verb tape", () => {
         for (const b of SPECIAL) same(doc, fns, VARS.map((_, i) => (i === 0 ? a : i === 1 ? b : 0)));
       }
     }
+  });
+
+  // 32 bits hold no index of 2^31 or more: 2^32 + 3 becomes 3, and 2^31 becomes a negative number.
+  it.each([2 ** 31 - 1, 2 ** 31, 2 ** 31 + 1, 2 ** 32 + 3, Number.MAX_SAFE_INTEGER])("gives the root of the index %d for each size of the document", (index) => {
+    const root: Expression = { type: "root", value: { radicand: x, index } };
+    const large: Expression = { type: "add", value: [root, num(0), ...Array.from({ length: TAPE_ABOVE }, () => num(0))] };
+    for (const doc of [root, large]) {
+      const fns = pair(doc);
+      const plain = compileTape(doc, { variables: VARS, bounds: false });
+      if (!plain.ok) throw new Error(plain.error.reason);
+      for (const a of [2, 0.5, 8, ...SPECIAL]) {
+        const at = VARS.map((_, i) => (i === 0 ? a : 0));
+        same(doc, fns, at);
+        const want = fns[0].evaluate(at).value;
+        expect(Object.is(plain.value.evaluate(at), want), `plain at ${a}`).toBe(true);
+        expect(Object.is(plain.value.evaluateColumns(at.map((v) => Float64Array.of(v)), new Float64Array(1))[0], want), `columns at ${a}`).toBe(true);
+      }
+    }
+    const made = compileFloat(large, { variables: VARS });
+    const box = compileInterval(large, { variables: VARS });
+    if (!made.ok || !box.ok) throw new Error("The document does not compile.");
+    const at = VARS.map(() => 2);
+    const { value, error } = made.value.evaluate(at);
+    const [low, high] = box.value.evaluate(at) as readonly [number, number];
+    expect(made.value.engine).toBe("tape");
+    expect(value - error).toBeLessThanOrEqual(high);
+    expect(value + error).toBeGreaterThanOrEqual(low);
+  });
+
+  it("keeps the code of a usual document in 32 bits", () => {
+    const code = (index: number): unknown => {
+      const made = tapeProgram({ type: "root", value: { radicand: x, index } }, { variables: VARS });
+      return made.ok && made.value.tape.code;
+    };
+    expect(code(2 ** 31 - 1)).toBeInstanceOf(Int32Array);
+    expect(code(2 ** 31)).toBeInstanceOf(Float64Array);
   });
 
   it("gives the same answer on a second call, because a call writes each register again", () => {

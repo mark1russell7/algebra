@@ -96,11 +96,20 @@ const LOAD_WIDTH = 2;
 export interface Tape {
   /** A register and the position of its variable, for each variable that the tree reads. */
   readonly loads: Int32Array;
-  /** The instructions, each with `WIDTH` numbers. The last instruction gives the result, when the root has one. */
-  readonly code: Int32Array;
+  /**
+   * The instructions, each with `WIDTH` numbers. The last instruction gives the result, when the root has one. The code is
+   * an `Int32Array`. An index of a `root` of `2^31` or more does not fit 32 bits, and then the code is a `Float64Array`.
+   */
+  readonly code: Int32Array | Float64Array;
   readonly values: Float64Array;
   readonly root: number;
 }
+
+/**
+ * This function packs the code of a tape with no change of a number. A register and a position fit 32 bits at all times.
+ * The index of a `root` can be each safe whole number, and a typed array of 32 bits cuts a larger one with no error.
+ */
+const packed = (code: readonly number[]): Int32Array | Float64Array => (code.every((v) => v === (v | 0)) ? Int32Array.from(code) : Float64Array.from(code));
 
 /**
  * This function flattens a tree. A literal has a register with its value and no instruction. Equal parts of the tree share
@@ -167,7 +176,7 @@ export function flatten(tree: TapeTree): Tape {
     }
   };
   const root = walk(tree);
-  return { loads: Int32Array.from(loads), code: Int32Array.from(code), values: Float64Array.from(first), root };
+  return { loads: Int32Array.from(loads), code: packed(code), values: Float64Array.from(first), root };
 }
 
 /** The one loop of the tape with the bound on. It writes the value and the bound of each register. */
