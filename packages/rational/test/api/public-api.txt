@@ -6,9 +6,11 @@
 
 ## . (build/index.d.ts): names
 
+MAX_DIGITS: .#MAX_DIGITS
 ONE: .#ONE
 RATIONAL_RING: .#RATIONAL_RING
 type Rational: .#Rational
+type ReadOptions: .#ReadOptions
 ZERO: .#ZERO
 abs: .#abs
 add: .#add
@@ -25,8 +27,10 @@ gcd: @mark1russell7/integer#gcd (external)
 integerRoot: .#integerRoot
 inverse: .#inverse
 isInteger: .#isInteger
+isRational: .#isRational
 mul: .#mul
 neg: .#neg
+normalize: .#normalize
 pow: .#pow
 rational: .#rational
 root: .#root
@@ -62,6 +66,9 @@ INTEGER_RING: @mark1russell7/integer/structure#INTEGER_RING
 
 ## Declarations
 
+### .#MAX_DIGITS
+export declare const MAX_DIGITS = 1e4;
+
 ### .#ONE
 export declare const ONE: Rational;
 
@@ -79,6 +86,11 @@ export declare const RATIONAL_RING: {
 export interface Rational {
   readonly n: bigint;
   readonly d: bigint;
+}
+
+### .#ReadOptions
+export interface ReadOptions {
+  readonly maxDigits?: number;
 }
 
 ### .#ZERO
@@ -109,7 +121,7 @@ export declare const equals: (a: Rational, b: Rational) => boolean;
 export declare const floor: (a: Rational) => Rational;
 
 ### .#fromDecimal
-export declare const fromDecimal: (text: string) => Rational;
+export declare const fromDecimal: (text: string, options?: ReadOptions) => Rational;
 
 ### .#fromFloat
 export declare const fromFloat: (value: number) => Rational;
@@ -126,11 +138,17 @@ export declare const inverse: (a: Rational) => Rational;
 ### .#isInteger
 export declare const isInteger: (a: Rational) => boolean;
 
+### .#isRational
+export declare const isRational: (value: unknown) => value is Rational;
+
 ### .#mul
 export declare const mul: (a: Rational, b: Rational) => Rational;
 
 ### .#neg
 export declare const neg: (a: Rational) => Rational;
+
+### .#normalize
+export declare const normalize: (value: Rational) => Rational;
 
 ### .#pow
 export declare const pow: (a: Rational, exponent: number) => Rational;

@@ -6,7 +6,7 @@
  * @packageDocumentation
  */
 import { type Decoded, type Draw, INTEGER_LATTICE, INTEGER_RING, INTEGERS } from "@mark1russell7/integer/structure";
-import { ONE, ZERO, add, compare, equals, inverse, mul, neg, rational, toString } from "./rational.ts";
+import { ONE, ZERO, add, compare, equals, inverse, isRational, mul, neg, rational, toString } from "./rational.ts";
 import type { Rational } from "./rational.ts";
 
 const EDGES: readonly Rational[] = [ZERO, ONE, neg(ONE), rational(1n, 2n), rational(-1n, 3n)];
@@ -28,8 +28,6 @@ const sampleUnit = (random: Draw): Rational => {
     if (value.n !== 0n) return value;
   }
 };
-
-const isRational = (a: Rational): boolean => a.d > 0n && equals(rational(a.n, a.d), a);
 
 /** The domain of the rationals. */
 export const RATIONALS = {

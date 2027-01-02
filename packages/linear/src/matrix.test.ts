@@ -30,6 +30,19 @@ describe("the inputs", () => {
     expect(() => toRational("1/0")).toThrow(RangeError);
   });
 
+  it("gives a record that is not in lowest terms its lowest form, and refuses a record with no value", () => {
+    expect(toRational({ n: 2n, d: 4n })).toEqual(rational(1n, 2n));
+    expect(toRational({ n: 1n, d: -2n })).toEqual(rational(-1n, 2n));
+    expect(rank(matrix([[{ n: 2n, d: 4n }, 1], ["1/2", 1]]))).toBe(1);
+    expect(() => toRational({ n: 1n, d: 0n })).toThrow(RangeError);
+    expect(() => toRational({ n: 1, d: 2 } as unknown as Rational)).toThrow(TypeError);
+  });
+
+  it("refuses a text that needs too many digits, before the work", () => {
+    expect(() => toRational("1e200000000")).toThrow("digits");
+    expect(() => toRational("1/1e200000000")).toThrow("digits");
+  });
+
   it("refuses rows of different lengths", () => {
     expect(() => matrix([[1, 2], [3]])).toThrow(RangeError);
     expect(() => dot(vector([1]), vector([1, 2]))).toThrow(RangeError);

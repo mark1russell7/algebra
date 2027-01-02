@@ -7,13 +7,17 @@ This package holds the exact rationals of algebra (roadmap item A2). A rational 
 - The denominator `d` is more than 0, and `gcd(n, d)` is 1. Zero is `0 / 1`.
 - Two equal rationals have equal fields, so `equals` compares the fields.
 - The functions make only values of this form. Do not make a `Rational` from a literal.
+- A record from JSON, a store or other code can have another form. Read it with `normalize` before a calculation.
+- Each operation refuses a denominator of 0 or less with a `RangeError`. It does not look for a common factor, because that test costs a gcd. `isRational` does this test.
 
 ## The functions
 
 | Function | Result | Error |
 | --- | --- | --- |
 | `rational(n, d = 1n)` | The value `n / d` in lowest terms | Exact |
-| `fromDecimal(text)` | The value of a decimal text, for example `"0.0254"` or `"1e-9"` | Exact |
+| `normalize(value)` | The rational of a record `{ n, d }` from other code, in lowest terms | Exact |
+| `isRational(value)` | `true` for a record of two `bigint` fields in lowest terms with `d` above 0 | Exact |
+| `fromDecimal(text, { maxDigits }?)` | The value of a decimal text, for example `"0.0254"` or `"1e-9"` | Exact |
 | `fromNumber(x)` | The value of the shortest decimal that JavaScript prints for `x` | Exact for that decimal |
 | `fromFloat(x)` | The exact binary value of the double `x`. The value `-0` gives 0 | Exact |
 | `add`, `sub`, `mul`, `div`, `neg`, `abs`, `inverse` | The field operations | Exact |
@@ -24,6 +28,8 @@ This package holds the exact rationals of algebra (roadmap item A2). A rational 
 | `gcd(a, b)` | The greatest common divisor of two integers. It is not negative. It is the `gcd` of `@mark1russell7/integer` | Exact |
 | `toString(a)` | The text `"n/d"`, or `"n"` for an integer | Exact |
 | `toNumber(a)` | The nearest double, with ties to even | Half a unit in the last place |
+
+The text `"1e999999999"` is short, but its value has a billion digits. So `fromDecimal` refuses a decimal of more than `MAX_DIGITS` digits (10,000) with a `RangeError`, before it calculates the value. The option `maxDigits` changes this limit.
 
 The functions `div` and `inverse` refuse a zero divisor with a `RangeError`. The function `pow` refuses 0 to a negative power.
 

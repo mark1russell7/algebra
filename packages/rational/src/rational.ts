@@ -6,7 +6,10 @@ import { gcd } from "@mark1russell7/integer";
 
 /**
  * A rational number `n / d` over `bigint`. The denominator `d` is more than 0, and `gcd(n, d)` is 1.
- * Zero is `0 / 1`. The functions of this module make only values of this form.
+ * Zero is `0 / 1`. The functions of this module make only values of this form, and their arguments must have it.
+ *
+ * They refuse a denominator that is not above 0. They do not look for a common factor, because that test costs a `gcd`.
+ * The function `normalize` reads a record from outside, and `isRational` examines one.
  */
 export interface Rational {
   /** The numerator. It has the sign of the value. */
@@ -17,6 +20,15 @@ export interface Rational {
 
 /** This function makes a rational from fields that are already in lowest terms, with `d > 0`. It does no check. */
 const make = (n: bigint, d: bigint): Rational => ({ n, d });
+
+/**
+ * This function gives its value back, and it refuses a denominator that is not above 0. Each operation uses it. It
+ * does not look for a common factor, because that test costs a `gcd`. The functions `isRational` and `normalize` do.
+ */
+const checked = (a: Rational): Rational => {
+  if (a.d > 0n) return a;
+  throw new RangeError("a rational needs a denominator above 0: read a foreign record with normalize");
+};
 
 /**
  * This function makes the rational `n / d` in lowest terms. The result is exact.
@@ -35,25 +47,79 @@ export const rational = (n: bigint, d: bigint = 1n): Rational => {
   return g === 1n ? make(n, d) : make(n / g, d / g);
 };
 
+/**
+ * This function tells if a value of any type is a rational of this module. The fields `n` and `d` of a rational are of
+ * the type `bigint`, `d` is above 0, and the two have no common factor.
+ */
+export const isRational = (value: unknown): value is Rational => {
+  if (typeof value !== "object" || value === null) return false;
+  const { n, d } = value as Partial<Rational>;
+  return typeof n === "bigint" && typeof d === "bigint" && d > 0n && gcd(n, d) === 1n;
+};
+
+/**
+ * This function reads a record `{ n, d }` that this module did not make, for example from JSON or from a literal. It
+ * gives the same value in lowest terms, with a denominator above 0. A record that has this form comes back as it is.
+ *
+ * @throws TypeError when `n` or `d` is not a `bigint`.
+ * @throws RangeError when `d` is `0n`.
+ */
+export const normalize = (value: Rational): Rational => {
+  if (isRational(value)) return value;
+  const { n, d } = (value ?? {}) as Partial<Rational>;
+  if (typeof n !== "bigint" || typeof d !== "bigint") throw new TypeError("a rational needs two fields n and d of the type bigint");
+  return rational(n, d);
+};
+
 /** The rational 1. */
 export const ONE: Rational = make(1n, 1n);
 /** The rational 0. */
 export const ZERO: Rational = make(0n, 1n);
 
+/** The options of a function that reads a text. */
+export interface ReadOptions {
+  /**
+   * The largest count of digits that the reader accepts. The value is 1 or more, and `Infinity` is no limit. The
+   * default is `MAX_DIGITS`.
+   */
+  readonly maxDigits?: number;
+}
+
+/** The default limit of digits of `fromDecimal`: 10,000. The largest and the smallest doubles need fewer than 400. */
+export const MAX_DIGITS = 10_000;
+
+/** This function gives the limit of digits of the options, and it refuses a limit that is not 1 or more. */
+const digitLimit = (options: ReadOptions | undefined): number => {
+  const limit = options?.maxDigits ?? MAX_DIGITS;
+  if (!(limit >= 1)) throw new RangeError(`not a limit of digits: ${limit}`);
+  return limit;
+};
+
 /**
  * This function reads a decimal from its text, exactly. The text `"0.0254"` gives 127/5000, and `"1e-9"` gives 1/10^9.
  *
- * @throws RangeError when the text is not a decimal.
+ * The cost grows with the count of digits of the value, and a short text can have a large exponent. Thus the reader has
+ * a limit. It counts the digits of the text and the zeros that the exponent adds, and it does this before the power.
+ *
+ * @param text - The decimal: a sign, digits with an optional point, and an optional exponent.
+ * @param options - The limit of digits. The default is `MAX_DIGITS`.
+ * @throws RangeError when the text is not a decimal, or when its value needs more digits than the limit.
  */
-export const fromDecimal = (text: string): Rational => {
+export const fromDecimal = (text: string, options?: ReadOptions): Rational => {
+  const limit = digitLimit(options);
   const match = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(text.trim());
   if (match === null || (match[2] === "" && (match[3] ?? "") === "")) {
     throw new RangeError(`not a decimal: ${text}`);
   }
   const [, sign, whole = "", fraction = "", exponent = "0"] = match;
-  const digits = BigInt(`${whole}${fraction}` || "0");
-  const shift = BigInt(exponent) - BigInt(fraction.length);
-  const magnitude = shift >= 0n ? rational(digits * 10n ** shift) : rational(digits, 10n ** -shift);
+  const written = whole.length + fraction.length;
+  // an exponent past 2^53 is not exact as a number, but the limit refuses it
+  const shift = Number(exponent) - fraction.length;
+  if (written > limit || written + Math.abs(shift) > limit) {
+    throw new RangeError(`a decimal needs more than ${limit} digits: the option maxDigits sets the limit`);
+  }
+  const digits = BigInt(`${whole}${fraction}`);
+  const magnitude = shift >= 0 ? rational(digits * 10n ** BigInt(shift)) : rational(digits, 10n ** BigInt(-shift));
   return sign === "-" ? neg(magnitude) : magnitude;
 };
 
@@ -94,16 +160,28 @@ export const fromFloat = (value: number): Rational => {
   return exponent >= 0 ? make(n << BigInt(exponent), 1n) : make(n, 1n << BigInt(-exponent));
 };
 
+/**
+ * This function gives `an/ad + bn/bd` for two values in lowest terms. The `gcd` of the two denominators comes first, and
+ * it holds each factor that the sum can lose. Thus no `gcd` of the two large products is necessary.
+ */
+const plus = (an: bigint, ad: bigint, bn: bigint, bd: bigint): Rational => {
+  const g = gcd(ad, bd);
+  if (g === 1n) return make(an * bd + bn * ad, ad * bd);
+  const rest = ad / g;
+  const n = an * (bd / g) + bn * rest;
+  const h = gcd(n, g);
+  return h === 1n ? make(n, rest * bd) : make(n / h, rest * (bd / h));
+};
+
 /** This function gives `a + b`. The result is exact. */
-export const add = (a: Rational, b: Rational): Rational =>
-  rational(a.n * b.d + b.n * a.d, a.d * b.d);
+export const add = (a: Rational, b: Rational): Rational => plus(checked(a).n, a.d, checked(b).n, b.d);
 
 /** This function gives `a - b`. The result is exact. */
-export const sub = (a: Rational, b: Rational): Rational =>
-  rational(a.n * b.d - b.n * a.d, a.d * b.d);
+export const sub = (a: Rational, b: Rational): Rational => plus(checked(a).n, a.d, -checked(b).n, b.d);
 
 /** This function gives `a × b`. The result is exact. */
-export const mul = (a: Rational, b: Rational): Rational => rational(a.n * b.n, a.d * b.d);
+export const mul = (a: Rational, b: Rational): Rational =>
+  rational(checked(a).n * checked(b).n, a.d * b.d);
 
 /**
  * This function gives `a / b`. The result is exact.
@@ -111,15 +189,15 @@ export const mul = (a: Rational, b: Rational): Rational => rational(a.n * b.n, a
  * @throws RangeError when `b` is 0.
  */
 export const div = (a: Rational, b: Rational): Rational => {
-  if (b.n === 0n) throw new RangeError("division by zero");
-  return rational(a.n * b.d, a.d * b.n);
+  if (checked(b).n === 0n) throw new RangeError("division by zero");
+  return rational(checked(a).n * b.d, a.d * b.n);
 };
 
 /** This function gives `-a`. The result is exact. */
-export const neg = (a: Rational): Rational => make(-a.n, a.d);
+export const neg = (a: Rational): Rational => make(-checked(a).n, a.d);
 
 /** This function gives `|a|`. The result is exact. */
-export const abs = (a: Rational): Rational => (a.n < 0n ? make(-a.n, a.d) : a);
+export const abs = (a: Rational): Rational => (checked(a).n < 0n ? make(-a.n, a.d) : a);
 
 /**
  * This function gives `1 / a`. The result is exact.
@@ -127,12 +205,13 @@ export const abs = (a: Rational): Rational => (a.n < 0n ? make(-a.n, a.d) : a);
  * @throws RangeError when `a` is 0.
  */
 export const inverse = (a: Rational): Rational => {
-  if (a.n === 0n) throw new RangeError("division by zero");
+  if (checked(a).n === 0n) throw new RangeError("division by zero");
   return a.n < 0n ? make(-a.d, -a.n) : make(a.d, a.n);
 };
 
 /**
- * This function gives `a` to an integer power. The result is exact. The power 0 of each value, 0 too, is 1.
+ * This function gives `a` to an integer power. The result is exact. The power 0 of each value, 0 too, is 1. The result
+ * has approximately `|exponent|` times the digits of `a`, and there is no limit. Examine an exponent from outside first.
  *
  * @throws RangeError when the exponent is not an integer, or when `a` is 0 and the exponent is less than 0.
  */
@@ -140,7 +219,7 @@ export const pow = (a: Rational, exponent: number): Rational => {
   if (!Number.isInteger(exponent)) throw new RangeError(`not an integer exponent: ${exponent}`);
   const e = BigInt(Math.abs(exponent));
   // the powers of two coprime integers are coprime, so the result needs no gcd
-  const raised = make(a.n ** e, a.d ** e);
+  const raised = make(checked(a).n ** e, a.d ** e);
   return exponent < 0 ? inverse(raised) : raised;
 };
 
@@ -177,7 +256,7 @@ export const integerRoot = (n: bigint, k: number): bigint => {
  */
 export const root = (a: Rational, k: number): Rational | null => {
   if (!Number.isInteger(k) || k < 1) throw new RangeError(`not an index of a root: ${k}`);
-  const negative = a.n < 0n;
+  const negative = checked(a).n < 0n;
   if (negative && k % 2 === 0) throw new RangeError("an even root of a negative value is not real");
   const K = BigInt(k);
   const n = negative ? -a.n : a.n;
@@ -191,7 +270,7 @@ export const root = (a: Rational, k: number): Rational | null => {
 
 /** This function gives -1, 0 or 1 for `a < b`, `a = b` or `a > b`. The result is exact. */
 export const compare = (a: Rational, b: Rational): -1 | 0 | 1 => {
-  const left = a.n * b.d;
+  const left = checked(a).n * checked(b).d;
   const right = b.n * a.d;
   return left < right ? -1 : left > right ? 1 : 0;
 };
@@ -214,17 +293,17 @@ export const RATIONAL_RING: {
 } = Object.freeze({ zero: ZERO, one: ONE, add, sub, mul, compare });
 
 /** This function tells if `a = b`. Each rational is in lowest terms, so the test compares the fields. */
-export const equals = (a: Rational, b: Rational): boolean => a.n === b.n && a.d === b.d;
+export const equals = (a: Rational, b: Rational): boolean => checked(a).n === checked(b).n && a.d === b.d;
 
 /** This function gives -1, 0 or 1 for a value that is less than 0, equal to 0 or more than 0. */
-export const sign = (a: Rational): -1 | 0 | 1 => (a.n < 0n ? -1 : a.n > 0n ? 1 : 0);
+export const sign = (a: Rational): -1 | 0 | 1 => (checked(a).n < 0n ? -1 : a.n > 0n ? 1 : 0);
 
 /** This function tells if the value is an integer. */
-export const isInteger = (a: Rational): boolean => a.d === 1n;
+export const isInteger = (a: Rational): boolean => checked(a).d === 1n;
 
 /** This function gives the greatest integer that is not more than the value. The result is exact. */
 export const floor = (a: Rational): Rational => {
-  const whole = a.n / a.d;
+  const whole = checked(a).n / a.d;
   return make(a.n < 0n && whole * a.d !== a.n ? whole - 1n : whole, 1n);
 };
 
@@ -232,7 +311,7 @@ export const floor = (a: Rational): Rational => {
 export const ceil = (a: Rational): Rational => neg(floor(neg(a)));
 
 /** This function gives the text `"n/d"`, or `"n"` for an integer. The text is exact. */
-export const toString = (a: Rational): string => (a.d === 1n ? `${a.n}` : `${a.n}/${a.d}`);
+export const toString = (a: Rational): string => (checked(a).d === 1n ? `${a.n}` : `${a.n}/${a.d}`);
 
 const SAFE = 2n ** 53n;
 
@@ -257,7 +336,7 @@ const scale2 = (x: number, k: number): number => {
  * place. A value past the range of the doubles gives an infinity, and a value too small gives 0 or a subnormal.
  */
 export const toNumber = (a: Rational): number => {
-  const negative = a.n < 0n;
+  const negative = checked(a).n < 0n;
   const n = negative ? -a.n : a.n;
   const d = a.d;
   // both fields are exact doubles, and one IEEE division rounds to the nearest double
