@@ -2,12 +2,14 @@ import { check, checkWorld } from "@mark1russell7/coeval";
 import { describe, expect, it } from "vitest";
 import { cmpBound, exact, fromFloat, type Rat } from "./exact.test-helper.ts";
 import {
+  childrenOf,
   combine,
   costMonoid,
   type Document,
   documentSchema,
   type Expression,
   expressionMachine,
+  fold,
   freeMonoid,
   interval,
   numSummary,
@@ -32,40 +34,17 @@ function docs(seed: number, n = RUNS, make = (r: Random) => randomExpression(r) 
 
 /** A direct structural recursion over the document with `combine`, with no coeval. */
 function direct(doc: Document, bounds: Record<string, readonly [number, number]> = {}): Summary {
-  switch (doc.type) {
-    case "num":
-      return numSummary(doc.value);
-    case "var":
-      return varSummary(doc.value, bounds[doc.value]);
-    case "neg":
-      return combine("neg", [direct(doc.value, bounds)]);
-    case "pow":
-      return combine("pow", [direct(doc.value.base, bounds)], { exp: doc.value.exp });
-    case "root":
-      return combine("root", [direct(doc.value.radicand, bounds)], { index: doc.value.index });
-    default:
-      return combine(doc.type, doc.value.map((d) => direct(d, bounds)));
-  }
-}
-
-function children(doc: Document): readonly Expression[] {
-  switch (doc.type) {
-    case "num":
-    case "var":
-      return [];
-    case "neg":
-      return [doc.value];
-    case "pow":
-      return [doc.value.base];
-    case "root":
-      return [doc.value.radicand];
-    default:
-      return doc.value;
-  }
+  return fold<Summary>(doc, {
+    num: numSummary,
+    var: (name) => varSummary(name, bounds[name]),
+    pow: (base, exp) => combine("pow", [base], { exp }),
+    root: (radicand, index) => combine("root", [radicand], { index }),
+    other: (e, parts) => combine(e.type, parts),
+  });
 }
 
 function nodes(doc: Document): Document[] {
-  return [doc, ...children(doc).flatMap(nodes)];
+  return [doc, ...childrenOf(doc).flatMap(nodes)];
 }
 
 function summaryOk(doc: Document, bounds?: Record<string, readonly [number, number]>): Summary {

@@ -5,7 +5,7 @@
  *
  * @packageDocumentation
  */
-import { type Expression, TAPE_OPS, tapeProgram } from "@mark1russell7/expression";
+import { childrenOf, type Expression, TAPE_OPS, tapeProgram } from "@mark1russell7/expression";
 import type { VexCase } from "./vex.ts";
 import { vexModule } from "./vex.ts";
 
@@ -29,26 +29,9 @@ export interface WorkCounts {
   };
 }
 
-/** This function gives the parts of a node. The formulas of Vex have only these kinds. */
-function partsOf(e: Expression): readonly Expression[] {
-  switch (e.type) {
-    case "num":
-    case "var":
-      return [];
-    case "neg":
-      return [e.value];
-    case "pow":
-      return [e.value.base];
-    case "root":
-      return [e.value.radicand];
-    default:
-      return e.value;
-  }
-}
-
 /** This function counts the float operations of a document with no shared part. A list of `n` parts has `n - 1` operations. */
 function operationsOf(e: Expression): number {
-  const parts = partsOf(e);
+  const parts = childrenOf(e);
   return parts.reduce((sum, part) => sum + operationsOf(part), Math.min(parts.length, Math.max(1, parts.length - 1)));
 }
 

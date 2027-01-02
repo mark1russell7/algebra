@@ -4,7 +4,7 @@
  *
  * @packageDocumentation
  */
-import { compileBall, compileFloat, compileInterval, decideBall, decideInterval, interval as I, NO_CLAIM, summarize } from "@mark1russell7/expression";
+import { childrenOf, compileBall, compileFloat, compileInterval, decideBall, decideInterval, interval as I, NO_CLAIM, summarize } from "@mark1russell7/expression";
 import type { Ball, Comparison, Document, Enclosure, Expression } from "@mark1russell7/expression";
 import { exactValue } from "./census.ts";
 import * as Q from "@mark1russell7/rational";
@@ -52,10 +52,8 @@ const COMPARISONS: readonly string[] = ["lt", "le", "eq"];
 /** This function gives the first kind of a document that the census evaluators do not know, or `null`. */
 export function unknownKind(doc: Document): string | null {
   if (!CENSUS_KINDS.includes(doc.type) && !COMPARISONS.includes(doc.type)) return doc.type;
-  const value = doc.value as unknown;
-  const parts = Array.isArray(value) ? value : typeof value === "object" && value !== null ? [value] : [];
-  for (const part of parts) {
-    const k = unknownKind(part as Document);
+  for (const part of childrenOf(doc)) {
+    const k = unknownKind(part);
     if (k !== null) return k;
   }
   return null;

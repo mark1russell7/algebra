@@ -1,30 +1,11 @@
 import { check, checkWorld } from "@mark1russell7/coeval";
 import * as Q from "@mark1russell7/rational";
 import { describe, expect, it } from "vitest";
-import { BALL, compileExact, type Document, EXACT, EXACT_BITS, expressionMachine, FLOAT, INTERVAL, NO_CLAIM, random, SUMMARY } from "./index.ts";
-import { docs, LONG, oracle, POINTS, randomPoint, VARS } from "./oracle.test-helper.ts";
-
-function made<T>(r: { ok: true; value: T } | { ok: false; error: { code: string; reason: string } }): T {
-  if (!r.ok) throw new Error(`${r.error.code}: ${r.error.reason}`);
-  return r.value;
-}
+import { BALL, childrenOf, compileExact, type Document, EXACT, EXACT_BITS, expressionMachine, FLOAT, INTERVAL, NO_CLAIM, random, SUMMARY } from "./index.ts";
+import { docs, LONG, made, oracle, POINTS, randomPoint, VARS } from "./oracle.test-helper.ts";
 
 /** This function tells if a document has a root node. */
-function hasRoot(doc: Document): boolean {
-  switch (doc.type) {
-    case "num":
-    case "var":
-      return false;
-    case "root":
-      return true;
-    case "neg":
-      return hasRoot(doc.value);
-    case "pow":
-      return hasRoot(doc.value.base);
-    default:
-      return doc.value.some(hasRoot);
-  }
-}
+const hasRoot = (doc: Document): boolean => doc.type === "root" || childrenOf(doc).some(hasRoot);
 
 describe("the verb exact", () => {
   it("has an evaluator for each kind, and checks each generated document", () => {

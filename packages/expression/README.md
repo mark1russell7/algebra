@@ -17,6 +17,21 @@ This package holds the expression documents of algebra (roadmap item A1). An exp
 
 Each child is an envelope `{ type, value }`. The schema `documentSchema` refuses bare values.
 
+## The walks
+
+A caller does not need to know where a kind keeps its parts. Three functions know it:
+
+- `childrenOf(doc)` gives the parts of a node. An exponent and an index are not parts.
+- `fold(doc, rules)` computes one result from the leaves to the root. It has one rule for each kind, so a new kind is a type error in each caller. The rule `other` takes the kinds that have no rule of their own.
+- `mapParts(doc, f)` gives a node of the same kind with other parts.
+
+```ts
+import { fold } from "@mark1russell7/expression";
+import type { Document } from "@mark1russell7/expression";
+
+const depth = (doc: Document): number => fold<number>(doc, { other: (_, parts) => 1 + Math.max(0, ...parts) });
+```
+
 ## The summary
 
 The verb `summary` gives four values for each node:

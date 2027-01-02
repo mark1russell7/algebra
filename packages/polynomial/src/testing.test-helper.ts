@@ -4,7 +4,7 @@
  *
  * @packageDocumentation
  */
-import { compileExact } from "@mark1russell7/expression";
+import { compileExact, mapParts } from "@mark1russell7/expression";
 import type { Document, ExactResult, Expression } from "@mark1russell7/expression";
 import * as Q from "@mark1russell7/rational";
 import type { Rational } from "@mark1russell7/rational";
@@ -78,21 +78,7 @@ export function documentOf(p: Polynomial): Expression {
 
 /** This function replaces each named variable of a document. */
 export function substitute(doc: Expression, at: Readonly<Record<string, Expression>>): Expression {
-  const go = (e: Expression): Expression => substitute(e, at);
-  switch (doc.type) {
-    case "num":
-      return doc;
-    case "var":
-      return at[doc.value] ?? doc;
-    case "neg":
-      return neg(go(doc.value));
-    case "pow":
-      return pow(go(doc.value.base), doc.value.exp);
-    case "root":
-      return root(go(doc.value.radicand), doc.value.index);
-    default:
-      return { type: doc.type, value: doc.value.map(go) } as unknown as Expression;
-  }
+  return doc.type === "var" ? (at[doc.value] ?? doc) : mapParts(doc, (part) => substitute(part, at));
 }
 
 /** This function gives the verb `exact` of a document at a point, by a closed document. */

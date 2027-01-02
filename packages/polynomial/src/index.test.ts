@@ -23,6 +23,7 @@ import {
   ZERO,
 } from "./index.ts";
 import type { Limits, NormalForm, Polynomial, Term } from "./index.ts";
+import { substitute } from "./testing.test-helper.ts";
 
 /** The count of random documents of each property. The variable `PROPERTY_RUNS` sets it. */
 const RUNS = Number(process.env["PROPERTY_RUNS"] ?? 1000);
@@ -122,25 +123,6 @@ function rewrite(doc: Expression, rnd: Random): Expression {
     }
     default:
       throw new RangeError(`The kind ${doc.type} is not a polynomial kind.`);
-  }
-}
-
-/** This function replaces each named variable of a document. */
-function substitute(doc: Expression, at: Readonly<Record<string, Expression>>): Expression {
-  const go = (e: Expression): Expression => substitute(e, at);
-  switch (doc.type) {
-    case "num":
-      return doc;
-    case "var":
-      return at[doc.value] ?? doc;
-    case "neg":
-      return neg(go(doc.value));
-    case "pow":
-      return pow(go(doc.value.base), doc.value.exp);
-    case "root":
-      return root(go(doc.value.radicand), doc.value.index);
-    default:
-      return { type: doc.type, value: doc.value.map(go) } as unknown as Expression;
   }
 }
 

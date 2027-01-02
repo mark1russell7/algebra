@@ -5,7 +5,7 @@
  * @packageDocumentation
  */
 import { makeContext, prepare } from "@mark1russell7/coeval";
-import { expressionMachine, SUMMARY } from "@mark1russell7/expression";
+import { expressionMachine, fold, SUMMARY } from "@mark1russell7/expression";
 import type { Expression, Summary } from "@mark1russell7/expression";
 import { dyadic as D } from "@mark1russell7/predicates";
 import type { Dyadic } from "@mark1russell7/predicates";
@@ -146,31 +146,19 @@ function valueOf(point: Point, name: string): number {
  * @returns The exact dyadic value.
  */
 export function exactValue(doc: Expression, point: Point): Dyadic {
-  switch (doc.type) {
-    case "num":
-      return D.fromFloat(doc.value);
-    case "var":
-      return D.fromFloat(valueOf(point, doc.value));
-    case "neg":
-      return D.neg(exactValue(doc.value, point));
-    case "add":
-    case "sub":
-    case "mul":
-    case "min":
-    case "max": {
-      const [first, ...rest] = doc.value.map((x) => exactValue(x, point)) as [Dyadic, ...Dyadic[]];
-      const op = {
-        add: D.add,
-        sub: D.sub,
-        mul: D.mul,
-        min: (a: Dyadic, b: Dyadic) => (D.compare(a, b) <= 0 ? a : b),
-        max: (a: Dyadic, b: Dyadic) => (D.compare(a, b) >= 0 ? a : b),
-      }[doc.type];
-      return rest.reduce(op, first);
-    }
-    default:
-      throw new RangeError(`The exact evaluator has no kind ${doc.type}.`);
-  }
+  return fold<Dyadic>(doc, {
+    num: D.fromFloat,
+    var: (name) => D.fromFloat(valueOf(point, name)),
+    neg: D.neg,
+    add: (parts) => parts.reduce(D.add),
+    sub: D.sub,
+    mul: (parts) => parts.reduce(D.mul),
+    min: (parts) => parts.reduce((a, b) => (D.compare(a, b) <= 0 ? a : b)),
+    max: (parts) => parts.reduce((a, b) => (D.compare(a, b) >= 0 ? a : b)),
+    other(e) {
+      throw new RangeError(`The exact evaluator has no kind ${e.type}.`);
+    },
+  });
 }
 
 /**
@@ -181,29 +169,17 @@ export function exactValue(doc: Expression, point: Point): Dyadic {
  * @returns The float value.
  */
 export function floatValue(doc: Expression, point: Point): number {
-  switch (doc.type) {
-    case "num":
-      return doc.value;
-    case "var":
-      return valueOf(point, doc.value);
-    case "neg":
-      return -floatValue(doc.value, point);
-    case "add":
-    case "sub":
-    case "mul":
-    case "min":
-    case "max": {
-      const [first, ...rest] = doc.value.map((x) => floatValue(x, point)) as [number, ...number[]];
-      const op = {
-        add: (a: number, b: number) => a + b,
-        sub: (a: number, b: number) => a - b,
-        mul: (a: number, b: number) => a * b,
-        min: (a: number, b: number) => Math.min(a, b),
-        max: (a: number, b: number) => Math.max(a, b),
-      }[doc.type];
-      return rest.reduce(op, first);
-    }
-    default:
-      throw new RangeError(`The float evaluator has no kind ${doc.type}.`);
-  }
+  return fold<number>(doc, {
+    num: (value) => value,
+    var: (name) => valueOf(point, name),
+    neg: (a) => -a,
+    add: (parts) => parts.reduce((a, b) => a + b),
+    sub: (a, b) => a - b,
+    mul: (parts) => parts.reduce((a, b) => a * b),
+    min: (parts) => parts.reduce((a, b) => Math.min(a, b)),
+    max: (parts) => parts.reduce((a, b) => Math.max(a, b)),
+    other(e) {
+      throw new RangeError(`The float evaluator has no kind ${e.type}.`);
+    },
+  });
 }

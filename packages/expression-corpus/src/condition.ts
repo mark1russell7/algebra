@@ -7,9 +7,12 @@
  *
  * @packageDocumentation
  */
-import type { Expression } from "@mark1russell7/expression";
+import { childrenOf, fold } from "@mark1russell7/expression";
+import type { Expression, Several } from "@mark1russell7/expression";
 import * as Q from "@mark1russell7/rational";
 import type { Rational } from "@mark1russell7/rational";
+
+const POLYNOMIAL_KINDS: ReadonlySet<Expression["type"]> = new Set(["num", "var", "add", "sub", "mul", "neg", "pow"]);
 
 /** The exact value of a document at a point, and the exact value of its absolute evaluation. */
 export interface ExactValue {
@@ -25,21 +28,8 @@ export interface ExactValue {
  * @returns `true` for a polynomial document.
  */
 export function isPolynomial(doc: Expression): boolean {
-  switch (doc.type) {
-    case "num":
-    case "var":
-      return true;
-    case "neg":
-      return isPolynomial(doc.value);
-    case "pow":
-      return doc.value.exp >= 0 && isPolynomial(doc.value.base);
-    case "add":
-    case "sub":
-    case "mul":
-      return doc.value.every(isPolynomial);
-    default:
-      return false;
-  }
+  if (!POLYNOMIAL_KINDS.has(doc.type) || (doc.type === "pow" && doc.value.exp < 0)) return false;
+  return childrenOf(doc).every(isPolynomial);
 }
 
 /**
@@ -53,40 +43,25 @@ export function isPolynomial(doc: Expression): boolean {
 export function exactValue(doc: Expression, variables: readonly string[], point: readonly number[]): ExactValue | undefined {
   if (!isPolynomial(doc)) return undefined;
   const values = new Map(variables.map((name, i) => [name, Q.fromFloat(point[i] as number)]));
-  const walk = (e: Expression): ExactValue => {
-    switch (e.type) {
-      case "num": {
-        const v = Q.fromFloat(e.value);
-        return { value: v, absolute: Q.abs(v) };
-      }
-      case "var": {
-        const v = values.get(e.value);
-        if (v === undefined) throw new RangeError(`The variable ${e.value} has no value.`);
-        return { value: v, absolute: Q.abs(v) };
-      }
-      case "neg": {
-        const p = walk(e.value);
-        return { value: Q.neg(p.value), absolute: p.absolute };
-      }
-      case "pow": {
-        const p = walk(e.value.base);
-        return { value: Q.pow(p.value, e.value.exp), absolute: Q.pow(p.absolute, e.value.exp) };
-      }
-      case "sub": {
-        const [a, b] = e.value.map(walk) as [ExactValue, ExactValue];
-        return { value: Q.sub(a.value, b.value), absolute: Q.add(a.absolute, b.absolute) };
-      }
-      case "add":
-      case "mul": {
-        const op = e.type === "add" ? Q.add : Q.mul;
-        const parts = e.value.map(walk);
-        return parts.reduce((x, y) => ({ value: op(x.value, y.value), absolute: op(x.absolute, y.absolute) }));
-      }
-      default:
-        throw new RangeError(`The kind ${e.type} is not a polynomial kind.`);
-    }
-  };
-  return walk(doc);
+  const leaf = (value: Rational): ExactValue => ({ value, absolute: Q.abs(value) });
+  const each = (op: (a: Rational, b: Rational) => Rational) => (parts: Several<ExactValue>): ExactValue =>
+    parts.reduce((x, y) => ({ value: op(x.value, y.value), absolute: op(x.absolute, y.absolute) }));
+  return fold<ExactValue>(doc, {
+    num: (value) => leaf(Q.fromFloat(value)),
+    var(name) {
+      const v = values.get(name);
+      if (v === undefined) throw new RangeError(`The variable ${name} has no value.`);
+      return leaf(v);
+    },
+    neg: (p) => ({ value: Q.neg(p.value), absolute: p.absolute }),
+    pow: (p, exp) => ({ value: Q.pow(p.value, exp), absolute: Q.pow(p.absolute, exp) }),
+    sub: (a, b) => ({ value: Q.sub(a.value, b.value), absolute: Q.add(a.absolute, b.absolute) }),
+    add: each(Q.add),
+    mul: each(Q.mul),
+    other(e) {
+      throw new RangeError(`The kind ${e.type} is not a polynomial kind.`);
+    },
+  });
 }
 
 /**

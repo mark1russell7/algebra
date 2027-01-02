@@ -6,6 +6,8 @@
  */
 export { interval } from "@mark1russell7/interval";
 export type { Interval } from "@mark1russell7/interval";
+export { childrenOf, fold, mapParts } from "./walk.ts";
+export type { DocumentRules, ExpressionRules, Several, SomeRules } from "./walk.ts";
 export { costMonoid, freeMonoid, combine, numSummary, varSummary } from "./summary.ts";
 export type { ComparisonKind, ExpressionKind, KindName, Monoid, NodeData, Summary } from "./summary.ts";
 export { comparisonSchema, documentSchema, expressionSchema, VARIABLE_NAME } from "./schema.ts";
