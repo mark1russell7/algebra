@@ -1,4 +1,18 @@
+diff --git a/.github/workflows/mutation.yml b/.github/workflows/mutation.yml
+index d774ce2..aa8e458 100644
+--- a/.github/workflows/mutation.yml
++++ b/.github/workflows/mutation.yml
+@@ -29,7 +29,7 @@ concurrency:
+ 
+ env:
+   # The plan, one runner for each package of the lane, and the gate.
+-  STATED_JOBS: 3
++  STATED_JOBS: 6
+   STATED_JOB_MINUTES: 60
+   STATED_REASON: one runner for each package of the mutation lane
+ 
 diff --git a/mutation.json b/mutation.json
+index 8228c28..63483d3 100644
 --- a/mutation.json
 +++ b/mutation.json
 @@ -9,6 +9,33 @@
@@ -22,7 +36,7 @@ diff --git a/mutation.json b/mutation.json
 +        "!src/**/*.test.ts",
 +        "!src/**/*.test-helper.ts"
 +      ],
-+      "vitestConfig": "vitest.config.ts"
++      "vitestConfig": "vitest.mutation.config.ts"
 +    },
 +    "rational": {
 +      "dir": "packages/rational",
@@ -35,3 +49,18 @@ diff --git a/mutation.json b/mutation.json
      }
    }
  }
+diff --git a/packages/predicates/vitest.mutation.config.ts b/packages/predicates/vitest.mutation.config.ts
+new file mode 100644
+index 0000000..f6ad171
+--- /dev/null
++++ b/packages/predicates/vitest.mutation.config.ts
+@@ -0,0 +1,9 @@
++import { configDefaults, defineConfig } from "vitest/config";
++
++/** The test config of the mutation lane. The lane puts its switches into each function, so the test of the bytecode size has no meaning there. */
++export default defineConfig({
++  test: {
++    include: ["src/**/*.{test,spec}.{ts,tsx}"],
++    exclude: [...configDefaults.exclude, "src/size.test.ts"],
++  },
++});

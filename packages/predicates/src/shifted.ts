@@ -11,7 +11,7 @@
 import * as D from "./dyadic.ts";
 import { fastTwoSumTail, twoSumTail } from "./expansion.ts";
 import { orientCode } from "./orient.ts";
-import { classifySegments, DISJOINT, ON_ONE_LINE, OVERLAP, relationOfCodes, result, sameSide, TOUCH } from "./segment.ts";
+import { classifySegments, DISJOINT, ON_ONE_LINE, OVERLAP, relationOfCodes, requireFiniteSegments, result, sameSide, TOUCH } from "./segment.ts";
 import type { SegmentIntersection } from "./segment.ts";
 import { codeResult, codeSign, EXACT, requireFinite, UNDERFLOW_TERM, UNIT_ROUNDOFF } from "./sign.ts";
 import type { Sign, SignCode, SignResult } from "./sign.ts";
@@ -80,6 +80,7 @@ export function compareShifted(x: number, t: number, y: number): Sign {
  * @throws RangeError - The function refuses an input that is not finite.
  */
 export function orient2dShiftedExact(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, tx: number, ty: number): Sign {
+  requireFinite("ax ay bx by cx cy tx ty", [ax, ay, bx, by, cx, cy, tx, ty]);
   const x = D.add(D.fromFloat(cx), D.fromFloat(tx));
   const y = D.add(D.fromFloat(cy), D.fromFloat(ty));
   const acx = D.sub(D.fromFloat(ax), x);
@@ -245,6 +246,7 @@ export function classifySegmentsShifted(
   ty: number,
 ): SegmentIntersection {
   if (tx === 0 && ty === 0) return classifySegments(ax, ay, bx, by, cx, cy, dx, dy);
+  requireFiniteSegments(ax, ay, bx, by, cx, cy, dx, dy, tx, ty);
   const k1 = orientShiftedCode(ax, ay, bx, by, cx, cy, tx, ty);
   const k2 = orientShiftedCode(ax, ay, bx, by, dx, dy, tx, ty);
   const exact = k1 > 1 || k2 > 1;

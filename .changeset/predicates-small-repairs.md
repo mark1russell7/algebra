@@ -1,8 +1,8 @@
 ---
-"@mark1russell7/predicates": patch
+"@mark1russell7/predicates": minor
 ---
 
-The moved points have an exact form and a segment test, and a bad input has a name. PATCH: before 1.0.0, a feature or a fix raises PATCH.
+The moved points have an exact form and a segment test, and a bad input has a name. MINOR: before 1.0.0, a breaking change raises MINOR, and `locateInRings` now refuses some rings that had an answer before.
 
 - The new function `orient2dShiftedExact` gives the sign of the exact stage alone, as `orient2dExact` does.
 - The new function `onSegmentShifted` tells if a point is on a closed segment that moves by a translation.

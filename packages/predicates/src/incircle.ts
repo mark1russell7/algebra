@@ -263,6 +263,7 @@ function incircleSlow(ax: number, ay: number, bx: number, by: number, cx: number
  * @throws RangeError - The function refuses an input that is not finite.
  */
 export function incircleExact(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number): Sign {
+  requireFinite("ax ay bx by cx cy dx dy", [ax, ay, bx, by, cx, cy, dx, dy]);
   const x = D.fromFloat(dx);
   const y = D.fromFloat(dy);
   const adx = D.sub(D.fromFloat(ax), x);

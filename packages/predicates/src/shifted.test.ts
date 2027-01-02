@@ -324,6 +324,16 @@ describe("classifySegmentsShifted", () => {
 
   it("refuses an input that is not finite", () => {
     expect(() => classifySegmentsShifted(0, 0, 1, 1, 0, 1, 1, 0, Number.NaN, 0)).toThrow(RangeError);
+    for (const [index, name] of ["ax", "ay", "bx", "by", "cx", "cy", "dx", "dy", "tx", "ty"].entries()) {
+      const p: Parameters<typeof classifySegmentsShifted> = [0, 0, 2, 2, 0, 2, 2, 0, 0.1, 0];
+      p[index] = Number.NaN;
+      expect(() => classifySegmentsShifted(...p)).toThrow(`and ${name} is NaN.`);
+    }
+    for (const [index, name] of ["ax", "ay", "bx", "by", "cx", "cy", "tx", "ty"].entries()) {
+      const p: Parameters<typeof orient2dShiftedExact> = [0, 0, 2, 2, 0, 2, 0.1, 0];
+      p[index] = Number.NaN;
+      expect(() => orient2dShiftedExact(...p)).toThrow(`and ${name} is NaN.`);
+    }
     expect(() => classifySegmentsShifted(0, 0, 1, 1, 0, 1, Number.POSITIVE_INFINITY, 0, 360, 0)).toThrow(RangeError);
   });
 });

@@ -54,15 +54,15 @@ function expectSame(actual: Rational, expected: Rational): void {
 }
 
 /** This function examines a law on random rationals. */
-function forRationals(law: (a: Rational, b: Rational, c: Rational) => void, numRuns = SETTINGS.numRuns): void {
-  fc.assert(fc.property(rationalArbitrary, rationalArbitrary, rationalArbitrary, (a, b, c) => {
+async function forRationals(law: (a: Rational, b: Rational, c: Rational) => void, numRuns = SETTINGS.numRuns): Promise<void> {
+  await fc.assert(fc.property(rationalArbitrary, rationalArbitrary, rationalArbitrary, (a, b, c) => {
     law(a, b, c);
   }), { ...SETTINGS, numRuns });
 }
 
 describe("the field laws", () => {
-  it("keeps each result in lowest terms", () => {
-    forRationals((a, b) => {
+  it("keeps each result in lowest terms", async () => {
+    await forRationals((a, b) => {
       for (const x of [add(a, b), sub(a, b), mul(a, b), neg(a), abs(a), floor(a), ceil(a), pow(a, 3)]) {
         expectLowest(x);
       }
@@ -74,37 +74,37 @@ describe("the field laws", () => {
     });
   });
 
-  it("adds and multiplies in each order", () => {
-    forRationals((a, b) => {
+  it("adds and multiplies in each order", async () => {
+    await forRationals((a, b) => {
       expectSame(add(a, b), add(b, a));
       expectSame(mul(a, b), mul(b, a));
     });
   });
 
-  it("adds and multiplies in each grouping", () => {
-    forRationals((a, b, c) => {
+  it("adds and multiplies in each grouping", async () => {
+    await forRationals((a, b, c) => {
       expectSame(add(add(a, b), c), add(a, add(b, c)));
       expectSame(mul(mul(a, b), c), mul(a, mul(b, c)));
     });
   });
 
-  it("distributes the product over the sum", () => {
-    forRationals((a, b, c) => {
+  it("distributes the product over the sum", async () => {
+    await forRationals((a, b, c) => {
       expectSame(mul(a, add(b, c)), add(mul(a, b), mul(a, c)));
       expectSame(mul(add(a, b), c), add(mul(a, c), mul(b, c)));
     });
   });
 
-  it("has the identities 0 and 1", () => {
-    forRationals((a) => {
+  it("has the identities 0 and 1", async () => {
+    await forRationals((a) => {
       expectSame(add(a, ZERO), a);
       expectSame(mul(a, ONE), a);
       expectSame(mul(a, ZERO), ZERO);
     });
   });
 
-  it("has an additive inverse for each value and a multiplicative inverse for each value but 0", () => {
-    forRationals((a, b) => {
+  it("has an additive inverse for each value and a multiplicative inverse for each value but 0", async () => {
+    await forRationals((a, b) => {
       expectSame(add(a, neg(a)), ZERO);
       expectSame(add(sub(a, b), b), a);
       if (sign(a) !== 0) expectSame(mul(a, inverse(a)), ONE);
@@ -112,8 +112,8 @@ describe("the field laws", () => {
     });
   });
 
-  it("has a total order that agrees with sub", () => {
-    forRationals((a, b, c) => {
+  it("has a total order that agrees with sub", async () => {
+    await forRationals((a, b, c) => {
       const ab = compare(a, b);
       expect(ab).toBe(sign(sub(a, b)));
       expect(compare(b, a) + ab).toBe(0);
@@ -125,8 +125,8 @@ describe("the field laws", () => {
     });
   });
 
-  it("gives abs, sign, floor and ceil that agree with the order", () => {
-    forRationals((a) => {
+  it("gives abs, sign, floor and ceil that agree with the order", async () => {
+    await forRationals((a) => {
       expect(sign(abs(a))).toBe(sign(a) === 0 ? 0 : 1);
       const f = floor(a);
       const c = ceil(a);
@@ -139,8 +139,8 @@ describe("the field laws", () => {
     });
   });
 
-  it("gives min and max that agree with the order", () => {
-    forRationals((a, b) => {
+  it("gives min and max that agree with the order", async () => {
+    await forRationals((a, b) => {
       const [low, high] = [min(a, b), max(a, b)];
       expect([low, high]).toEqual(compare(a, b) <= 0 ? [a, b] : [b, a]);
     });
@@ -148,11 +148,11 @@ describe("the field laws", () => {
     expect([min(one, other), max(one, other)].every((value) => value === one)).toBe(true);
   });
 
-  it("rounds to the nearest integer, and the middle of two integers to the even one", () => {
+  it("rounds to the nearest integer, and the middle of two integers to the even one", async () => {
     const halves = [[-5n, -2n], [-3n, -2n], [-1n, 0n], [1n, 0n], [3n, 2n], [5n, 2n], [7n, 4n]] as const;
     for (const [n, expected] of halves) expect(round(rational(n, 2n))).toEqual(rational(expected));
     const half = rational(1n, 2n);
-    forRationals((a) => {
+    await forRationals((a) => {
       const distance = compare(abs(sub(round(a), a)), half);
       expect(isInteger(round(a)) && distance <= 0).toBe(true);
       if (distance === 0) expect(round(a).n % 2n).toBe(0n);
@@ -168,8 +168,8 @@ describe("the field laws", () => {
     expect(sub(mul(add(rational(212n), fromDecimal("459.67")), rational(5n, 9n)), fromDecimal("273.15"))).toEqual(rational(100n));
   });
 
-  it("raises to integer powers as repeated products", () => {
-    forRationals((a) => {
+  it("raises to integer powers as repeated products", async () => {
+    await forRationals((a) => {
       let product = ONE;
       for (let e = 0; e <= 4; e += 1) {
         expectSame(pow(a, e), product);
@@ -204,9 +204,9 @@ describe("the constructors", () => {
     for (const text of ["0e999999999", "-0.00e-999999999", `0e${"9".repeat(400)}`]) expect(fromDecimal(text)).toEqual(ZERO);
   });
 
-  it("removes the factors 2 and 5 of a decimal", () => {
+  it("removes the factors 2 and 5 of a decimal", async () => {
     const digits = fc.oneof(integerArbitrary, fc.tuple(integerArbitrary, fc.nat(90), fc.nat(90)).map(([n, twos, fives]) => n * 2n ** BigInt(twos) * 5n ** BigInt(fives)));
-    fc.assert(fc.property(digits, fc.nat(80), (n, places) => {
+    await fc.assert(fc.property(digits, fc.nat(80), (n, places) => {
       expect(fromDecimal(`${n}e-${places}`)).toEqual(rational(n, 10n ** BigInt(places)));
     }), SETTINGS);
   });
@@ -224,14 +224,14 @@ describe("the constructors", () => {
     expect(message("x".repeat(1_000_000)).length).toBeLessThan(100);
   });
 
-  it("reads the text of a rational: a decimal or a quotient of two decimals", () => {
+  it("reads the text of a rational: a decimal or a quotient of two decimals", async () => {
     for (const text of ["3/4", "0.75", " 1.5 / 2 ", "75e-2", "-3/-4"]) expectSame(fromText(text), rational(3n, 4n));
     for (const text of ["", "/", "1/", "/2", "1/2/3", "a/2"]) expect(() => fromText(text), text).toThrow("not a decimal");
     expect(() => fromText("1/0")).toThrow("division by zero");
     for (const text of ["12345", "12345/2", "2/12345"]) expect(() => fromText(text, { maxDigits: 4 }), text).toThrow("more than 4 digits");
     // 6 digits are in the text, and each of the two parts of the value has 3 digits
     expect(() => fromText("123.456", { maxDigits: 5 })).toThrow("more than 5 digits");
-    forRationals((a) => expect(fromText(toString(a))).toEqual(a));
+    await forRationals((a) => expect(fromText(toString(a))).toEqual(a));
   });
 
   it("gives frozen constants", () => {
@@ -258,8 +258,8 @@ describe("the constructors", () => {
     }
   });
 
-  it("gives the exact value of each random float, in lowest terms", () => {
-    fc.assert(fc.property(doubleArbitrary, (x) => {
+  it("gives the exact value of each random float, in lowest terms", async () => {
+    await fc.assert(fc.property(doubleArbitrary, (x) => {
       // the exact value has no sign of 0
       if (x === 0) return;
       const exact = fromFloat(x);
@@ -292,12 +292,12 @@ describe("toNumber", () => {
     }
   }
 
-  it("gives the nearest double to each random rational", () => {
-    forRationals((a) => expectNearest(a, toNumber(a)));
+  it("gives the nearest double to each random rational", async () => {
+    await forRationals((a) => expectNearest(a, toNumber(a)));
   });
 
-  it("gives the nearest double at the scales of the subnormals and of the largest doubles", () => {
-    fc.assert(fc.property(rationalArbitrary, fc.integer({ min: 0, max: 119 }), (a, move) => {
+  it("gives the nearest double at the scales of the subnormals and of the largest doubles", async () => {
+    await fc.assert(fc.property(rationalArbitrary, fc.integer({ min: 0, max: 119 }), (a, move) => {
       if (sign(a) === 0) return;
       const tiny = mul(a, rational(1n, 2n ** BigInt(1000 + move)));
       expectNearest(tiny, toNumber(tiny));
@@ -363,8 +363,8 @@ describe("toNumber", () => {
     expect(toNumber(rational(10n ** 30n + 1n, 10n ** 30n))).toBe(1);
   });
 
-  it("keeps the order of the values", () => {
-    forRationals((a, b) => {
+  it("keeps the order of the values", async () => {
+    await forRationals((a, b) => {
       if (compare(a, b) <= 0) expect(toNumber(a)).toBeLessThanOrEqual(toNumber(b));
     });
   });
@@ -379,20 +379,20 @@ describe("the other operations", () => {
     expectSame(pow(ZERO, 0), ONE);
   });
 
-  it("prints the fields, and the print reads back", () => {
+  it("prints the fields, and the print reads back", async () => {
     expect(toString(rational(-6n, 4n))).toBe("-3/2");
     expect(toString(rational(5n))).toBe("5");
-    forRationals((a) => {
+    await forRationals((a) => {
       const [n = "", d = "1"] = toString(a).split("/");
       expectSame(rational(BigInt(n), BigInt(d)), a);
     });
   });
 
-  it("gives the greatest common divisor of two integers", () => {
+  it("gives the greatest common divisor of two integers", async () => {
     expect(commonDivisor(0n, 0n)).toBe(0n);
     expect(commonDivisor(0n, -7n)).toBe(7n);
     expect(commonDivisor(-12n, 18n)).toBe(6n);
-    forRationals((a, b) => {
+    await forRationals((a, b) => {
       const g = commonDivisor(a.n, b.n);
       if (g === 0n) return;
       expect(g > 0n).toBe(true);
@@ -418,8 +418,8 @@ describe("the other operations", () => {
 });
 
 describe("the roots", () => {
-  it("gives the floor of the k-th root of a bigint", () => {
-    fc.assert(fc.property(fc.bigInt({ min: 0n, max: 2n ** 300n }), fc.integer({ min: 0, max: 299 }), fc.integer({ min: 1, max: 7 }), (large, drop, k) => {
+  it("gives the floor of the k-th root of a bigint", async () => {
+    await fc.assert(fc.property(fc.bigInt({ min: 0n, max: 2n ** 300n }), fc.integer({ min: 0, max: 299 }), fc.integer({ min: 1, max: 7 }), (large, drop, k) => {
       const n = large >> BigInt(drop);
       const K = BigInt(k);
       const r = integerRoot(n, k);
@@ -431,8 +431,8 @@ describe("the roots", () => {
     expect(integerRoot(2n ** 600n - 1n, 2)).toBe(2n ** 300n - 1n);
   });
 
-  it("gives back each rational from its k-th power", () => {
-    fc.assert(fc.property(rationalArbitrary, fc.integer({ min: 1, max: 7 }), (q, k) => {
+  it("gives back each rational from its k-th power", async () => {
+    await fc.assert(fc.property(rationalArbitrary, fc.integer({ min: 1, max: 7 }), (q, k) => {
       const r = root(pow(q, k), k);
       expect(r, `root of ${toString(q)}^${k}`).not.toBeNull();
       expectLowest(r as Rational);

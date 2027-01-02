@@ -94,12 +94,12 @@ describe("orient2d", () => {
     for (const [index, name] of ["ax", "ay", "bx", "by", "cx", "cy"].entries()) {
       const p: Six = [0, 0, 1, 0, 0, 1];
       p[index] = Number.NaN;
-      expect(() => orient2d(...p)).toThrow(`A predicate needs finite inputs, and ${name} is NaN.`);
+      for (const f of [orient2d, orient2dExact]) expect(() => f(...p)).toThrow(`A predicate needs finite inputs, and ${name} is NaN.`);
     }
     for (const [index, name] of ["ax", "ay", "bx", "by", "cx", "cy", "dx", "dy"].entries()) {
       const p: Eight = [0, 0, 2, 0, 0, 2, 1, 1];
       p[index] = -Infinity;
-      expect(() => incircle(...p)).toThrow(`A predicate needs finite inputs, and ${name} is -Infinity.`);
+      for (const f of [incircle, incircleExact, classifySegments]) expect(() => f(...p)).toThrow(`A predicate needs finite inputs, and ${name} is -Infinity.`);
     }
   });
 

@@ -5,7 +5,7 @@
  * @packageDocumentation
  */
 import { orientCode } from "./orient.ts";
-import { codeSign } from "./sign.ts";
+import { codeSign, requireFinite } from "./sign.ts";
 import type { SignCode, Stage } from "./sign.ts";
 
 /**
@@ -47,6 +47,16 @@ const RESULTS: readonly SegmentIntersection[] = RELATIONS.flatMap((relation) =>
 /** This function gives the frozen result of a relation code. */
 export function result(relation: number, collinear: boolean, exact: boolean): SegmentIntersection {
   return RESULTS[relation * 4 + (collinear ? 2 : 0) + (exact ? 1 : 0)] as SegmentIntersection;
+}
+
+/**
+ * This function refuses an input of two segments and a move that is not finite. The orientations get `d` in the place of
+ * `c`, so an error from them names the wrong input.
+ */
+export function requireFiniteSegments(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number, tx: number, ty: number): void {
+  // A finite float times 0 is 0. An infinite float or NaN times 0 is NaN.
+  if (ax * 0 + ay * 0 + bx * 0 + by * 0 + cx * 0 + cy * 0 + dx * 0 + dy * 0 + tx * 0 + ty * 0 === 0) return;
+  requireFinite("ax ay bx by cx cy dx dy tx ty", [ax, ay, bx, by, cx, cy, dx, dy, tx, ty]);
 }
 
 /** This function gives `true` when the two points of the codes are on the same side of a line, and not on it. */
@@ -99,6 +109,7 @@ function collinearRelation(ax: number, ay: number, bx: number, by: number, cx: n
  * @throws RangeError - The function refuses an input that is not finite.
  */
 export function classifySegments(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number): SegmentIntersection {
+  requireFiniteSegments(ax, ay, bx, by, cx, cy, dx, dy, 0, 0);
   const k1 = orientCode(ax, ay, bx, by, cx, cy);
   const k2 = orientCode(ax, ay, bx, by, dx, dy);
   const exact = k1 > 1 || k2 > 1;

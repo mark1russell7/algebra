@@ -157,6 +157,7 @@ function orientSlow(ax: number, ay: number, bx: number, by: number, cx: number, 
  * @throws RangeError - The function refuses an input that is not finite.
  */
 export function orient2dExact(ax: number, ay: number, bx: number, by: number, cx: number, cy: number): Sign {
+  requireFinite("ax ay bx by cx cy", [ax, ay, bx, by, cx, cy]);
   const x = D.fromFloat(cx);
   const y = D.fromFloat(cy);
   const acx = D.sub(D.fromFloat(ax), x);

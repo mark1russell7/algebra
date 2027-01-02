@@ -40,7 +40,7 @@ The package has no runtime dependencies. The entry `@mark1russell7/predicates/co
 
 Five functions name the stage that decided the result: `orient2d`, `incircle`, `orient2dShifted`, `classifySegments` and `classifySegmentsShifted`. The value `stage` is `"filter"` or `"exact"`. The other functions give the answer alone.
 
-The inputs must be finite. Each function refuses `NaN` and an infinite value with a `RangeError`, and the error names the input. Only `dyadic.compareBound` accepts an infinite bound.
+The inputs must be finite. Each function refuses `NaN` and an infinite value with a `RangeError`, and the error names the input. The error of `dyadic.fromFloat` has the value only, and `dyadic.compareBound` accepts an infinite bound.
 
 ## The signs
 
