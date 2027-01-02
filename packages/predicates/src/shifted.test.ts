@@ -1,34 +1,38 @@
 import { describe, expect, it } from "vitest";
 import { random } from "@mark1russell7/expression";
 import type { Random } from "@mark1russell7/expression";
-import { classifySegments, classifySegmentsShifted, compareShifted, dyadic as D, orient2dShifted, orient2dShiftedSign, orient2dSign } from "./index.ts";
-import type { Dyadic, SegmentRelation, Sign } from "./index.ts";
-import { RUNS } from "./corpus.test-helper.ts";
-import { nextTo, shift, wide } from "./moved.test-helper.ts";
+import * as Q from "@mark1russell7/rational";
+import type { Rational } from "@mark1russell7/rational";
+import { classifySegments, classifySegmentsShifted, compareShifted, onSegmentShifted, ORIENT_SHIFTED_BOUND, orient2dShifted, orient2dShiftedExact, orient2dShiftedSign, orient2dSign } from "./index.ts";
+import type { SegmentRelation, Sign, Stage } from "./index.ts";
+import { moveUlps, RUNS } from "./corpus.test-helper.ts";
+import { twoSumTail } from "./expansion.ts";
+import { shift, wide } from "./moved.test-helper.ts";
 
-const F = D.fromFloat;
+// The oracles use the exact rationals. They share no code with the dyadic numbers of this package.
+const F = Q.fromFloat;
 const MAX = Number.MAX_VALUE;
 
 /** An exact point. */
-type Point = readonly [Dyadic, Dyadic];
+type Point = readonly [Rational, Rational];
 
-/** The oracle of the orientation: the exact sign of `(a - c) x (b - c)` over dyadic numbers. */
+/** The oracle of the orientation: the exact sign of `(a - c) x (b - c)` over the rationals. */
 function orientOracle(a: Point, b: Point, c: Point): Sign {
-  const [acx, acy, bcx, bcy] = [D.sub(a[0], c[0]), D.sub(a[1], c[1]), D.sub(b[0], c[0]), D.sub(b[1], c[1])];
-  return D.sign(D.sub(D.mul(acx, bcy), D.mul(acy, bcx)));
+  const [acx, acy, bcx, bcy] = [Q.sub(a[0], c[0]), Q.sub(a[1], c[1]), Q.sub(b[0], c[0]), Q.sub(b[1], c[1])];
+  return Q.sign(Q.sub(Q.mul(acx, bcy), Q.mul(acy, bcx)));
 }
 
 /** The order of two exact points, in the order of `x`, then of `y`. */
 function compareOracle(p: Point, q: Point): number {
-  return D.compare(p[0], q[0]) || D.compare(p[1], q[1]);
+  return Q.compare(p[0], q[0]) || Q.compare(p[1], q[1]);
 }
 
 /** The oracle of the relation: the rule of `classifySegments` on the exact points `a`, `b`, `c + t` and `d + t`. */
 function relationOracle(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number, tx: number, ty: number): SegmentRelation {
   const a: Point = [F(ax), F(ay)];
   const b: Point = [F(bx), F(by)];
-  const c: Point = [D.add(F(cx), F(tx)), D.add(F(cy), F(ty))];
-  const d: Point = [D.add(F(dx), F(tx)), D.add(F(dy), F(ty))];
+  const c: Point = [Q.add(F(cx), F(tx)), Q.add(F(cy), F(ty))];
+  const d: Point = [Q.add(F(dx), F(tx)), Q.add(F(dy), F(ty))];
   const [o1, o2, o3, o4] = [orientOracle(a, b, c), orientOracle(a, b, d), orientOracle(c, d, a), orientOracle(c, d, b)];
   if (o1 * o2 > 0 || o3 * o4 > 0) return "disjoint";
   if (o1 === 0 && o2 === 0 && o3 === 0 && o4 === 0) {
@@ -62,7 +66,7 @@ function draw(rnd: Random): readonly [number, number, number, number, number, nu
     const [cx, dx] = [value(), value()];
     const end = (): number => {
       const pick = rnd();
-      return pick < 0.3 ? nextTo(cx + tx, Math.floor(rnd() * 3) - 1) : pick < 0.6 ? nextTo(dx + tx, Math.floor(rnd() * 3) - 1) : value() + tx;
+      return pick < 0.3 ? moveUlps(cx + tx, Math.floor(rnd() * 3) - 1) : pick < 0.6 ? moveUlps(dx + tx, Math.floor(rnd() * 3) - 1) : value() + tx;
     };
     return [end(), y, end(), y, cx, y, dx, y, tx, 0];
   }
@@ -72,31 +76,36 @@ function draw(rnd: Random): readonly [number, number, number, number, number, nu
     const t = 360 * (Math.floor(rnd() * 5) - 2);
     const sy = wide(rnd, 100);
     const [cy, dy] = [wide(rnd, 200), wide(rnd, 200)];
-    const end = (): number => (rnd() < 0.5 ? nextTo(cy + sy, Math.floor(rnd() * 3) - 1) : wide(rnd, 200));
+    const end = (): number => (rnd() < 0.5 ? moveUlps(cy + sy, Math.floor(rnd() * 3) - 1) : wide(rnd, 200));
     return [x, end(), x, end(), x - t, cy, x - t, dy, t, sy];
   }
   // A point of ab near the moved segment: the float of a moved end, a step from it, or the float midpoint.
   const [cx, cy, dx, dy] = [wide(rnd, 400), wide(rnd, 200), wide(rnd, 400), wide(rnd, 200)];
   const step = Math.floor(rnd() * 3) - 1;
-  const near = rnd() < 0.5 ? ([nextTo(cx + tx, step), cy + ty] as const) : ([(cx + dx) / 2 + tx, (cy + dy) / 2 + ty] as const);
+  const near = rnd() < 0.5 ? ([moveUlps(cx + tx, step), cy + ty] as const) : ([(cx + dx) / 2 + tx, (cy + dy) / 2 + ty] as const);
   return [near[0], near[1], wide(rnd, 400), wide(rnd, 200), cx, cy, dx, dy, tx, ty];
 }
 
 describe("compareShifted", () => {
   it("gives the exact sign of x + t - y, also when the float sum rounds", () => {
-    expect(compareShifted(0.1, 360, 360.1)).toBe(D.compare(D.add(F(0.1), F(360)), F(360.1)));
+    expect(compareShifted(0.1, 360, 360.1)).toBe(Q.compare(Q.add(F(0.1), F(360)), F(360.1)));
     // The float sum 2^53 + 1 is 2^53, and the exact sum is more.
     expect(compareShifted(2 ** 53, 1, 2 ** 53)).toBe(1);
     expect(compareShifted(2 ** 53, -1, 2 ** 53)).toBe(-1);
     expect(compareShifted(-200, 360, 160)).toBe(0);
+    // The sum is a float below the largest one, and the steps of Two-Sum overflow. The exact sum is half a step lower.
+    const step = 2 ** 971;
+    expect(compareShifted(-1.5 * step, MAX, MAX - step)).toBe(-1);
+    expect(compareShifted(MAX, -1.5 * step, MAX - step)).toBe(-1);
+    expect(compareShifted(1.5 * step, -MAX, step - MAX)).toBe(1);
     // A sum that overflows is past each finite value.
     expect(compareShifted(MAX, MAX, MAX)).toBe(1);
     expect(compareShifted(0 - MAX, 0 - MAX, 0 - MAX)).toBe(-1);
     const rnd = random(31);
     for (let i = 0; i < RUNS; i++) {
       const [x, t] = [wide(rnd, 1000), shift(rnd)];
-      const y = rnd() < 0.5 ? nextTo(x + t, Math.floor(rnd() * 3) - 1) : wide(rnd, 1000);
-      expect(compareShifted(x, t, y)).toBe(D.compare(D.add(F(x), F(t)), F(y)));
+      const y = rnd() < 0.5 ? moveUlps(x + t, Math.floor(rnd() * 3) - 1) : wide(rnd, 1000);
+      expect(compareShifted(x, t, y)).toBe(Q.compare(Q.add(F(x), F(t)), F(y)));
     }
   });
 
@@ -117,10 +126,10 @@ describe("orient2dShifted", () => {
     let floatWrong = 0;
     for (let i = 0; i < RUNS; i++) {
       const [ax, ay, bx, by, cx, cy, , , tx, ty] = draw(rnd);
-      const moved: Point = [D.add(F(cx), F(tx)), D.add(F(cy), F(ty))];
+      const moved: Point = [Q.add(F(cx), F(tx)), Q.add(F(cy), F(ty))];
       const expected = orientOracle([F(ax), F(ay)], [F(bx), F(by)], moved);
       // The oracle moves a and b by -t in place of c by t.
-      const back = orientOracle([D.sub(F(ax), F(tx)), D.sub(F(ay), F(ty))], [D.sub(F(bx), F(tx)), D.sub(F(by), F(ty))], [F(cx), F(cy)]);
+      const back = orientOracle([Q.sub(F(ax), F(tx)), Q.sub(F(ay), F(ty))], [Q.sub(F(bx), F(tx)), Q.sub(F(by), F(ty))], [F(cx), F(cy)]);
       expect(back).toBe(expected);
       const result = orient2dShifted(ax, ay, bx, by, cx, cy, tx, ty);
       expect(result.sign).toBe(expected);
@@ -156,7 +165,38 @@ describe("orient2dShifted", () => {
     // The tail of the sum moves the point off the line through a and the float sum, so only the exact stage decides.
     const sx = 0.1 + 360;
     expect(orient2dShifted(0, 0, sx, 1, 0.1, 1, 360, 0).stage).toBe("exact");
-    expect(orient2dShifted(0, 0, sx, 1, 0.1, 1, 360, 0).sign).toBe(orientOracle([F(0), F(0)], [F(sx), F(1)], [D.add(F(0.1), F(360)), F(1)]));
+    expect(orient2dShifted(0, 0, sx, 1, 0.1, 1, 360, 0).sign).toBe(orientOracle([F(0), F(0)], [F(sx), F(1)], [Q.add(F(0.1), F(360)), F(1)]));
+  });
+
+  it("gives the exact sign for decimal points near a line, where the float sign is wrong", () => {
+    const rnd = random(35);
+    const int = (n: number): number => Math.floor(rnd() * (2 * n + 1)) - n;
+    let wrong = 0;
+    let worst = 0;
+    for (let i = 0; i < 4 * RUNS; i++) {
+      // The points a, b and c + t are on one line in decimals of one digit, and each coordinate and each sum rounds.
+      const [px, py, ux, uy, m, k, gx, gy] = [int(10), int(10), int(10), int(10), int(5), int(4), int(10), int(10)];
+      const [ax, ay, bx, by] = [px / 10, py / 10, (px + m * ux) / 10, (py + m * uy) / 10];
+      const [cx, cy, tx, ty] = [(px + k * ux - gx) / 10, (py + k * uy - gy) / 10, gx / 10, gy / 10];
+      const exact = orientOracle([F(ax), F(ay)], [F(bx), F(by)], [Q.add(F(cx), F(tx)), Q.add(F(cy), F(ty))]);
+      expect(orient2dShifted(ax, ay, bx, by, cx, cy, tx, ty).sign, JSON.stringify([ax, ay, bx, by, cx, cy, tx, ty])).toBe(exact);
+      expect(orient2dShiftedExact(ax, ay, bx, by, cx, cy, tx, ty)).toBe(exact);
+      const [sx, sy] = [cx + tx, cy + ty];
+      const [ex, ey] = [twoSumTail(cx, tx, sx), twoSumTail(cy, ty, sy)];
+      if (ex === 0 && ey === 0) continue;
+      const [left, right] = [(ax - sx) * (by - sy), (ay - sy) * (bx - sx)];
+      const over = Math.abs(left - right) - 2 * (Math.abs((ay - by) * ex) + Math.abs((bx - ax) * ey));
+      if (over <= 0 || Math.sign(left - right) === exact) continue;
+      wrong += 1;
+      worst = Math.max(worst, over / (Math.abs(left) + Math.abs(right)) / ORIENT_SHIFTED_BOUND);
+    }
+    // The term of the tails alone gives wrong signs here, so the relative bound has work to do.
+    expect(wrong).toBeGreaterThan(RUNS / 50);
+    expect(worst).toBeGreaterThan(0.15);
+  });
+
+  it("decides two equal points a and b with no exact stage, as orient2d", () => {
+    expect(orient2dShifted(0.1, 0.3, 0.1, 0.3, 0.1, 0.3, 360, 0.7)).toEqual({ sign: 0, stage: "filter" });
   });
 
   it("decides a moved point whose float sum overflows", () => {
@@ -169,13 +209,71 @@ describe("orient2dShifted", () => {
       const values = [0, 0, 1, 0, 0, 1, 0, 0];
       values[index] = Number.NaN;
       expect(() => orient2dShifted(...(values as [number, number, number, number, number, number, number, number]))).toThrow(RangeError);
+      // With a move that rounds, the shifted filter reads the input first.
+      const moved = [0.1, 0.1, 1, 0.2, 0.1, 1, 360, 360];
+      for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+        moved[index] = bad;
+        expect(() => orient2dShifted(...(moved as [number, number, number, number, number, number, number, number])), `${bad} at ${index}`).toThrow(RangeError);
+      }
       values[index] = Number.POSITIVE_INFINITY;
       expect(() => orient2dShiftedSign(...(values as [number, number, number, number, number, number, number, number]))).toThrow(RangeError);
     }
   });
 });
 
+describe("onSegmentShifted", () => {
+  it("is the exact test of a point on the moved closed segment", () => {
+    const rnd = random(36);
+    const seen = { on: 0, off: 0 };
+    for (let i = 0; i < RUNS; i++) {
+      const [x, y, , , ax, ay, bx, by, tx, ty] = draw(rnd);
+      const [a, b] = [[Q.add(F(ax), F(tx)), Q.add(F(ay), F(ty))] as const, [Q.add(F(bx), F(tx)), Q.add(F(by), F(ty))] as const];
+      const p: Point = [F(x), F(y)];
+      const between = (axis: 0 | 1): boolean => Q.compare(a[axis], p[axis]) * Q.compare(b[axis], p[axis]) <= 0;
+      const expected = orientOracle(a, b, p) === 0 && between(0) && between(1);
+      const name = JSON.stringify([ax, ay, bx, by, x, y, tx, ty]);
+      expect(onSegmentShifted(ax, ay, bx, by, x, y, tx, ty), name).toBe(expected);
+      expect(onSegmentShifted(bx, by, ax, ay, x, y, tx, ty), name).toBe(expected);
+      seen[expected ? "on" : "off"] += 1;
+    }
+    expect(seen.on).toBeGreaterThan(0);
+    expect(seen.off).toBeGreaterThan(0);
+  });
+
+  it("has its two ends, and not the rest of its line", () => {
+    for (const [x, on] of [[360, true], [361, true], [362, true], [359, false], [363, false]] as const) expect(onSegmentShifted(0, 0, 2, 2, x, x - 360, 360, 0)).toBe(on);
+    expect(onSegmentShifted(0, 0, 2, 2, 361, 1.5, 360, 0)).toBe(false);
+    expect(onSegmentShifted(1, 1, 1, 1, 361, 1, 360, 0)).toBe(true);
+    expect(onSegmentShifted(0, 0, 400, 0, 0.1 + 360, 0, 360, 0)).toBe(true);
+  });
+
+  it("refuses an input that is not finite, and names it", () => {
+    for (const [index, name] of ["ax", "ay", "bx", "by", "x", "y", "tx", "ty"].entries()) {
+      const values = [0, 0, 1, 1, 5, 9, 0, 0];
+      values[index] = Number.POSITIVE_INFINITY;
+      expect(() => onSegmentShifted(...(values as [number, number, number, number, number, number, number, number]))).toThrow(`${name} is Infinity`);
+    }
+  });
+});
+
 describe("classifySegmentsShifted", () => {
+  it("gives the stage of the orientations that it needs", () => {
+    const rnd = random(37);
+    const seen: Record<Stage, number> = { filter: 0, exact: 0 };
+    for (let i = 0; i < RUNS; i++) {
+      const [ax, ay, bx, by, cx, cy, dx, dy, tx, ty] = draw(rnd);
+      if (tx === 0 && ty === 0) continue;
+      const first = [orient2dShifted(ax, ay, bx, by, cx, cy, tx, ty), orient2dShifted(ax, ay, bx, by, dx, dy, tx, ty)] as const;
+      const second = [orient2dShifted(cx, cy, dx, dy, ax, ay, 0 - tx, 0 - ty), orient2dShifted(cx, cy, dx, dy, bx, by, 0 - tx, 0 - ty)] as const;
+      const needed = first[0].sign * first[1].sign > 0 ? first : [...first, ...second];
+      const expected: Stage = needed.some((r) => r.stage === "exact") ? "exact" : "filter";
+      expect(classifySegmentsShifted(ax, ay, bx, by, cx, cy, dx, dy, tx, ty).stage, JSON.stringify([ax, ay, bx, by, cx, cy, dx, dy, tx, ty])).toBe(expected);
+      seen[expected] += 1;
+    }
+    expect(seen.filter).toBeGreaterThan(0);
+    expect(seen.exact).toBeGreaterThan(0);
+  });
+
   it("is the rule of classifySegments on the exact moved points", () => {
     const rnd = random(33);
     const seen = new Map<string, number>();
@@ -210,12 +308,12 @@ describe("classifySegmentsShifted", () => {
 
   it("orders the ends of collinear segments by the exact moved values", () => {
     // On the line y = 0: the moved segment goes from 0.1 + 360 to 1 + 360, and the float 360.1 is not 0.1 + 360.
-    const exactEnd = D.add(F(0.1), F(360));
+    const exactEnd = Q.add(F(0.1), F(360));
     const relations = [-1, 0, 1].map((step) => {
-      const end = nextTo(0.1 + 360, step);
+      const end = moveUlps(0.1 + 360, step);
       const result = classifySegmentsShifted(300, 0, end, 0, 0.1, 0, 1, 0, 360, 0);
       expect(result.collinear).toBe(true);
-      const order = D.compare(F(end), exactEnd);
+      const order = Q.compare(F(end), exactEnd);
       expect(result.relation).toBe(order < 0 ? "disjoint" : order === 0 ? "touch" : "overlap");
       return result.relation;
     });

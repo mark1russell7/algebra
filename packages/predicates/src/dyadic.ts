@@ -5,7 +5,13 @@
  * @packageDocumentation
  */
 
-/** A dyadic number: the value `m * 2^e`. */
+/**
+ * A dyadic number: the value `m * 2^e`. The exponent `e` is an integer.
+ *
+ * The functions set no limit on `e`. The number of a float has an exponent from -1074 to 971, and a product adds the
+ * exponents. A sum, a difference and a comparison move one mantissa by the difference of the two exponents, so their
+ * memory grows with that difference. Examine an exponent from outside first.
+ */
 export interface Dyadic {
   readonly m: bigint;
   readonly e: number;
@@ -29,8 +35,10 @@ export function fromFloat(x: number): Dyadic {
   return { m: bits >> 63n ? -mantissa : mantissa, e: (biased === 0 ? 1 : biased) - 1075 };
 }
 
-/** This function gives the exact sum of two dyadic numbers. */
+/** This function gives the exact sum of two dyadic numbers. A sum with 0 is the other number, with no work on its mantissa. */
 export function add(x: Dyadic, y: Dyadic): Dyadic {
+  if (x.m === 0n) return y;
+  if (y.m === 0n) return x;
   if (x.e === y.e) return { m: x.m + y.m, e: x.e };
   return x.e < y.e ? { m: x.m + (y.m << BigInt(y.e - x.e)), e: x.e } : { m: (x.m << BigInt(x.e - y.e)) + y.m, e: y.e };
 }

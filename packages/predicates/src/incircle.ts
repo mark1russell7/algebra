@@ -19,7 +19,7 @@ const U = UNIT_ROUNDOFF;
  *
  * Proof sketch. The determinant is `alift (bdx cdy - cdx bdy) + blift (cdx ady - adx cdy) + clift (adx bdy - bdx ady)`,
  * with the differences `adx = ax - dx` and the others, and `alift = adx^2 + ady^2`. The permanent is the same sum with
- * the absolute value of each product. Shewchuk (1997, section 4.3) shows that the error of the float determinant is at
+ * the absolute value of each product. Shewchuk (1997, section 4.4) shows that the error of the float determinant is at
  * most `(10u + 96u^2)` times the float permanent, also after the rounding of the bound. This package changes the term
  * `96u^2` to `128u^2` for the rounding of the two added underflow terms.
  *
@@ -53,9 +53,9 @@ export const INCIRCLE_UNDERFLOW_TERM: number = 2 ** -1022;
  * same polynomial of the true differences. Each difference has a relative error of at most `u`, and each term has degree
  * 4. Let `Q` be the sum of the absolute terms of `V`. Then `|T - V| <= ((1 + u)^4 - 1) Q <= (4 + 7u) u Q`.
  *
- * Each term of the float `permanent` has at most 5 operations, so `permanent >= Q / (1 + u)^5`. The TSDoc of `estimate`
- * gives `|V| >= |est| / (1 + 17u)`. So `|est| > fl(INCIRCLE_STAGE_B permanent)` gives `|V| > (4 + 128u) u Q (1 - 23u)`, which
- * is above `(4 + 7u) u Q`. Then `T` has the sign of `V`. Shewchuk (1997, section 6) has `(4 + 48u) u`, from a tighter
+ * Each term of the float `permanent` has at most 7 operations, so `permanent >= Q / (1 + u)^7`. The TSDoc of `estimate`
+ * gives `|V| >= |est| / (1 + 17u)`. So `|est| > fl(INCIRCLE_STAGE_B permanent)` gives `|V| > (4 + 128u) u Q (1 - 25u)`, which
+ * is above `(4 + 7u) u Q`. Then `T` has the sign of `V`. Shewchuk (1997, section 4.4) has `(4 + 48u) u`, from a tighter
  * estimate.
  */
 export const INCIRCLE_STAGE_B: number = (4 + 128 * U) * U;
@@ -145,7 +145,7 @@ export function incircleFirstOrder(
   return a + b + c;
 }
 
-/** This function gives the float `permanent` of the differences. Each term has at most 5 operations. */
+/** This function gives the float `permanent` of the differences. Each term has at most 7 operations: 3 products and 4 sums. */
 export function incirclePermanent(adx: number, bdx: number, cdx: number, ady: number, bdy: number, cdy: number): number {
   return (
     (Math.abs(bdx * cdy) + Math.abs(cdx * bdy)) * (adx * adx + ady * ady) +
@@ -233,7 +233,7 @@ export function incircleCode(ax: number, ay: number, bx: number, by: number, cx:
 /** This function is the path of a sign that the bound does not decide. It is not in `incircleCode`, so `incircleCode` stays small. */
 function incircleSlow(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number): SignCode {
   // A finite float times 0 is 0. An infinite float or NaN times 0 is NaN. So this test needs no array.
-  if (ax * 0 + ay * 0 + bx * 0 + by * 0 + cx * 0 + cy * 0 + dx * 0 + dy * 0 !== 0) requireFinite([ax, ay, bx, by, cx, cy, dx, dy]);
+  if (ax * 0 + ay * 0 + bx * 0 + by * 0 + cx * 0 + cy * 0 + dx * 0 + dy * 0 !== 0) requireFinite("ax ay bx by cx cy dx dy", [ax, ay, bx, by, cx, cy, dx, dy]);
   // The determinant has two equal rows when a, b or c repeats, and a row of 0 when d is equal to one of them.
   if ((ax === bx && ay === by) || (ax === cx && ay === cy) || (bx === cx && by === cy) || (ax === dx && ay === dy) || (bx === dx && by === dy) || (cx === dx && cy === dy)) return 0;
   if (
@@ -255,7 +255,12 @@ function incircleSlow(ax: number, ay: number, bx: number, by: number, cx: number
 /**
  * This function gives the exact in-circle sign over dyadic numbers, with no filter.
  *
+ * @param ax - The x of `a`. The next value `ay` is its y.
+ * @param bx - The x of `b`. The next value `by` is its y.
+ * @param cx - The x of `c`. The next value `cy` is its y.
+ * @param dx - The x of `d`. The next value `dy` is its y.
  * @returns The sign of the determinant of Shewchuk.
+ * @throws RangeError - The function refuses an input that is not finite.
  */
 export function incircleExact(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number): Sign {
   const x = D.fromFloat(dx);
@@ -279,6 +284,10 @@ export function incircleExact(ax: number, ay: number, bx: number, by: number, cx
  * This function gives the exact in-circle sign of the point `d` against the circle through `a`, `b` and `c`, and the
  * stage that decided it. The inputs must be finite.
  *
+ * @param ax - The x of `a`. The next value `ay` is its y.
+ * @param bx - The x of `b`. The next value `by` is its y.
+ * @param cx - The x of `c`. The next value `cy` is its y.
+ * @param dx - The x of `d`. The next value `dy` is its y.
  * @returns The sign is 1 when `d` is inside the circle and `a`, `b`, `c` turn counterclockwise. It is 0 when the four points are on one circle or one line.
  * @throws RangeError - The function refuses an input that is not finite.
  */
@@ -289,6 +298,10 @@ export function incircle(ax: number, ay: number, bx: number, by: number, cx: num
 /**
  * This function gives the exact in-circle sign of `incircle` without the stage. It is the form for a hot loop.
  *
+ * @param ax - The x of `a`. The next value `ay` is its y.
+ * @param bx - The x of `b`. The next value `by` is its y.
+ * @param cx - The x of `c`. The next value `cy` is its y.
+ * @param dx - The x of `d`. The next value `dy` is its y.
  * @returns The exact sign.
  * @throws RangeError - The function refuses an input that is not finite.
  */

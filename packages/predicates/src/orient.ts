@@ -19,7 +19,7 @@ const U = UNIT_ROUNDOFF;
  *
  * Proof sketch. Let `left = fl(fl(ax - cx) fl(by - cy))` and `right = fl(fl(ay - cy) fl(bx - cx))`, and let
  * `det = fl(left - right)`. The four differences, the two products and the last difference each add a relative error
- * of at most `u`. Shewchuk (1997, section 4.2) shows that `|det - exact|` is at most `(3u + 16u^2) |left + right|` when
+ * of at most `u`. Shewchuk (1997, section 4.3) shows that `|det - exact|` is at most `(3u + 16u^2) |left + right|` when
  * the two products have the same sign, also after the rounding of the bound. This package doubles the term `16u^2`
  * for the rounding of the added term `UNDERFLOW_TERM`.
  *
@@ -42,7 +42,7 @@ export const ORIENT_BOUND: number = (3 + 32 * U) * U;
  *
  * The float `sum = |fl(AB)| + |fl(CD)|` is at least `P / (1 + u)^2`. The TSDoc of `estimate` gives
  * `|V| >= |est| / (1 + 17u)`. So `|est| > fl(ORIENT_STAGE_B sum)` gives `|V| > (2 + 64u) u P (1 - 21u)`, which is above
- * `(2 + u) u P`. Then `T` has the sign of `V`. Shewchuk (1997, section 6) has `(2 + 12u) u`, from a tighter estimate.
+ * `(2 + u) u P`. Then `T` has the sign of `V`. Shewchuk (1997, section 4.3) has `(2 + 12u) u`, from a tighter estimate.
  */
 export const ORIENT_STAGE_B: number = (2 + 64 * U) * U;
 
@@ -135,7 +135,7 @@ export function orientCode(ax: number, ay: number, bx: number, by: number, cx: n
 /** This function is the path of a sign that the bound does not decide. It is not in `orientCode`, so `orientCode` stays small. */
 function orientSlow(ax: number, ay: number, bx: number, by: number, cx: number, cy: number): SignCode {
   // A finite float times 0 is 0. An infinite float or NaN times 0 is NaN. So this test needs no array.
-  if (ax * 0 + ay * 0 + bx * 0 + by * 0 + cx * 0 + cy * 0 !== 0) requireFinite([ax, ay, bx, by, cx, cy]);
+  if (ax * 0 + ay * 0 + bx * 0 + by * 0 + cx * 0 + cy * 0 !== 0) requireFinite("ax ay bx by cx cy", [ax, ay, bx, by, cx, cy]);
   // A difference of two finite floats is exactly 0 only when the floats are equal. Then each term has an exact 0 factor.
   if ((ax === cx || by === cy) && (ay === cy || bx === cx)) return 0;
   // The points a and b are equal.
@@ -150,7 +150,11 @@ function orientSlow(ax: number, ay: number, bx: number, by: number, cx: number, 
  * This function gives the exact orientation sign over dyadic numbers, with no filter. Each finite float is a dyadic
  * number, so the differences and the products are exact.
  *
+ * @param ax - The x of `a`. The next value `ay` is its y.
+ * @param bx - The x of `b`. The next value `by` is its y.
+ * @param cx - The x of `c`. The next value `cy` is its y.
  * @returns The sign of `(ax - cx)(by - cy) - (ay - cy)(bx - cx)`.
+ * @throws RangeError - The function refuses an input that is not finite.
  */
 export function orient2dExact(ax: number, ay: number, bx: number, by: number, cx: number, cy: number): Sign {
   const x = D.fromFloat(cx);
@@ -166,6 +170,9 @@ export function orient2dExact(ax: number, ay: number, bx: number, by: number, cx
  * This function gives the exact orientation sign of the points `a`, `b` and `c`, and the stage that decided it. The
  * inputs must be finite.
  *
+ * @param ax - The x of `a`. The next value `ay` is its y.
+ * @param bx - The x of `b`. The next value `by` is its y.
+ * @param cx - The x of `c`. The next value `cy` is its y.
  * @returns The sign is 1 when the points turn counterclockwise, -1 when they turn clockwise, and 0 when they are on one line.
  * @throws RangeError - The function refuses an input that is not finite.
  */
@@ -176,6 +183,9 @@ export function orient2d(ax: number, ay: number, bx: number, by: number, cx: num
 /**
  * This function gives the exact orientation sign of `orient2d` without the stage. It is the form for a hot loop.
  *
+ * @param ax - The x of `a`. The next value `ay` is its y.
+ * @param bx - The x of `b`. The next value `by` is its y.
+ * @param cx - The x of `c`. The next value `cy` is its y.
  * @returns The exact sign.
  * @throws RangeError - The function refuses an input that is not finite.
  */

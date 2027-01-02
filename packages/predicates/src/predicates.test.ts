@@ -32,7 +32,14 @@ function rpSegment(ax: number, ay: number, bx: number, by: number, cx: number, c
   const o = (px: number, py: number, qx: number, qy: number, rx: number, ry: number): Sign => sign(-rpOrient2d(px, py, qx, qy, rx, ry));
   const [o1, o2, o3, o4] = [o(ax, ay, bx, by, cx, cy), o(ax, ay, bx, by, dx, dy), o(cx, cy, dx, dy, ax, ay), o(cx, cy, dx, dy, bx, by)];
   if (o1 * o2 > 0 || o3 * o4 > 0) return "disjoint";
-  if (o1 === 0 && o2 === 0 && o3 === 0 && o4 === 0) return classifySegments(ax, ay, bx, by, cx, cy, dx, dy).relation;
+  if (o1 === 0 && o2 === 0 && o3 === 0 && o4 === 0) {
+    // The four points are on one line: the order of the sorted ends gives the relation, with no function of this package.
+    const order = (p: readonly number[], q: readonly number[]): number => Math.sign((p[0] as number) - (q[0] as number)) || Math.sign((p[1] as number) - (q[1] as number));
+    const [lo1, hi1] = [[ax, ay], [bx, by]].sort(order) as [number[], number[]];
+    const [lo2, hi2] = [[cx, cy], [dx, dy]].sort(order) as [number[], number[]];
+    const common = order([lo1, lo2].sort(order)[1] as number[], [hi1, hi2].sort(order)[0] as number[]);
+    return common < 0 ? "overlap" : common === 0 ? "touch" : "disjoint";
+  }
   return o1 === 0 || o2 === 0 || o3 === 0 || o4 === 0 ? "touch" : "cross";
 }
 
@@ -83,6 +90,19 @@ describe("orient2d", () => {
     expect(() => orient2dSign(1, 2, 1, 2, Infinity, 7)).toThrow(RangeError);
   });
 
+  it("names the input that is not finite", () => {
+    for (const [index, name] of ["ax", "ay", "bx", "by", "cx", "cy"].entries()) {
+      const p: Six = [0, 0, 1, 0, 0, 1];
+      p[index] = Number.NaN;
+      expect(() => orient2d(...p)).toThrow(`A predicate needs finite inputs, and ${name} is NaN.`);
+    }
+    for (const [index, name] of ["ax", "ay", "bx", "by", "cx", "cy", "dx", "dy"].entries()) {
+      const p: Eight = [0, 0, 2, 0, 0, 2, 1, 1];
+      p[index] = -Infinity;
+      expect(() => incircle(...p)).toThrow(`A predicate needs finite inputs, and ${name} is -Infinity.`);
+    }
+  });
+
   it.each(C.FAMILIES)("gives the exact sign of the rational oracle on the family %s", (family) => {
     let exact = 0;
     for (const p of C.points(family, 1, C.orientInput)) {
@@ -113,6 +133,8 @@ describe("incircle", () => {
   it("refuses an input that is not finite", () => {
     expect(() => incircle(0, 0, 2, 0, 0, 2, Number.NaN, 1)).toThrow(RangeError);
     expect(() => incircleSign(0, 0, 2, 0, 0, -Infinity, 1, 1)).toThrow(RangeError);
+    // Two points repeat, so the sign is 0 for each finite d. The infinite d comes first.
+    expect(() => incircle(1, 2, 1, 2, 3, 4, Infinity, 7)).toThrow(RangeError);
   });
 
   it.each(C.FAMILIES)("gives the exact sign of the rational oracle on the family %s", (family) => {
@@ -163,6 +185,29 @@ describe("classifySegments", () => {
       if (r.stage === "exact") exact++;
     }
     console.log(`classifySegments ${family}: ${C.RUNS - exact} of ${C.RUNS} decided by the filter, relations ${[...seen].sort().join(", ")}`);
+  });
+
+  it.each(C.FAMILIES)("gives the stage of the orientations that it needs on the family %s", (family) => {
+    for (const p of C.points(family, 3, C.segmentInput)) {
+      const [ax, ay, bx, by, cx, cy, dx, dy] = p;
+      const first = [orient2d(ax, ay, bx, by, cx, cy), orient2d(ax, ay, bx, by, dx, dy)] as const;
+      const second = [orient2d(cx, cy, dx, dy, ax, ay), orient2d(cx, cy, dx, dy, bx, by)];
+      const needed = first[0].sign * first[1].sign > 0 ? first : [...first, ...second];
+      expect(classifySegments(...p).stage, `classifySegments(${p.join(", ")})`).toBe(needed.some((r) => r.stage === "exact") ? "exact" : "filter");
+    }
+  });
+
+  it("gives the stage exact for one exact orientation in each of the four positions", () => {
+    // The end at (0.5, 0.5) is on the line through (0, 0) and (1, 1), and no filter decides it. The other signs are not near 0.
+    const line = [0, 0, 1, 1] as const;
+    const others: [number, number, number, number][] = [
+      [0.5, 0.5, 3, 0],
+      [3, 0, 0.5, 0.5],
+    ];
+    for (const other of others) {
+      expect(classifySegments(...line, ...other)).toEqual({ relation: "touch", collinear: false, stage: "exact" });
+      expect(classifySegments(...other, ...line)).toEqual({ relation: "touch", collinear: false, stage: "exact" });
+    }
   });
 
   it.each(AGREEMENT)("agrees with the same rule on robust-predicates on the family %s", (family) => {
@@ -267,6 +312,35 @@ describe("the dyadic numbers", () => {
     expect(D.fromFloat(5e-324)).toEqual({ m: 1n, e: -1074 });
     expect(D.sign(D.sub(D.fromFloat(0.1), D.fromFloat(0.1)))).toBe(0);
     expect(() => D.fromFloat(Infinity)).toThrow(RangeError);
+  });
+
+  it("have a sum with 0 that is the other number, with its own exponent", () => {
+    const [zero, x] = [D.fromFloat(0), D.fromFloat(3)];
+    expect(D.add(zero, x)).toBe(x);
+    expect(D.add(x, zero)).toBe(x);
+    expect(D.sub(zero, x)).toEqual(D.neg(x));
+  });
+
+  it("are between the two infinite bounds", () => {
+    for (const x of [Number.MAX_VALUE, 0, -Number.MAX_VALUE]) {
+      expect(D.compareBound(Infinity, D.fromFloat(x))).toBe(1);
+      expect(D.compareBound(-Infinity, D.fromFloat(x))).toBe(-1);
+      expect(D.compareBound(x, D.fromFloat(x))).toBe(0);
+    }
+  });
+});
+
+describe("the results", () => {
+  it("are frozen constants, so a caller cannot change the result of another caller", () => {
+    const inputs: C.Six[] = [
+      [0, 0, 1, 0, 0, 1],
+      [0, 0, 1, 1, 2, 2],
+    ];
+    for (const p of inputs) {
+      expect(Object.isFrozen(orient2d(...p))).toBe(true);
+      expect(orient2d(...p)).toBe(orient2d(...p));
+    }
+    for (const p of C.points("ties", 3, C.segmentInput)) expect(Object.isFrozen(classifySegments(...p))).toBe(true);
   });
 });
 

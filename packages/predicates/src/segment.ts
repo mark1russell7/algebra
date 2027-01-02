@@ -5,7 +5,8 @@
  * @packageDocumentation
  */
 import { orientCode } from "./orient.ts";
-import type { Stage } from "./sign.ts";
+import { codeSign } from "./sign.ts";
+import type { SignCode, Stage } from "./sign.ts";
 
 /**
  * The relation of two closed segments.
@@ -33,9 +34,11 @@ export interface SegmentIntersection {
 const RELATIONS: readonly SegmentRelation[] = ["disjoint", "cross", "touch", "overlap"];
 /** The codes of the relations, inside this package. */
 export const DISJOINT = 0;
-export const CROSS = 1;
+const CROSS = 1;
 export const TOUCH = 2;
 export const OVERLAP = 3;
+/** The answer of `relationOfCodes` when the four points are on one line. The order of the ends then gives the relation. */
+export const ON_ONE_LINE = -1;
 /** The frozen results, at the index `4 relation + 2 collinear + exact`. The function makes no object for a result. */
 const RESULTS: readonly SegmentIntersection[] = RELATIONS.flatMap((relation) =>
   [false, true].flatMap((collinear) => (["filter", "exact"] as const).map((stage) => Object.freeze({ relation, collinear, stage }))),
@@ -44,6 +47,24 @@ const RESULTS: readonly SegmentIntersection[] = RELATIONS.flatMap((relation) =>
 /** This function gives the frozen result of a relation code. */
 export function result(relation: number, collinear: boolean, exact: boolean): SegmentIntersection {
   return RESULTS[relation * 4 + (collinear ? 2 : 0) + (exact ? 1 : 0)] as SegmentIntersection;
+}
+
+/** This function gives `true` when the two points of the codes are on the same side of a line, and not on it. */
+export function sameSide(k1: SignCode, k2: SignCode): boolean {
+  return codeSign(k1) * codeSign(k2) > 0;
+}
+
+/**
+ * This function is the one copy of the segment rule. The codes `k1` and `k2` are of `c` and `d` against the line `ab`,
+ * and the caller examined them with `sameSide`. The codes `k3` and `k4` are of `a` and `b` against the line `cd`.
+ *
+ * @returns The code of the relation, or `ON_ONE_LINE`.
+ */
+export function relationOfCodes(k1: SignCode, k2: SignCode, k3: SignCode, k4: SignCode): number {
+  if (sameSide(k3, k4)) return DISJOINT;
+  const zeros = (codeSign(k1) === 0 ? 1 : 0) + (codeSign(k2) === 0 ? 1 : 0) + (codeSign(k3) === 0 ? 1 : 0) + (codeSign(k4) === 0 ? 1 : 0);
+  // Here each segment meets the line of the other one. A zero sign puts an end on the other segment.
+  return zeros === 4 ? ON_ONE_LINE : zeros > 0 ? TOUCH : CROSS;
 }
 
 /** The comparison of two points in the order of `x`, then of `y`. On one line, this order is an order along the line. */
@@ -70,23 +91,21 @@ function collinearRelation(ax: number, ay: number, bx: number, by: number, cx: n
  * The rule uses the exact signs `orient(a, b, c)`, `orient(a, b, d)`, `orient(c, d, a)` and `orient(c, d, b)`. When
  * the first two signs are equal and not 0, the function stops after them.
  *
+ * @param ax - The x of `a`. The next value `ay` is its y.
+ * @param bx - The x of `b`. The next value `by` is its y.
+ * @param cx - The x of `c`. The next value `cy` is its y.
+ * @param dx - The x of `d`. The next value `dy` is its y.
  * @returns The relation, the collinear flag and the stage.
  * @throws RangeError - The function refuses an input that is not finite.
  */
 export function classifySegments(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number): SegmentIntersection {
   const k1 = orientCode(ax, ay, bx, by, cx, cy);
   const k2 = orientCode(ax, ay, bx, by, dx, dy);
-  let exact = k1 > 1 || k2 > 1;
-  const o1 = k1 > 1 ? k1 - 3 : k1;
-  const o2 = k2 > 1 ? k2 - 3 : k2;
-  if (o1 * o2 > 0) return result(DISJOINT, false, exact);
+  const exact = k1 > 1 || k2 > 1;
+  if (sameSide(k1, k2)) return result(DISJOINT, false, exact);
   const k3 = orientCode(cx, cy, dx, dy, ax, ay);
   const k4 = orientCode(cx, cy, dx, dy, bx, by);
-  exact = exact || k3 > 1 || k4 > 1;
-  const o3 = k3 > 1 ? k3 - 3 : k3;
-  const o4 = k4 > 1 ? k4 - 3 : k4;
-  if (o3 * o4 > 0) return result(DISJOINT, false, exact);
-  if (o1 === 0 && o2 === 0 && o3 === 0 && o4 === 0) return result(collinearRelation(ax, ay, bx, by, cx, cy, dx, dy), true, exact);
-  // Here each segment meets the line of the other one. A zero sign puts an end on the other segment.
-  return result(o1 === 0 || o2 === 0 || o3 === 0 || o4 === 0 ? TOUCH : CROSS, false, exact);
+  const relation = relationOfCodes(k1, k2, k3, k4);
+  const line = relation === ON_ONE_LINE;
+  return result(line ? collinearRelation(ax, ay, bx, by, cx, cy, dx, dy) : relation, line, exact || k3 > 1 || k4 > 1);
 }
