@@ -201,11 +201,11 @@ describe("a large document", () => {
   });
 
   it("has a cost that does not grow with the square of the count of the variables", () => {
-    // 40,000 variables took a minute with the old union. The limit leaves room for a slow machine.
-    const doc = sum(names(40_000));
-    expect(timeOf(() => expect(made(summarize(doc)).free).toHaveLength(40_000))).toBeLessThan(10_000);
-    expect(timeOf(() => expect(made(compileFloat(doc)).variables).toHaveLength(40_000))).toBeLessThan(10_000);
-  }, 60_000);
+    // A union one by one makes 10^10 steps here, and the balanced union makes 3 * 10^6. The limit leaves room for a slow machine.
+    const doc = sum(names(150_000));
+    expect(timeOf(() => expect(made(summarize(doc)).free).toHaveLength(150_000))).toBeLessThan(10_000);
+    expect(timeOf(() => expect(made(compileFloat(doc)).variables).toHaveLength(150_000))).toBeLessThan(10_000);
+  }, 120_000);
 
   it("gives the error #DEPTH! in each evaluator, and no exception", () => {
     for (const [name, compile] of EVALUATORS) {

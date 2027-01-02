@@ -173,7 +173,8 @@ function powerBound(base: Claim, exp: number, enclosure: Bounds): number {
 /**
  * This function gives the bound of a root. `Math.sqrt` is correctly rounded. Let `er` be at most the smallest exact
  * radicand `R`. Then the float radicand `r` is not negative, and `|sqrt(r) - sqrt(R)|` is at most `er / sqrt(R)`. Else the
- * float radicand can be negative, and the bound is `Infinity`. A larger index has the bound `Infinity`, because no stated accuracy of `Math.pow` exists and the walk has no float root to read.
+ * float radicand can be negative, and the bound is `Infinity`. A larger index has the bound `Infinity`, because no stated
+ * accuracy of `Math.pow` exists and the walk has no float root to read.
  *
  * @param radicand - The radicand.
  * @param k - The index of the root.

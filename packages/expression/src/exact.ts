@@ -83,20 +83,13 @@ function powerOf(e: number): (x: Rational) => ExactResult {
   };
 }
 
-/** This function tells if a positive integer is above 1 and below `2^k`. No such integer is a `k`-th power. */
-const between = (v: bigint, k: bigint): boolean => v > 1n && v >> k === 0n;
-
 /**
  * The rule of a root. A root is rational only when the numerator and the denominator of the radicand are both
- * `k`-th powers. Each other root makes no claim. An index above the count of the bits is the quick case of that rule, so
- * the time does not grow with the index.
+ * `k`-th powers. Each other root makes no claim. The time of `root` of the rationals does not grow with the index.
  */
 function rootOf(x: Rational, k: number): ExactResult {
   if (Q.sign(x) < 0 && k % 2 === 0) return null;
-  const index = BigInt(k);
-  if (between(x.n < 0n ? -x.n : x.n, index) || between(x.d, index)) return NO_CLAIM;
-  // 0, 1 and -1 are their own roots, also for an index that is too large for a power of integers
-  return Q.isInteger(x) && x.n >= -1n && x.n <= 1n ? x : (Q.root(x, k) ?? NO_CLAIM);
+  return Q.root(x, k) ?? NO_CLAIM;
 }
 
 function ruleOf(kind: KindName, data: NodeData): (xs: readonly Rational[]) => ExactResult {
