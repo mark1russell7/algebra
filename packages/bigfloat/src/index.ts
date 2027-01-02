@@ -11,6 +11,7 @@ export {
   div,
   DOUBLE_PRECISION,
   equals,
+  ExponentRangeError,
   fromBigInt,
   fromNumber,
   fromRational,

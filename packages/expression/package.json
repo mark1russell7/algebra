@@ -14,6 +14,7 @@
     "@algebra/bigfloat": "workspace:*",
     "@mark1russell7/coeval": "^0.40.0",
     "@mark1russell7/interval": "workspace:*",
+    "@mark1russell7/optional": "^1.12.0",
     "@mark1russell7/rational": "workspace:*",
     "@mark1russell7/rigor-generators": "^0.2.0",
     "@mark1russell7/structures": "workspace:*",
@@ -27,5 +28,5 @@
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   },
-  "description": "Expression documents on coeval: the kinds, a summary of each node, a zod schema and a seeded generator."
+  "description": "Expression documents on coeval: the kinds, a summary of each node, a zod schema and a seeded generator, with the evaluators float, interval, static, ball, exact and bigfloat."
 }

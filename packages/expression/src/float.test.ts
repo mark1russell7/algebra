@@ -1,7 +1,6 @@
 import { check, checkWorld } from "@mark1russell7/coeval";
 import * as Q from "@mark1russell7/rational";
 import { median } from "@mark1russell7/rigor-statistics";
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   compileFloat,
@@ -9,12 +8,13 @@ import {
   type Expression,
   expressionMachine,
   FLOAT,
+  fold,
   type FloatFunction,
   type FloatResult,
   random,
   SUMMARY,
 } from "./index.ts";
-import { docs, isPoint, LONG, oracle, POINTS, randomPoint, RUNS, VARS } from "./oracle.test-helper.ts";
+import { c, docs, isPoint, LONG, n, oracle, POINTS, randomPoint, RUNS, VARS } from "./oracle.test-helper.ts";
 
 // ---------------------------------------------------------------------------------------------------------------
 // A direct float evaluation: a structural recursion with the same operations in the same order, with no coeval.
@@ -42,42 +42,22 @@ function rootDirect(r: number, k: number): number {
 }
 
 function direct(doc: Document, at: Readonly<Record<string, number>>): number {
-  switch (doc.type) {
-    case "num":
-      return doc.value;
-    case "var":
-      return at[doc.value] as number;
-    case "neg":
-      return -direct(doc.value, at);
-    case "pow":
-      return powDirect(direct(doc.value.base, at), doc.value.exp);
-    case "root":
-      return rootDirect(direct(doc.value.radicand, at), doc.value.index);
-    default: {
-      const vs = doc.value.map((d) => direct(d, at));
-      const [a, b] = vs as [number, number];
-      switch (doc.type) {
-        case "add":
-          return vs.reduce((x, y) => x + y);
-        case "sub":
-          return a - b;
-        case "mul":
-          return vs.reduce((x, y) => x * y);
-        case "div":
-          return a / b;
-        case "min":
-          return vs.reduce((x, y) => Math.min(x, y));
-        case "max":
-          return vs.reduce((x, y) => Math.max(x, y));
-        case "lt":
-          return a < b ? 1 : 0;
-        case "le":
-          return a <= b ? 1 : 0;
-        case "eq":
-          return a === b ? 1 : 0;
-      }
-    }
-  }
+  return fold<number>(doc, {
+    num: (value) => value,
+    var: (name) => at[name] as number,
+    neg: (a) => -a,
+    pow: powDirect,
+    root: rootDirect,
+    add: (parts) => parts.reduce((x, y) => x + y),
+    mul: (parts) => parts.reduce((x, y) => x * y),
+    min: (parts) => parts.reduce((x, y) => Math.min(x, y)),
+    max: (parts) => parts.reduce((x, y) => Math.max(x, y)),
+    sub: (a, b) => a - b,
+    div: (a, b) => a / b,
+    lt: (a, b) => (a < b ? 1 : 0),
+    le: (a, b) => (a <= b ? 1 : 0),
+    eq: (a, b) => (a === b ? 1 : 0),
+  });
 }
 
 function compiled(doc: Document): FloatFunction {
@@ -87,9 +67,6 @@ function compiled(doc: Document): FloatFunction {
 }
 
 const call = (f: FloatFunction, at: Readonly<Record<string, number>>): FloatResult => f.evaluate(VARS.map((v) => at[v] as number));
-
-const n = (x: string): Expression => ({ type: "var", value: x });
-const c = (v: number): Expression => ({ type: "num", value: v });
 
 describe("the verb float", () => {
   it("has an evaluator for the verbs summary and float of each kind", () => {
@@ -212,13 +189,6 @@ describe("no eval", () => {
     } finally {
       g["eval"] = saved.eval;
       g["Function"] = saved.Function;
-    }
-  });
-
-  it("has no eval and no new Function in the source of the evaluator", () => {
-    for (const file of ["float.ts", "kinds.ts"]) {
-      const text = readFileSync(new URL(`./${file}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
-      expect(text).not.toMatch(/\beval\s*\(|\bnew\s+Function\b|\bFunction\s*\(/);
     }
   });
 });

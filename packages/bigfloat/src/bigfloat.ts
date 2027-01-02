@@ -10,7 +10,7 @@
  * the precision, the pair decides each mode. A tie needs a zero flag and exactly the half pattern.
  *
  * A value is finite. This type has no infinity, no not-a-number and no negative zero, so each case without a real result
- * is a `RangeError`. An exponent past `MAX_EXPONENT` is a `RangeError` too.
+ * is a `RangeError`. An exponent past `MAX_EXPONENT` is an `ExponentRangeError`, which is a `RangeError` too.
  */
 import { bitLength } from "@mark1russell7/integer";
 import * as Q from "@mark1russell7/rational";
@@ -55,6 +55,20 @@ export const DOUBLE_PRECISION = 53;
  * a unit of an exponent.
  */
 export const MAX_EXPONENT: number = 2 ** 52;
+
+/**
+ * The error of a result whose exponent is past `MAX_EXPONENT`. A caller that accepts a result with no value catches this
+ * class, and each other `RangeError` stays a fault of the call.
+ */
+export class ExponentRangeError extends RangeError {
+  /** The name of the class. */
+  override readonly name = "ExponentRangeError";
+
+  /** @param exponent - The exponent that is out of range. */
+  constructor(exponent: number) {
+    super(`the exponent ${exponent} is out of range`);
+  }
+}
 
 /** The settings of an operation after the defaults. */
 interface Settings {
@@ -110,7 +124,7 @@ function roundsAway(rounding: Rounding, sign: -1 | 1, inexact: boolean, half: -1
  * This function rounds `sign × (m + f) × 2^exponent`, with `f = 0` when `sticky` is false and `0 < f < 1` when it is
  * true. Each operation ends here. When `sticky` is true, `m` must have at least `precision + 1` bits.
  *
- * @throws RangeError when the exponent of the result is past `MAX_EXPONENT`.
+ * @throws ExponentRangeError when the exponent of the result is past `MAX_EXPONENT`.
  */
 function finish(sign: -1 | 1, m: bigint, exponent: number, sticky: boolean, s: Settings): BigFloat {
   if (m === 0n) return zero(s.precision);
@@ -128,7 +142,7 @@ function finish(sign: -1 | 1, m: bigint, exponent: number, sticky: boolean, s: S
   }
   const zeros = trailingZeros(kept);
   e += zeros;
-  if (Math.abs(e) > MAX_EXPONENT) throw new RangeError(`the exponent ${e} is out of range`);
+  if (Math.abs(e) > MAX_EXPONENT) throw new ExponentRangeError(e);
   return { sign, mantissa: kept >> BigInt(zeros), exponent: e, precision: s.precision };
 }
 
@@ -275,7 +289,7 @@ export const sub = (a: BigFloat, b: BigFloat, context?: Context): BigFloat => ad
  * @param a - The first value.
  * @param b - The second value.
  * @param context - The precision and the rounding mode. The default precision is the larger precision of the operands.
- * @throws RangeError when the exponent of the result is past `MAX_EXPONENT`.
+ * @throws ExponentRangeError when the exponent of the result is past `MAX_EXPONENT`.
  */
 export const mul = (a: BigFloat, b: BigFloat, context?: Context): BigFloat => {
   const s = settings(context, Math.max(a.precision, b.precision));

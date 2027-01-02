@@ -2,6 +2,7 @@ import { compileExact, compileFloat, compileInterval, compileStatic, NO_CLAIM } 
 import * as Q from "@mark1russell7/rational";
 import { deriveSeed, random } from "@mark1russell7/rigor-generators";
 import { median } from "@mark1russell7/rigor-statistics";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { corpus, type CorpusCase, FAMILIES, type Family } from "./index.ts";
 
@@ -105,6 +106,25 @@ const middle = (xs: readonly number[]): number | undefined => (xs.length === 0 ?
 const row = (f: Family, t: Tally): string =>
   `| ${f} | ${t.cases} | ${t.noClaim} | ${t.worst.length} | ${round(middle(t.worst))} | ${round(middle(t.each))} | ${round(middle(t.widths))} | ${t.exact} | ${t.finite} |`;
 
+const cell = (xs: readonly number[]): string => (xs.length === 0 ? "no finite bound" : median(xs).toPrecision(3));
+
+/** This function gives the table of the README of the expression package. */
+const readmeTable = (wide: ReadonlyMap<Family, Tally>, tight: ReadonlyMap<Family, Tally>): string =>
+  [
+    "| Family | Box of the points: worst | Box of the points: each | Box of the points: enclosure | Narrow box: worst | Narrow box: enclosure |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...FAMILIES.map((f) => {
+      const [w, t] = [wide.get(f) as Tally, tight.get(f) as Tally];
+      return `| \`${f}\` | ${[w.worst, w.each, w.widths, t.worst, t.widths].map(cell).join(" | ")} |`;
+    }),
+  ].join("\n");
+
+/** This function gives the text between the two marks of the table in the README of the expression package. */
+function tableOfReadme(): string {
+  const text = readFileSync(new URL("../../expression/README.md", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  return (text.split("<!-- static-bound:start -->")[1] ?? "").split("<!-- static-bound:end -->")[0]?.trim() ?? "";
+}
+
 describe("the static bound on the corpus", () => {
   it("contains the exact value and bounds the real error at each point of the boxes, and prints the width", () => {
     const wide = new Map(FAMILIES.map((f) => [f, tally()]));
@@ -117,6 +137,8 @@ describe("the static bound on the corpus", () => {
     const head = "| Family | Cases | No claim | Finite | Median over the worst point | Median over each point | Enclosure over the range | Exact points | Bounded points |";
     console.log(["The box of the points", head, ...FAMILIES.map((f) => row(f, wide.get(f) as Tally))].join("\n"));
     console.log(["The narrow box", head, ...FAMILIES.map((f) => row(f, tight.get(f) as Tally))].join("\n"));
+    // The table of the README is this text. When a change moves a value, copy the text of the failure to the README.
+    expect(tableOfReadme()).toBe(readmeTable(wide, tight));
     const tallies = [...wide.values(), ...tight.values()];
     expect(tallies.reduce((n, t) => n + t.exact, 0)).toBeGreaterThan(10_000);
     expect(tallies.reduce((n, t) => n + t.finite, 0)).toBeGreaterThan(5_000);

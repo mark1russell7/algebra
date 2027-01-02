@@ -69,9 +69,9 @@ export interface NodeData {
 }
 
 function foldBounds(parts: readonly Summary[], op: (x: Interval, y: Interval) => Interval): Interval {
-  const [first, ...rest] = parts;
+  const [first] = parts;
   if (first === undefined) throw new RangeError("A node with a list of parts needs one part or more.");
-  return rest.reduce<Interval>((acc, s) => op(acc, s.bounds), first.bounds);
+  return parts.slice(1).reduce<Interval>((acc, s) => op(acc, s.bounds), first.bounds);
 }
 
 function degreeOf(kind: KindName, parts: readonly Summary[], data: NodeData): number | null {
@@ -81,7 +81,8 @@ function degreeOf(kind: KindName, parts: readonly Summary[], data: NodeData): nu
   switch (kind) {
     case "add":
     case "sub":
-      return Math.max(...d);
+      // no spread of the list: a node can have more parts than a call can have arguments
+      return d.reduce((a, b) => Math.max(a, b));
     case "mul":
       return d.reduce((a, b) => a + b, 0);
     case "neg":
@@ -141,6 +142,23 @@ function boundsOf(kind: KindName, parts: readonly Summary[], data: NodeData): In
 }
 
 /**
+ * This function combines the values in order, as a balanced tree of pairs. A monoid is associative, so the result is the
+ * result of a fold from the left. A sum of `n` variables then costs `n log n` steps, and not `n^2` steps.
+ */
+function joined<T>(monoid: Monoid<T>, values: readonly T[]): T {
+  let level = values;
+  while (level.length > 1) {
+    const next: T[] = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const b = level[i + 1];
+      next.push(b === undefined ? (level[i] as T) : monoid.combine(level[i] as T, b));
+    }
+    level = next;
+  }
+  return level[0] ?? monoid.empty;
+}
+
+/**
  * This function gives the summary of a node from the summaries of its parts. It is the one rule of each kind, and
  * the verb `summary` of the machine uses it.
  *
@@ -151,9 +169,9 @@ function boundsOf(kind: KindName, parts: readonly Summary[], data: NodeData): In
  */
 export function combine(kind: KindName, parts: readonly Summary[], data: NodeData = {}): Summary {
   return {
-    free: parts.reduce((acc, p) => freeMonoid.combine(acc, p.free), freeMonoid.empty),
+    free: joined(freeMonoid, parts.map((p) => p.free)),
     degree: degreeOf(kind, parts, data),
     bounds: boundsOf(kind, parts, data),
-    cost: parts.reduce((acc, p) => costMonoid.combine(acc, p.cost), { [kind]: 1 }),
+    cost: joined(costMonoid, [{ [kind]: 1 }, ...parts.map((p) => p.cost)]),
   };
 }

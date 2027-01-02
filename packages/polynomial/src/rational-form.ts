@@ -17,12 +17,12 @@
  */
 import { makeContext, ok, prepare } from "@mark1russell7/coeval";
 import type { Machine, Result } from "@mark1russell7/coeval";
-import { NO_CLAIM } from "@mark1russell7/expression";
+import { addVerb, NO_CLAIM } from "@mark1russell7/expression";
 import type { Document, Expression, KindName, NodeData } from "@mark1russell7/expression";
 import * as Q from "@mark1russell7/rational";
 import type { Rational } from "@mark1russell7/rational";
 import { toRationalDocument } from "./document.ts";
-import { addVerb, polynomialMachine } from "./normal-form.ts";
+import { polynomialMachine } from "./normal-form.ts";
 import { constant, key as polynomialKey, LIMITS, variable } from "./polynomial.ts";
 import type { Limits } from "./polynomial.ts";
 import { add, constantValue, divideFunctions, fromPolynomial, key, multiply, negate, ONE_FUNCTION, power, restrict, subtract, withinLimits, ZERO_FUNCTION } from "./rational-function.ts";

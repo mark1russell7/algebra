@@ -293,8 +293,11 @@ describe("the limits", () => {
     const tiny = B.div(B.fromNumber(1), huge);
     expect(tiny.exponent).toBe(-B.MAX_EXPONENT);
     expect(B.equals(B.mul(tiny, huge), B.fromNumber(1))).toBe(true);
-    expect(() => B.mul(huge, B.fromNumber(2))).toThrow(RangeError);
-    expect(() => B.div(tiny, B.fromNumber(2))).toThrow(RangeError);
+    expect(() => B.mul(huge, B.fromNumber(2))).toThrow(B.ExponentRangeError);
+    expect(() => B.div(tiny, B.fromNumber(2))).toThrow(B.ExponentRangeError);
+    expect(new B.ExponentRangeError(1)).toBeInstanceOf(RangeError);
+    // A fault of the call has another class.
+    expect(() => B.zero(0)).not.toThrow(B.ExponentRangeError);
   });
 
   it("refuses each case without a real result", () => {

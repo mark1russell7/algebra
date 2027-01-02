@@ -9,7 +9,8 @@
  *
  * @packageDocumentation
  */
-import type { Expression } from "@mark1russell7/expression";
+import { fold } from "@mark1russell7/expression";
+import type { Expression, Several } from "@mark1russell7/expression";
 
 /** The source that reads the variable at a position. */
 export type Read = (position: number) => string;
@@ -40,37 +41,25 @@ export function writtenBody(doc: Expression, variables: readonly string[], read:
     return name;
   };
   const position = new Map(variables.map((name, i) => [name, i]));
-  const write = (e: Expression): string => {
-    switch (e.type) {
-      case "num":
-        return literal(e.value);
-      case "var": {
-        const i = position.get(e.value);
-        if (i === undefined) throw new RangeError(`The variable ${e.value} has no position.`);
-        return read(i);
-      }
-      case "neg":
-        return local(`-${write(e.value)}`);
-      case "add":
-      case "mul":
-      case "sub":
-      case "div": {
-        const op = { add: "+", mul: "*", sub: "-", div: "/" }[e.type];
-        const [first, ...rest] = e.value.map(write) as [string, ...string[]];
-        return rest.reduce((acc, part) => local(`${acc} ${op} ${part}`), first);
-      }
-      case "min":
-      case "max": {
-        const [first, ...rest] = e.value.map(write) as [string, ...string[]];
-        return rest.reduce((acc, part) => local(`Math.${e.type}(${acc}, ${part})`), first);
-      }
-      case "pow":
-        return power(write(e.value.base), e.value.exp, local);
-      case "root":
-        return root(write(e.value.radicand), e.value.index, local);
-    }
-  };
-  const result = write(doc);
+  const chain = (op: string) => ([first, ...rest]: readonly string[]): string => rest.reduce((acc, part) => local(`${acc} ${op} ${part}`), first as string);
+  const calls = (name: string) => ([first, ...rest]: readonly string[]): string => rest.reduce((acc, part) => local(`Math.${name}(${acc}, ${part})`), first as string);
+  const result = fold<string>(doc, {
+    num: literal,
+    var(name) {
+      const i = position.get(name);
+      if (i === undefined) throw new RangeError(`The variable ${name} has no position.`);
+      return read(i);
+    },
+    neg: (a) => local(`-${a}`),
+    add: chain("+"),
+    mul: chain("*"),
+    sub: (a, b) => chain("-")([a, b]),
+    div: (a, b) => chain("/")([a, b]),
+    min: calls("min"),
+    max: calls("max"),
+    pow: (base, exp) => power(base, exp, local),
+    root: (radicand, index) => root(radicand, index, local),
+  });
   lines.push(`  return ${result};`);
   return lines.join("\n");
 }
@@ -142,53 +131,34 @@ export function boundBody(doc: Expression, variables: readonly string[], read: R
     const r = result as Bounded;
     return exp > 0 ? r : node(`1 / ${r.v}`, (t) => `divError(${t}, 0, ${r.v}, ${r.e})`);
   };
-  const write = (e: Expression): Bounded => {
-    switch (e.type) {
-      case "num":
-        return { v: literal(e.value), e: "0" };
-      case "var": {
-        const known = seen.get(e.value);
-        if (known !== undefined) return known;
-        const i = position.get(e.value);
-        if (i === undefined) throw new RangeError(`The variable ${e.value} has no position.`);
-        const made = node(read(i), (t) => `${t} - ${t} === 0 ? 0 : Infinity`);
-        seen.set(e.value, made);
-        return made;
-      }
-      case "neg": {
-        const a = write(e.value);
-        return { v: value(`-${a.v}`), e: a.e };
-      }
-      case "add":
-      case "sub": {
-        const op = e.type === "add" ? "+" : "-";
-        const [first, ...rest] = e.value.map(write) as [Bounded, ...Bounded[]];
-        return rest.reduce((a, b) => node(`${a.v} ${op} ${b.v}`, (t) => `close(${t}, ${a.e} + ${b.e})`), first);
-      }
-      case "mul": {
-        const [first, ...rest] = e.value.map(write) as [Bounded, ...Bounded[]];
-        return rest.reduce(product, first);
-      }
-      case "div": {
-        const [a, b] = e.value.map(write) as [Bounded, Bounded];
-        return node(`${a.v} / ${b.v}`, (t) => `divError(${t}, ${a.e}, ${b.v}, ${b.e})`);
-      }
-      case "min":
-      case "max": {
-        const [first, ...rest] = e.value.map(write) as [Bounded, ...Bounded[]];
-        return rest.reduce((a, b) => node(`Math.${e.type}(${a.v}, ${b.v})`, () => `Math.max(${a.e}, ${b.e})`), first);
-      }
-      case "pow":
-        return power(write(e.value.base), e.value.exp);
-      case "root": {
-        const r = write(e.value.radicand);
-        const k = e.value.index;
-        const v = root(r.v, k, value);
-        return { v, e: bound(k === 2 ? `sqrtError(${v}, ${r.v}, ${r.e})` : `rootError(${v}, ${r.v}, ${r.e}, ${k})`) };
-      }
-    }
-  };
-  const result = write(doc);
+  const sum = (op: string) => ([first, ...rest]: readonly Bounded[]): Bounded =>
+    rest.reduce((a, b) => node(`${a.v} ${op} ${b.v}`, (t) => `close(${t}, ${a.e} + ${b.e})`), first as Bounded);
+  const extreme = (name: string) => ([first, ...rest]: Several<Bounded>): Bounded =>
+    rest.reduce((a, b) => node(`Math.${name}(${a.v}, ${b.v})`, () => `Math.max(${a.e}, ${b.e})`), first);
+  const result = fold<Bounded>(doc, {
+    num: (number) => ({ v: literal(number), e: "0" }),
+    var(name) {
+      const known = seen.get(name);
+      if (known !== undefined) return known;
+      const i = position.get(name);
+      if (i === undefined) throw new RangeError(`The variable ${name} has no position.`);
+      const made = node(read(i), (t) => `${t} - ${t} === 0 ? 0 : Infinity`);
+      seen.set(name, made);
+      return made;
+    },
+    neg: (a) => ({ v: value(`-${a.v}`), e: a.e }),
+    add: sum("+"),
+    sub: (a, b) => sum("-")([a, b]),
+    mul: ([first, ...rest]) => rest.reduce(product, first),
+    div: (a, b) => node(`${a.v} / ${b.v}`, (t) => `divError(${t}, ${a.e}, ${b.v}, ${b.e})`),
+    min: extreme("min"),
+    max: extreme("max"),
+    pow: power,
+    root(r, k) {
+      const v = root(r.v, k, value);
+      return { v, e: bound(k === 2 ? `sqrtError(${v}, ${r.v}, ${r.e})` : `rootError(${v}, ${r.v}, ${r.e}, ${k})`) };
+    },
+  });
   lines.push(`  return { value: ${result.v}, error: ${result.e} };`);
   return lines.join("\n");
 }
@@ -213,7 +183,7 @@ function divError(v, ea, b, eb) {
   return close(v, divUp(mulUp(Math.abs(v) + MIN, eb) + ea, m - eb));
 }
 function sqrtError(v, r, er) {
-  return !(er <= r) ? Infinity : close(v, er === 0 ? 0 : Math.min(divUp(er, v), Math.sqrt(er)));
+  return !(er <= r) ? Infinity : close(v, er === 0 ? 0 : divUp(er, v));
 }`;
 
 /**
