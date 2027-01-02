@@ -170,6 +170,74 @@ export function randomPoint(rnd: Random): Record<string, number> {
   return Object.fromEntries(VARS.map((v) => [v, value()]));
 }
 
+/** This function gives the value of a result of coeval, and it throws the error of a failed one. */
+export function made<T>(r: { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: { readonly code: string; readonly reason: string } }): T {
+  if (!r.ok) throw new Error(`${r.error.code}: ${r.error.reason}`);
+  return r.value;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The builders of the documents of the tests.
+// ---------------------------------------------------------------------------------------------------------------
+
+type Parts = readonly [Expression, Expression, ...Expression[]];
+
+export const n = (name: string): Expression => ({ type: "var", value: name });
+export const c = (value: number): Expression => ({ type: "num", value });
+export const add = (...value: Parts): Expression => ({ type: "add", value });
+export const mul = (...value: Parts): Expression => ({ type: "mul", value });
+export const sub = (a: Expression, b: Expression): Expression => ({ type: "sub", value: [a, b] });
+export const div = (a: Expression, b: Expression): Expression => ({ type: "div", value: [a, b] });
+export const pow = (base: Expression, exp: number): Expression => ({ type: "pow", value: { base, exp } });
+export const root = (radicand: Expression, index: number): Expression => ({ type: "root", value: { radicand, index } });
+
+// ---------------------------------------------------------------------------------------------------------------
+// The documents whose real error comes near the bound. A literal plus half a step rounds back to the literal (ties go
+// to an even float). So each half step is a whole error, and the errors of a list all have the same sign.
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * This function gives a sum that the float program rounds to `value`. Its exact value is `value + count * 2^(e - 53)`, where
+ * `2^e` is the power of two at or below `|value|`. The last bit of `value` must be zero.
+ */
+export function lostSteps(value: number, count: number): Expression {
+  const half = 2 ** (Math.floor(Math.log2(Math.abs(value))) - 53) * Math.sign(count);
+  const steps = Array.from({ length: Math.abs(count) - 1 }, () => c(half));
+  return add(c(value), c(half), ...steps);
+}
+
+/** This function makes a random document whose parts have errors from 0.1 to 1 times their values. */
+export function edgeDocument(rnd: Random): Document {
+  const int = (low: number, high: number): number => low + Math.floor(rnd() * (high - low + 1));
+  const size = (): number => (1 + 0.25 * int(0, 3)) * 2 ** int(-3, 3);
+  const lost = (value: number): Expression => lostSteps(value, value === 2 ** Math.round(Math.log2(value)) || rnd() < 0.5 ? int(1, 4) : -int(1, 4));
+  /** A difference of a sum and a float a few steps from it. Its float value is a few steps, and its error is near that. */
+  const near = (): Expression => {
+    const value = size();
+    const step = 2 ** (Math.floor(Math.log2(value)) - 52);
+    const other = c(value + int(1, 4) * step);
+    return rnd() < 0.5 ? sub(lost(value), other) : sub(other, lost(value));
+  };
+  const make = (depth: number): Expression => {
+    const t = rnd();
+    if (depth === 0 || t < 0.2) return rnd() < 0.7 ? near() : lost(size());
+    const next = (): Expression => make(depth - 1);
+    if (t < 0.35) return mul(next(), next());
+    if (t < 0.55) return div(next(), next());
+    if (t < 0.65) return root(next(), int(2, 5));
+    if (t < 0.75) return pow(next(), int(-3, 4));
+    if (t < 0.85) return { type: rnd() < 0.5 ? "min" : "max", value: [next(), next()] };
+    return rnd() < 0.5 ? add(next(), next()) : sub(next(), next());
+  };
+  if (rnd() < 0.2) {
+    const value = size();
+    const other = c(value + int(-4, 4) * 2 ** (Math.floor(Math.log2(value)) - 52));
+    const type = (["lt", "le", "eq"] as const)[int(0, 2)] as "lt" | "le" | "eq";
+    return { type, value: rnd() < 0.5 ? [lost(value), other] : [other, lost(value)] };
+  }
+  return make(int(0, 2));
+}
+
 /** This function tells if the float bounds `[lo, hi]`, which can be infinite, contain the enclosure `want`. */
 export function encloses(lo: number, hi: number, want: Enc): boolean {
   const low = lo === -Infinity || (lo < Infinity && Q.compare(Q.fromFloat(lo), want.lo) <= 0);
