@@ -198,7 +198,7 @@ interface Made<C> {
   readonly count: (values: ArrayLike<unknown>) => void;
   /** This function refuses a call with a hole: a variable that the document reads, with the value `undefined`. */
   readonly holes: (values: ArrayLike<unknown>) => void;
-  /** The two checks. An evaluator that gives `Infinity` for a hole calls `holes` only then, which costs no time. */
+  /** The two checks. An evaluator that gives `Infinity` for a hole uses `holes` only then, which costs no time. */
   readonly check: (values: ArrayLike<unknown>) => void;
 }
 
@@ -211,8 +211,8 @@ interface Compiled {
 type Frame<F extends Compiled> = Omit<F, "variables">;
 
 /**
- * This function is the frame of each compile function. It compiles a document one time with a compiled verb of coeval, and
- * it gives the order of the variables and the functions that `build` makes from the cell of the root.
+ * This function is the frame of each compile function. It compiles a document one time with a compiled verb of coeval.
+ * It gives the order of the variables, and the functions that `build` makes from the cell of the root.
  *
  * @param verb - The verb.
  * @param doc - The document.
@@ -471,8 +471,8 @@ export function compileStatic(doc: Document, options: CompileOptions = {}): Resu
  *
  * @param doc - The document. Use `documentSchema` to check a document from outside.
  * @param options - The bounds of the variables.
- * @returns The enclosure of the exact value and the bound of the float error, or an error: the error of coeval, or
- *   `#VALUE!` for bounds that are not an interval.
+ * @returns The enclosure of the exact value and the bound of the float error, or an error. The error is the error of
+ *   coeval, or `#VALUE!` for bounds that are not an interval.
  */
 export function staticBound(doc: Document, options: SummarizeOptions = {}): Result<StaticBound> {
   const made = compileStatic(doc);

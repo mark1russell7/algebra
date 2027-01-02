@@ -58,7 +58,7 @@ export interface BigfloatCell {
 /**
  * The largest index of a root. A root of a larger index makes no claim. The root of an index `k` at a precision `p` uses
  * integers of `k * p` bits, so its time grows faster than the square of the index. At 53 bits, a root of this index takes
- * less than 0.1 seconds, and a root of ten times this index takes more than ten seconds.
+ * less than 0.1 seconds. A root of ten times this index takes more than ten seconds.
  */
 export const MAX_ROOT_INDEX = 1000;
 

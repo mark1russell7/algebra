@@ -1,5 +1,5 @@
 /**
- * The walks over the parts of a document. This module is the one place that knows where each kind keeps its parts: `pow`
+ * The walks over the parts of a document. This module is the one place that knows where each kind keeps its parts. `pow`
  * has a `base`, `root` has a `radicand`, `neg` has one part, and the other kinds have a list. Each `switch` names each
  * kind, so a new kind gives a type error here until it has a rule.
  *

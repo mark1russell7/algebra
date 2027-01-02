@@ -265,8 +265,8 @@ function powCell(base: FloatCell, exp: number): FloatCell {
 
 /**
  * This function gives the bound of a square root. `Math.sqrt` is correctly rounded. When `er <= r`, the exact
- * radicand `R` is not negative, and `|sqrt(r) - sqrt(R)|` is at most `er / sqrt(r)`. The other limit, `sqrt(er)`, is never
- * smaller, because `er <= r`.
+ * radicand `R` is not negative, and `|sqrt(r) - sqrt(R)|` is at most `er / sqrt(r)`. The other limit, `sqrt(er)`, is not
+ * smaller at any time, because `er <= r`.
  */
 export function sqrtError(v: number, r: number, er: number): number {
   return !(er <= r) ? Infinity : close(v, er === 0 ? 0 : divUp(er, v));

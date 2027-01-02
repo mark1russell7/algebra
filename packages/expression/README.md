@@ -36,7 +36,7 @@ const machine = addVerb<number>(expressionMachine, "count", {
 
 ## The walks
 
-A caller does not need to know where a kind keeps its parts. Three functions know it:
+Three functions know where a kind keeps its parts, so no caller has its own walk:
 
 - `childrenOf(doc)` gives the parts of a node. An exponent and an index are not parts.
 - `fold(doc, rules)` computes one result from the leaves to the root. It has one rule for each kind, so a new kind is a type error in each caller. The rule `other` takes the kinds that have no rule of their own.
