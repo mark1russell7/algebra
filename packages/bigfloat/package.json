@@ -20,6 +20,7 @@
   },
   "description": "Binary floats of A7 with a precision that the caller selects, and correct rounding of the basic operations.",
   "dependencies": {
+    "@mark1russell7/integer": "workspace:*",
     "@mark1russell7/rational": "workspace:*"
   }
 }

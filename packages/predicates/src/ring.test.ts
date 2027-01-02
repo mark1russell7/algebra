@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { random } from "@mark1russell7/expression";
 import type { Random } from "@mark1russell7/expression";
-import { dyadic as D, locateInRings, rayEdge } from "./index.ts";
+import * as Q from "@mark1russell7/rational";
+import { locateInRings, rayEdge } from "./index.ts";
 import type { PointLocation, PolygonRing, RayEdge } from "./index.ts";
-import { RUNS } from "./corpus.test-helper.ts";
-import { fine, nextTo, shift, wide } from "./moved.test-helper.ts";
+import { moveUlps, RUNS } from "./corpus.test-helper.ts";
+import { fine, shift, wide } from "./moved.test-helper.ts";
 
-const F = D.fromFloat;
+// The oracle uses the exact rationals. They share no code with the dyadic numbers of this package.
+const F = Q.fromFloat;
 
 /** A case: the rings, the point and the move of the rings. */
 interface Case {
@@ -18,21 +20,21 @@ interface Case {
 }
 
 /**
- * The oracle of one edge: the half-open rule over dyadic numbers, on the point moved by `-t`. A crossing counts when
+ * The oracle of one edge: the half-open rule over the rationals, on the point moved by `-t`. A crossing counts when
  * the x of the edge at the height of the point is east of the point. This test is not the orientation rule of the code.
  */
 function edgeOracle(a: readonly number[], b: readonly number[], x: number, y: number, tx: number, ty: number): RayEdge {
-  const qx = D.sub(F(x), F(tx));
-  const qy = D.sub(F(y), F(ty));
+  const qx = Q.sub(F(x), F(tx));
+  const qy = Q.sub(F(y), F(ty));
   const [ax, ay, bx, by] = [F(a[0] as number), F(a[1] as number), F(b[0] as number), F(b[1] as number)];
-  const cross = D.sign(D.sub(D.mul(D.sub(ax, qx), D.sub(by, qy)), D.mul(D.sub(ay, qy), D.sub(bx, qx))));
-  const [cax, cbx, cay, cby] = [D.compare(ax, qx), D.compare(bx, qx), D.compare(ay, qy), D.compare(by, qy)];
+  const cross = Q.sign(Q.sub(Q.mul(Q.sub(ax, qx), Q.sub(by, qy)), Q.mul(Q.sub(ay, qy), Q.sub(bx, qx))));
+  const [cax, cbx, cay, cby] = [Q.compare(ax, qx), Q.compare(bx, qx), Q.compare(ay, qy), Q.compare(by, qy)];
   const inBox = Math.min(cax, cbx) <= 0 && Math.max(cax, cbx) >= 0 && Math.min(cay, cby) <= 0 && Math.max(cay, cby) >= 0;
   if (cross === 0 && inBox) return "boundary";
   if (cay <= 0 !== cby <= 0) {
     // The x of the edge at the height qy, less qx, times (by - ay).
-    const east = D.add(D.mul(D.sub(ax, qx), D.sub(by, ay)), D.mul(D.sub(qy, ay), D.sub(bx, ax)));
-    if (D.sign(east) * D.sign(D.sub(by, ay)) > 0) return "crosses";
+    const east = Q.add(Q.mul(Q.sub(ax, qx), Q.sub(by, ay)), Q.mul(Q.sub(qy, ay), Q.sub(bx, ax)));
+    if (Q.sign(east) * Q.sign(Q.sub(by, ay)) > 0) return "crosses";
   }
   return "misses";
 }
@@ -132,13 +134,13 @@ function draw(rnd: Random): Case {
       const [x0, x1] = [wide(rnd, 400), wide(rnd, 400)].sort((p, q) => p - q) as [number, number];
       const [y0, y1] = [wide(rnd, 200), wide(rnd, 200)].sort((p, q) => p - q) as [number, number];
       const ring = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-      return { rings: close([ring]), x: nextTo(x1 + tx, step), y: (y0 + y1) / 2 + ty, tx, ty };
+      return { rings: close([ring]), x: moveUlps(x1 + tx, step), y: (y0 + y1) / 2 + ty, tx, ty };
     }
     const ring = star(rnd, wide(rnd, 400), wide(rnd, 200), 40);
     const a = pick(rnd, ring) as number[];
     const b = ring[(ring.indexOf(a) + 1) % ring.length] as number[];
     const [px, py] = rnd() < 0.5 ? [a[0] as number, a[1] as number] : [((a[0] as number) + (b[0] as number)) / 2, ((a[1] as number) + (b[1] as number)) / 2];
-    return { rings: close([ring]), x: nextTo(px + tx, step), y: py + ty, tx, ty };
+    return { rings: close([ring]), x: moveUlps(px + tx, step), y: py + ty, tx, ty };
   }
   // A square with one or two square holes.
   const [cx, cy] = [wide(rnd, 400), wide(rnd, 200)];
@@ -192,7 +194,7 @@ describe("locateInRings", () => {
     // The move on the y axis is exact too: the bottom edge moves to y = 0.1 + 360, which is not a float.
     const flat: PolygonRing = [[0, 0.1], [10, 0.1], [10, 1], [0, 1]];
     const low = 0.1 + 360;
-    const order = D.compare(F(low), D.add(F(0.1), F(360)));
+    const order = Q.compare(F(low), Q.add(F(0.1), F(360)));
     expect(order).not.toBe(0);
     const below = order < 0;
     expect(locateInRings([flat], 5, low, 0, 360)).toBe(below ? "outside" : "inside");
@@ -225,10 +227,18 @@ describe("locateInRings", () => {
       expect(() => locateInRings([ring], 0, 0, bad)).toThrow(RangeError);
       expect(() => locateInRings([ring], 0, 0, 0, bad)).toThrow(RangeError);
       expect(() => locateInRings([[[0, 0], [bad, 0], [0, 1]]], 0.25, 0.25)).toThrow(RangeError);
-      // The edges of this position are far from the point, and the function still refuses it.
-      expect(() => locateInRings([[[0, 0], [1, 0], [1, 1], [bad, 50]]], 0.5, 0.25)).toThrow(RangeError);
-      expect(() => locateInRings([[[0, 0], [1, 0], [1, 1], [0]]], 0.5, 0.25)).toThrow(RangeError);
+      // The two edges of this position are above the point, so no edge test reads its x, and the function still refuses it.
+      expect(() => locateInRings([[[0, 0], [1, 0], [1, 1], [bad, 50], [0, 1]]], 0.5, 0.25)).toThrow("rings[0][3][0] is");
+      expect(() => locateInRings([[[0, 0], [1, 0], [1, 1], [0]]], 0.5, 0.25)).toThrow("rings[0][3][1] is undefined");
     }
+  });
+
+  it("refuses a bad position also when an earlier edge has the point", () => {
+    const good: PolygonRing = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    expect(locateInRings([good], 0.5, 0)).toBe("boundary");
+    // The point is on the second edge, and the bad position is after it in the ring, or in the next ring.
+    expect(() => locateInRings([[[0, 0], [1, 0], [1, 1], [Number.NaN, 2], [0, 1]]], 0.5, 0)).toThrow("rings[0][3][0] is NaN");
+    expect(() => locateInRings([good, [[5, 5], [6, Number.NaN], [6, 6]]], 0.5, 0)).toThrow("rings[1][1][1] is NaN");
   });
 });
 
@@ -293,7 +303,7 @@ describe("rayEdge", () => {
     expect(rayEdge(EDGE, 10, EDGE, 20, EDGE - 360, 15, -360)).toBe("boundary");
     // The move on the y axis is exact too: the low end moves to y = 0.1 + 360, which is not a float.
     const low = 0.1 + 360;
-    const below = D.compare(F(low), D.add(F(0.1), F(360))) < 0;
+    const below = Q.compare(F(low), Q.add(F(0.1), F(360))) < 0;
     expect(rayEdge(0, 0.1, 10, 0.1, 5, low, 0, 360)).toBe("misses");
     expect(rayEdge(10, 0.1, 10, 1, 5, low, 0, 360)).toBe(below ? "misses" : "crosses");
   });
@@ -303,7 +313,7 @@ describe("rayEdge", () => {
     for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
       for (let index = 0; index < good.length; index++) {
         const values = good.map((value, at) => (at === index ? bad : value)) as EdgeArgs;
-        expect(() => rayEdge(...values), `index ${index}`).toThrow(RangeError);
+        expect(() => rayEdge(...values), `index ${index}`).toThrow(`${["ax", "ay", "bx", "by", "x", "y", "tx", "ty"][index]} is ${bad}`);
       }
     }
     expect(rayEdge(...good)).toBe("crosses");

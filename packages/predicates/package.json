@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/predicates",
-  "version": "0.1.9",
-  "description": "Exact geometric predicates for float inputs: orientation, in-circle and segment intersection. A float filter with a stated bound answers first, and an exact dyadic sign answers the rest.",
+  "version": "0.2.0",
+  "description": "Exact geometric predicates for float inputs: orientation, in-circle, segment intersection and point in polygon. A float filter with a stated bound answers first, then an adaptive stage over float expansions, and an exact dyadic sign answers the rest.",
   "keywords": [
     "geometry",
     "computational-geometry",
@@ -10,6 +10,8 @@
     "orientation",
     "incircle",
     "segment-intersection",
+    "point-in-polygon",
+    "robust-predicates",
     "exact-arithmetic",
     "bigint"
   ],

@@ -11,6 +11,19 @@ describe("the cases", () => {
     for (const g of GROUPS) expect(a.filter((c) => c.group === g)).toHaveLength(16);
   });
 
+  it("have crossings and misses, and moved points with a sum that rounds", () => {
+    const ray = a.filter((c) => c.name.startsWith("rayEdge/"));
+    expect(ray).toHaveLength(SEEDS.length);
+    for (const c of ray) {
+      // About a quarter of the edges cross the ray.
+      expect(c.run(), c.name).toBeGreaterThan(100);
+      expect(c.run(), c.name).toBeLessThan(400);
+    }
+    // An arm that leaves out the move gives other sums.
+    const still = casesFor({ ...robust, shifted: (ax, ay, bx, by, cx, cy) => robust.orient(ax, ay, bx, by, cx, cy) });
+    for (const [i, c] of a.entries()) if (c.name.startsWith("shifted/")) expect(still[i]!.run(), c.name).not.toBe(c.run());
+  });
+
   it("give the same sum of signs in the two arms", () => {
     for (const [i, c] of a.entries()) expect(b[i]!.run(), c.name).toBe(c.run());
   });

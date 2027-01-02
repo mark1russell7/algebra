@@ -5,7 +5,7 @@
  *
  * @packageDocumentation
  */
-import { compareShifted, orient2dShiftedSign } from "./shifted.ts";
+import { compareShifted, onMovedSegment, orient2dShiftedSign } from "./shifted.ts";
 import { requireFinite } from "./sign.ts";
 
 /** The location of a point against rings: in the interior, on an edge or a vertex, or in the exterior. */
@@ -29,11 +29,6 @@ const MISSES = 0;
 const CROSSES = 1;
 const BOUNDARY = 2;
 
-/** This function gives `true` when the value `v` is in the range from `a + t` to `b + t`, in either order, with no rounding. */
-function betweenMoved(v: number, a: number, b: number, t: number): boolean {
-  return compareShifted(Math.min(a, b), t, v) <= 0 && compareShifted(Math.max(a, b), t, v) >= 0;
-}
-
 /**
  * This function is the one copy of the edge rule. It gives the code of the edge from `a` to `b` and the ray from the point
  * `(x, y)`, with the edge moved by `t`. The flags `aLow` and `bLow` tell if each end is at or below `y`. The values
@@ -54,16 +49,12 @@ function edgeCode(
   backY: number,
 ): number {
   // The half-open rule: an edge crosses the ray when one end is at or below y and the other end is above y.
-  const crosses = aLow !== bLow;
-  // A point on an edge that does not cross is in the box of the edge. The test of y comes first.
-  if (crosses || (betweenMoved(y, ay, by, ty) && betweenMoved(x, ax, bx, tx))) {
-    const sign = orient2dShiftedSign(ax, ay, bx, by, x, y, backX, backY);
-    // A crossing edge is not horizontal. So a point on its line at the height y is in its box, and it is on the edge.
-    if (sign === 0) return BOUNDARY;
-    // The ray goes to the east. An upward edge is east of the point when the point is on its left side.
-    if (crosses && (aLow ? sign > 0 : sign < 0)) return CROSSES;
-  }
-  return MISSES;
+  if (aLow === bLow) return onMovedSegment(ax, ay, bx, by, x, y, tx, ty) ? BOUNDARY : MISSES;
+  const sign = orient2dShiftedSign(ax, ay, bx, by, x, y, backX, backY);
+  // A crossing edge is not horizontal. So a point on its line at the height y is in its box, and it is on the edge.
+  if (sign === 0) return BOUNDARY;
+  // The ray goes to the east. An upward edge is east of the point when the point is on its left side.
+  return (aLow ? sign > 0 : sign < 0) ? CROSSES : MISSES;
 }
 
 /**
@@ -91,11 +82,22 @@ function edgeCode(
  */
 export function rayEdge(ax: number, ay: number, bx: number, by: number, x: number, y: number, tx: number = 0, ty: number = 0): RayEdge {
   // A finite float times 0 is 0. An infinite float or NaN times 0 is NaN.
-  if (ax * 0 + ay * 0 + bx * 0 + by * 0 + x * 0 + y * 0 + tx * 0 + ty * 0 !== 0) requireFinite([ax, ay, bx, by, x, y, tx, ty]);
+  if (ax * 0 + ay * 0 + bx * 0 + by * 0 + x * 0 + y * 0 + tx * 0 + ty * 0 !== 0) requireFinite("ax ay bx by x y tx ty", [ax, ay, bx, by, x, y, tx, ty]);
   const aLow = compareShifted(ay, ty, y) <= 0;
   const bLow = compareShifted(by, ty, y) <= 0;
   const code = edgeCode(ax, ay, aLow, bx, by, bLow, x, y, tx, ty, 0 - tx, 0 - ty);
   return code === BOUNDARY ? "boundary" : code === CROSSES ? "crosses" : "misses";
+}
+
+/** This function refuses the first position that is not finite. The error names the ring, the position and the axis. */
+function requireFinitePositions(rings: readonly PolygonRing[]): void {
+  for (const [r, ring] of rings.entries()) {
+    for (const [p, position] of ring.entries()) {
+      // A finite float times 0 is 0. An infinite float, NaN and undefined times 0 are NaN.
+      if ((position[0] as number) * 0 + (position[1] as number) * 0 === 0) continue;
+      requireFinite(`rings[${r}][${p}][0] rings[${r}][${p}][1]`, [position[0] as number, position[1] as number]);
+    }
+  }
 }
 
 /**
@@ -107,6 +109,9 @@ export function rayEdge(ax: number, ay: number, bx: number, by: number, x: numbe
  * position, and the last edge goes back to the first position. The test moves the point by `-t` in place of the rings,
  * because a translation does not change an orientation. The test of each edge is the test of `rayEdge`.
  *
+ * The function examines each position, also when an earlier edge already has the point. Thus the order of the positions
+ * does not change the answer, and a ring with a bad position has no location.
+ *
  * @param rings - The rings. Each position has `x` and `y` first.
  * @param x - The x of the point.
  * @param y - The y of the point.
@@ -117,7 +122,7 @@ export function rayEdge(ax: number, ay: number, bx: number, by: number, x: numbe
  */
 export function locateInRings(rings: readonly PolygonRing[], x: number, y: number, tx: number = 0, ty: number = 0): PointLocation {
   // A finite float times 0 is 0. An infinite float or NaN times 0 is NaN.
-  if (x * 0 + y * 0 + tx * 0 + ty * 0 !== 0) requireFinite([x, y, tx, ty]);
+  if (x * 0 + y * 0 + tx * 0 + ty * 0 !== 0) requireFinite("x y tx ty", [x, y, tx, ty]);
   const backX = 0 - tx;
   const backY = 0 - ty;
   let inside = false;
@@ -127,16 +132,19 @@ export function locateInRings(rings: readonly PolygonRing[], x: number, y: numbe
     const last = ring[count - 1] as readonly number[];
     let ax = last[0] as number;
     let ay = last[1] as number;
+    if (ax * 0 + ay * 0 !== 0) requireFinitePositions(rings);
     let aLow = compareShifted(ay, ty, y) <= 0;
     for (let index = 0; index < count; index += 1) {
       const b = ring[index] as readonly number[];
       const bx = b[0] as number;
       const by = b[1] as number;
-      // Each position is the end b of one edge, so the loop examines each position one time.
-      if (bx * 0 + by * 0 !== 0) requireFinite([bx, by]);
+      if (bx * 0 + by * 0 !== 0) requireFinitePositions(rings);
       const bLow = compareShifted(by, ty, y) <= 0;
       const code = edgeCode(ax, ay, aLow, bx, by, bLow, x, y, tx, ty, backX, backY);
-      if (code === BOUNDARY) return "boundary";
+      if (code === BOUNDARY) {
+        requireFinitePositions(rings);
+        return "boundary";
+      }
       if (code === CROSSES) inside = !inside;
       ax = bx;
       ay = by;

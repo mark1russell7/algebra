@@ -1,8 +1,9 @@
 // @mark1russell7/rational: exact rationals over bigint, always in lowest terms.
-export type { Rational } from "./rational.ts";
-// The one gcd of the repository is the gcd of @mark1russell7/integer. This package exports it again for its users.
-export { gcd } from "@mark1russell7/integer";
+export type { ReadOptions, Rational } from "./rational.ts";
+// The gcd and the integer root are functions of @mark1russell7/integer. This package exports them again for its users.
+export { gcd, integerRoot } from "@mark1russell7/integer";
 export {
+  MAX_DIGITS,
   ONE,
   RATIONAL_RING,
   ZERO,
@@ -17,14 +18,19 @@ export {
   fromDecimal,
   fromFloat,
   fromNumber,
+  fromText,
   inverse,
   isInteger,
+  isRational,
+  max,
+  min,
   mul,
   neg,
+  normalize,
   pow,
   root,
-  integerRoot,
   rational,
+  round,
   sign,
   sub,
   toNumber,

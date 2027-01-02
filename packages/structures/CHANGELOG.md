@@ -1,5 +1,14 @@
 # @mark1russell7/structures
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [31383ef]
+- Updated dependencies [31383ef]
+  - @mark1russell7/rational@0.2.0
+  - @mark1russell7/integer@0.1.6
+
 ## 0.3.0
 
 ### Minor Changes

@@ -58,7 +58,7 @@ export interface SolveOptions {
 const noClaim = (reason: string): { readonly kind: typeof NO_CLAIM; readonly reason: string; readonly error: number } => ({ kind: NO_CLAIM, reason, error: Infinity });
 
 /** This function gives the largest error of the roots. */
-const largestError = (roots: readonly Root[]): Rational => roots.reduce((best, r) => (Q.compare(r.error, best) > 0 ? r.error : best), Q.ZERO);
+const largestError = (roots: readonly Root[]): Rational => roots.reduce((best, r) => Q.max(best, r.error), Q.ZERO);
 
 /** This function gives the root of a bracket. */
 function rootOf(bracket: Bracket, multiplicity: number): Root {

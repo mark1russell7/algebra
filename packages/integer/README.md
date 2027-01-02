@@ -8,6 +8,8 @@ This package holds the exact integer arithmetic of algebra (roadmap item A33). E
 | --- | --- |
 | `gcd(a, b)`, `lcm(a, b)` | The greatest common divisor and the least common multiple. They are not negative |
 | `extendedGcd(a, b)` | The divisor `gcd` and two coefficients `x` and `y` with `a·x + b·y = gcd` |
+| `bitLength(n)` | The count of bits of a value of 0 or more. The count for 0 is 0 |
+| `integerRoot(n, k)` | The floor of the `k`-th root of a value of 0 or more. The time does not grow with a large index `k` |
 | `mod(a, m)` | The least residue of `a` modulo `m`, from 0 to `m − 1` |
 | `modPow(base, exponent, m)` | The power modulo `m`, by squares. A negative exponent uses the inverse |
 | `modInverse(a, m)` | The inverse of `a` modulo `m`, or `undefined` when `a` and `m` have a common divisor |
@@ -15,7 +17,7 @@ This package holds the exact integer arithmetic of algebra (roadmap item A33). E
 | `convolve(a, b, options)` | The convolution of two lists: the coefficients of the product of two polynomials. The option `method` is `schoolbook`, `kronecker` or `auto` |
 | `CONVOLVE_LIMIT` | The shortest length of the shorter list for which the method `auto` selects `kronecker`: 64. A bench in CI sets it |
 
-A modulus less than 1 gives a `RangeError`. The moduli of `crt` can have common divisors.
+A modulus less than 1 gives a `RangeError`. `gcd`, `lcm` and `extendedGcd` refuse a value that is not a `bigint` with a `TypeError`. The moduli of `crt` can have common divisors.
 
 ```ts
 import { crt, modInverse, modPow } from "@mark1russell7/integer";

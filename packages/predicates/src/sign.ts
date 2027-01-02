@@ -66,12 +66,14 @@ export function codeResult(code: SignCode): SignResult {
 }
 
 /**
- * This function refuses a value that is not finite. A predicate has no exact sign at such a value.
+ * This function refuses a value that is not finite. A predicate has no exact sign at such a value. The error names the
+ * first bad input. The function makes the text only for the error, and each caller starts it only for a bad input.
  *
- * @param values - The inputs of a predicate.
+ * @param names - The names of the inputs, with a space between two names.
+ * @param values - The inputs of a predicate, in the order of the names.
+ * @throws RangeError when a value is not finite.
  */
-export function requireFinite(values: readonly number[]): void {
-  for (const x of values) {
-    if (!Number.isFinite(x)) throw new RangeError(`A predicate needs finite inputs, not ${x}.`);
-  }
+export function requireFinite(names: string, values: readonly number[]): void {
+  const index = values.findIndex((x) => !Number.isFinite(x));
+  if (index >= 0) throw new RangeError(`A predicate needs finite inputs, and ${names.split(" ")[index]} is ${values[index]}.`);
 }
