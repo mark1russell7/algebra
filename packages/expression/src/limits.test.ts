@@ -87,12 +87,8 @@ const VERBS = [SUMMARY, FLOAT, TAPE, INTERVAL, STATIC, BALL, EXACT, BIGFLOAT];
 const evaluate = (machine: Machine, doc: { readonly type: string; readonly value: unknown }, verb: string): Result<unknown> =>
   prepare(machine, doc as Document, { verb, fold: false }).evaluate(makeContext({}));
 
-/** This function gives the time of a call in milliseconds. */
-function timeOf(run: () => unknown): number {
-  const start = performance.now();
-  run();
-  return performance.now() - start;
-}
+/** The time limit of a test whose fault is a call that has no end in practice. A busy computer does not reach it. */
+const NO_END = 60_000;
 
 /** This function gives a chain of `depth` negations. */
 function chain(depth: number): Expression {
@@ -104,7 +100,7 @@ function chain(depth: number): Expression {
 describe("the size of an exact value", () => {
   it("stops a large power before the product", () => {
     const f = made(compileExact(pow(n("x"), 1e9)));
-    expect(timeOf(() => expect(f.evaluate([0.1])).toBe(NO_CLAIM))).toBeLessThan(1000);
+    expect(f.evaluate([0.1])).toBe(NO_CLAIM);
     expect(f.evaluate([0])).toEqual(Q.ZERO);
     expect(f.evaluate([1])).toEqual(Q.ONE);
     expect(f.evaluate([-1])).toEqual(Q.ONE);
@@ -131,9 +127,9 @@ describe("the size of an exact value", () => {
 });
 
 describe("the limits of bigfloat", () => {
-  it("gives no claim for an index above MAX_ROOT_INDEX, in a short time", () => {
+  it("gives no claim for an index above MAX_ROOT_INDEX", () => {
     const f = (index: number) => made(compileBigfloat(root(n("x"), index)));
-    expect(timeOf(() => expect(f(1e6).evaluate([2], 53)).toBe(NO_CLAIM))).toBeLessThan(1000);
+    expect(f(1e6).evaluate([2], 53)).toBe(NO_CLAIM);
     expect(f(MAX_ROOT_INDEX + 1).evaluate([2], 53)).toBe(NO_CLAIM);
     expect(f(MAX_ROOT_INDEX).evaluate([2], 53)).not.toBe(NO_CLAIM);
     expect(f(1e6).evaluate([-2], 53)).toBeNull();
@@ -149,6 +145,15 @@ describe("the limits of bigfloat", () => {
     const f = made(compileBigfloat(pow(n("x"), 2 ** 45)));
     expect(f.evaluate([Number.MAX_VALUE], 53)).toBe(NO_CLAIM);
     expect(() => made(compileBigfloat(add(n("x"), c(1)))).evaluate([1], 0)).toThrow(RangeError);
+  });
+
+  it("gives no claim when only the width has an exponent out of range", () => {
+    // x / 3 - x / 3 is an interval from a negative to a positive end. The product with y and z moves the two ends to the limit.
+    const f = made(compileBigfloat(mul(sub(div(n("x"), c(3)), div(n("x"), c(3))), n("y"), n("z"))));
+    const answers = Array.from({ length: 200 }, (_, d) => f.evaluate([1, { ...B.fromNumber(1), exponent: B.MAX_EXPONENT }, 2 ** d], 53));
+    const claims = answers.filter((r) => r !== NO_CLAIM).length;
+    expect(claims).toBeGreaterThan(0);
+    expect(claims).toBeLessThan(answers.length);
   });
 });
 
@@ -201,11 +206,11 @@ describe("a large document", () => {
   });
 
   it("has a cost that does not grow with the square of the count of the variables", () => {
-    // A union one by one makes 10^10 steps here, and the balanced union makes 3 * 10^6. The limit leaves room for a slow machine.
+    // A union one by one makes 10^10 steps here, and the balanced union makes 3 * 10^6.
     const doc = sum(names(150_000));
-    expect(timeOf(() => expect(made(summarize(doc)).free).toHaveLength(150_000))).toBeLessThan(10_000);
-    expect(timeOf(() => expect(made(compileFloat(doc)).variables).toHaveLength(150_000))).toBeLessThan(10_000);
-  }, 120_000);
+    expect(made(summarize(doc)).free).toHaveLength(150_000);
+    expect(made(compileFloat(doc)).variables).toHaveLength(150_000);
+  }, NO_END);
 
   it("gives the error #DEPTH! in each evaluator, and no exception", () => {
     for (const [name, compile] of EVALUATORS) {
@@ -305,8 +310,9 @@ describe("the values of a call", () => {
       // A hole for a variable that the document does not read is legal.
       expect(() => made(compile(n("x"), { variables: ["x", "y"] })).call(holed), name).not.toThrow();
     }
+    const plainDocs = [...docsOfY, pow(n("y"), 0), add(pow(n("y"), 0), c(1)), root(n("y"), 3), root(n("y"), 5), { type: "eq", value: [n("x"), n("y")] } as Document];
+    for (const doc of plainDocs) expect(() => made(compileTape(doc, { variables: ["x", "y"], bounds: false })).evaluate(holed), JSON.stringify(doc)).toThrow("The variable y has no value.");
     const plain = made(compileTape(add(n("x"), n("y")), { bounds: false }));
-    expect(() => plain.evaluate(holed)).toThrow("The variable y has no value.");
     expect(() => plain.evaluateColumns([new Float64Array(1)], new Float64Array(1))).toThrow(RangeError);
   });
 

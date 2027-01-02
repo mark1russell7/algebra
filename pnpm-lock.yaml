@@ -390,6 +390,9 @@ importers:
       '@mark1russell7/interval':
         specifier: workspace:*
         version: link:../interval
+      '@mark1russell7/optional':
+        specifier: ^1.12.0
+        version: 1.12.0
       '@mark1russell7/rational':
         specifier: workspace:*
         version: link:../rational

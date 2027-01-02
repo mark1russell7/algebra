@@ -82,6 +82,8 @@ describe("the evaluators", () => {
     const e = evaluateAll(read("1 / x"), { x: 0 });
     expect(e.enclosure.ok && e.enclosure.value).toBeNull();
     expect(decisions(e).enclosure).toBe("no value");
+    // a comparison keeps this claim, and it does not become "undecided"
+    expect(decisions(evaluateAll(read("1 / x < 1"), { x: 0 }))).toMatchObject({ enclosure: "no value", interval: "no value" });
   });
 
   it("lists the variables of a document", () => {

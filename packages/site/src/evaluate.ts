@@ -133,8 +133,8 @@ export interface Decisions {
 }
 
 function enclosureDecision(x: Enclosure, comparison: boolean): Decision {
-  if (comparison) return decideInterval(x);
-  return x === null ? "no value" : signOfInterval(x);
+  if (x === null) return "no value";
+  return (comparison ? decideInterval : signOfInterval)(x);
 }
 
 /**

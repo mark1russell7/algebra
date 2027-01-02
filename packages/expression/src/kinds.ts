@@ -11,7 +11,7 @@ import * as B from "@algebra/bigfloat";
 import type { BigFloat } from "@algebra/bigfloat";
 import { ballNode, ballNum, ballVar } from "./ball.ts";
 import type { Ball, BallCell, BallInput } from "./ball.ts";
-import { bigfloatNode, bigfloatNum, bigfloatVar, MAX_PRECISION } from "./bigfloat-evaluator.ts";
+import { bigfloatNode, bigfloatNum, bigfloatVar, MAX_PRECISION, orNoClaim } from "./bigfloat-evaluator.ts";
 import type { BigEnclosure, BigfloatCell, BigInput, BigInterval } from "./bigfloat-evaluator.ts";
 import { exactNode, exactNum, exactVar } from "./exact.ts";
 import type { ExactCell, ExactResult } from "./exact.ts";
@@ -345,14 +345,17 @@ export function compileTape(doc: Document, options: CompileTapeOptions = {}): Re
 
 /** This function gives the tape of a document with the bound off. */
 function plainFunction(doc: Document, options: CompileOptions): Result<PlainFunction> {
-  return compiled<TapeTree, PlainFunction>(TAPE, doc, options, ({ variables, root, check }) => {
-    const { one, columns: over } = plainOf(root);
+  return compiled<TapeTree, PlainFunction>(TAPE, doc, options, ({ variables, root, count, holes, check }) => {
+    const { one, hides, columns: over } = plainOf(root);
     return {
       engine: "tape",
       bounds: false,
       evaluate(values) {
-        check(values);
-        return one(values);
+        count(values);
+        const value = one(values);
+        // a hole is NaN, and NaN goes to the root. Only a comparison makes 0 of it, and only the power zero hides it
+        if (hides || value === 0 || Number.isNaN(value)) holes(values);
+        return value;
       },
       evaluateColumns(columns, out) {
         check(columns);
@@ -596,7 +599,8 @@ export function compileBigfloat(doc: Document, options: CompileOptions = {}): Re
       if (precision > MAX_PRECISION) throw new RangeError(`The precision ${precision} is above the limit ${MAX_PRECISION}.`);
       const r = root.run(values, precision);
       if (r === null || r === NO_CLAIM) return r;
-      return { low: r.low, high: r.high, error: B.sub(r.high, r.low, { precision, rounding: "up" }) };
+      // the width can have an exponent out of range when the two ends do not
+      return orNoClaim(() => ({ low: r.low, high: r.high, error: B.sub(r.high, r.low, { precision, rounding: "up" }) }));
     },
   }));
 }

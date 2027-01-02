@@ -382,6 +382,8 @@ const KERNELS: Readonly<Record<number, Kernel>> = {
 export interface PlainRun {
   /** This function gives the value at one point. */
   readonly one: (inputs: ArrayLike<number>) => number;
+  /** `true` when the tape has a power zero. It gives 1 also for a part that is `NaN`, so it hides the `NaN`. */
+  readonly hides: boolean;
   /**
    * This function writes the value at each point of the columns into `out`. A column has the values of one variable. The
    * count of the points is the length of `out`.
@@ -436,8 +438,9 @@ function columnsOf({ loads, code, values, root }: Tape): PlainRun["columns"] {
  */
 export function plainOf(tree: TapeTree): PlainRun {
   const tape = flatten(tree);
-  const { values, root } = tape;
+  const { values, root, code } = tape;
   return {
+    hides: code.some((op, at) => at % WIDTH === 0 && op === ONE),
     one: (inputs) => {
       runPlain(tape, values, inputs);
       return values[root] as number;

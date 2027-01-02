@@ -232,6 +232,22 @@ function ruleOf(kind: KindName, data: NodeData): Rule {
 }
 
 /**
+ * This function gives the result of a calculation, or `"no claim"` when an exponent is out of range. Each other error is
+ * a fault of this package or of the call, so it goes to the caller.
+ *
+ * @param run - The calculation.
+ * @returns The result of `run`, or `"no claim"`.
+ */
+export function orNoClaim<T>(run: () => T): T | typeof NO_CLAIM {
+  try {
+    return run();
+  } catch (error) {
+    if (error instanceof B.ExponentRangeError) return NO_CLAIM;
+    throw error;
+  }
+}
+
+/**
  * This function compiles one node from the cells of its parts. It is the rule of each kind for the verb `bigfloat`. A
  * list of parts folds from the left. A comparison gives the point 1 for true, the point 0 for false, and `[0, 1]` when
  * the intervals do not decide it.
@@ -248,13 +264,7 @@ export function bigfloatNode(kind: KindName, parts: readonly BigfloatCell[], dat
     run: (values, precision) => {
       const xs = runParts(parts, (part) => part.run(values, precision));
       if (xs === null || xs === NO_CLAIM) return xs;
-      try {
-        return rule(xs, endsOf(precision));
-      } catch (error) {
-        // each other error is a fault of this package or of the call, so it goes to the caller
-        if (error instanceof B.ExponentRangeError) return NO_CLAIM;
-        throw error;
-      }
+      return orNoClaim(() => rule(xs, endsOf(precision)));
     },
   };
 }

@@ -4,6 +4,7 @@
  *
  * @packageDocumentation
  */
+import { isRecord } from "@mark1russell7/optional/read";
 
 /**
  * The deepest nesting of a document: the count of steps from the root to the deepest leaf. It is the limit of coeval.
@@ -20,8 +21,6 @@ export interface Survey {
   /** The depth of the deepest node. The walk stops at `DEPTH_LIMIT + 1`, so a cycle has an end. */
   readonly depth: number;
 }
-
-const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null;
 
 /** This function gives the values that can be parts of a node. It accepts a value with a wrong shape. */
 function partsOf(node: Readonly<Record<string, unknown>>): readonly unknown[] {

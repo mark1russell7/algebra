@@ -14,6 +14,7 @@
     "@algebra/bigfloat": "workspace:*",
     "@mark1russell7/coeval": "^0.40.0",
     "@mark1russell7/interval": "workspace:*",
+    "@mark1russell7/optional": "^1.12.0",
     "@mark1russell7/rational": "workspace:*",
     "@mark1russell7/rigor-generators": "^0.2.0",
     "@mark1russell7/structures": "workspace:*",
